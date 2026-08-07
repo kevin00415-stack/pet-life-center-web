@@ -185,26 +185,31 @@ export default function PetEditor({ pet, onClose, onSave, onDelete }: Props) {
   async function submit(formData: FormData) {
     setSaving(true)
     const species = String(formData.get('species'))
-    await onSave({
-      id: pet?.id || crypto.randomUUID(),
-      name: String(formData.get('name')),
-      species,
-      birthDate: String(formData.get('birthDate') || ''),
-      avatar: pet?.avatar || (species === t('speciesCat') ? '🐱' : species === t('speciesRabbit') ? '🐰' : species === t('speciesBird') ? '🐦' : '🐶'),
-      avatarPhoto: source,
-      avatarMimeType: source?.type,
-      avatarPosition: { x, y, zoom },
-      coverPhoto: cover,
-      coverMimeType: cover?.type,
-      coverPosition: { x: coverX, y: coverY, zoom: coverZoom },
-      microchipNumber: String(formData.get('microchipNumber') || ''),
-      microchipStatus: String(formData.get('microchipStatus') || t('microchipStatusNotImplanted')),
-      lastScanDate: String(formData.get('lastScanDate') || ''),
-      emergencyContact: String(formData.get('emergencyContact') || ''),
-      vetHospital: String(formData.get('vetHospital') || ''),
-      medicalNotes: String(formData.get('medicalNotes') || ''),
-    })
-    setSaving(false)
+    try {
+      await onSave({
+        id: pet?.id || crypto.randomUUID(),
+        name: String(formData.get('name')),
+        species,
+        birthDate: String(formData.get('birthDate') || ''),
+        avatar: pet?.avatar || (species === t('speciesCat') ? '🐱' : species === t('speciesRabbit') ? '🐰' : species === t('speciesBird') ? '🐦' : '🐶'),
+        avatarPhoto: source,
+        avatarMimeType: source?.type,
+        avatarPosition: { x, y, zoom },
+        coverPhoto: cover,
+        coverMimeType: cover?.type,
+        coverPosition: { x: coverX, y: coverY, zoom: coverZoom },
+        microchipNumber: String(formData.get('microchipNumber') || ''),
+        microchipStatus: String(formData.get('microchipStatus') || t('microchipStatusNotImplanted')),
+        lastScanDate: String(formData.get('lastScanDate') || ''),
+        emergencyContact: String(formData.get('emergencyContact') || ''),
+        vetHospital: String(formData.get('vetHospital') || ''),
+        medicalNotes: String(formData.get('medicalNotes') || ''),
+      })
+    } catch {
+      setPhotoError('毛孩檔案保存失敗，內容仍保留在畫面中，請確認裝置空間後再試。')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return <div className="sheet-backdrop"><section className="editor-sheet pet-editor"><header><div><span>LOCAL PET PROFILE</span><h2>{pet ? t('editPetProfile') : t('createMyPet')}</h2></div><button className="close" onClick={onClose}>×</button></header><form action={submit}>
@@ -351,7 +356,7 @@ export default function PetEditor({ pet, onClose, onSave, onDelete }: Props) {
     </button>
 
     {pet && onDelete && (
-      <button type="button" className="delete-pet" onClick={() => void onDelete(pet)} style={{ marginTop: '16px', padding: '12px', borderRadius: '10px', fontSize: '14px' }}>
+      <button type="button" className="delete-pet" onClick={() => void onDelete(pet).catch(() => undefined)} style={{ marginTop: '16px', padding: '12px', borderRadius: '10px', fontSize: '14px' }}>
         <Trash /> {t('deletePetAndRecords')}
       </button>
     )}

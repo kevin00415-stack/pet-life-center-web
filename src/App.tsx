@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useCallback, useRef, useState, useEffect } from 'react'
 import './App.css'
 import ReminderEditor from './ReminderEditor'
 import VetVisitPanel from './VetVisitPanel'
@@ -69,9 +69,14 @@ export default function App() {
   const [editorKind, setEditorKind] = useState<ReminderKind | null>(null)
   const [filter, setFilter] = useState<'today' | 'upcoming' | 'all'>('today')
   const [toast, setToast] = useState('')
+  const toastTimer = useRef<number | undefined>(undefined)
   const [openVetVisit, setOpenVetVisit] = useState<CareReminder | null>(null)
   const [editingReminder, setEditingReminder] = useState<CareReminder | null>(null)
   const [showCalendarView, setShowCalendarView] = useState(false)
+
+  useEffect(() => () => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+  }, [])
 
   const [view, setView] = useState<View>(() => {
     const hash = window.location.hash
@@ -144,28 +149,43 @@ export default function App() {
         : next && next.toDateString() !== new Date().toDateString()),
   )
 
-  function notify(text: string) {
+  const notify = useCallback((text: string) => {
     setToast(text)
-    window.setTimeout(() => setToast(''), 2600)
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => {
+      setToast('')
+      toastTimer.current = undefined
+    }, 2600)
+  }, [])
+
+  async function withFailureNotice<T>(operation: () => Promise<T>, message: string) {
+    try {
+      return await operation()
+    } catch (error) {
+      notify(message)
+      throw error
+    }
   }
 
   async function addReminder(reminder: CareReminder, voice?: VoiceClip) {
-    if (voice) await saveVoice(voice)
-    await saveReminder(reminder)
-    const targetPet = pets.find((item) => item.id === reminder.petId)
-    const result = targetPet
-      ? await scheduleCareReminder(reminder, targetPet)
-      : { status: 'web' as const, count: 0 }
-    await refresh()
-    setActivePet(reminder.petId)
-    setEditorKind(null)
-    notify(
-      result.status === 'scheduled'
-        ? interpolate(t('appReminderScheduled'), { count: result.count })
-        : result.status === 'denied'
-          ? t('appReminderPermissionNeeded')
-          : t('appReminderSavedLocal'),
-    )
+    return withFailureNotice(async () => {
+      if (voice) await saveVoice(voice)
+      await saveReminder(reminder)
+      const targetPet = pets.find((item) => item.id === reminder.petId)
+      const result = targetPet
+        ? await scheduleCareReminder(reminder, targetPet)
+        : { status: 'web' as const, count: 0 }
+      await refresh()
+      setActivePet(reminder.petId)
+      setEditorKind(null)
+      notify(
+        result.status === 'scheduled'
+          ? interpolate(t('appReminderScheduled'), { count: result.count })
+          : result.status === 'denied'
+            ? t('appReminderPermissionNeeded')
+            : t('appReminderSavedLocal'),
+      )
+    }, '提醒保存失敗，內容仍保留在畫面中')
   }
 
   async function recordOccurrence(
@@ -173,43 +193,45 @@ export default function App() {
     occurrence: Date,
     status: 'completed' | 'late' | 'skipped',
   ) {
-    window.dispatchEvent(new CustomEvent(CARE_ALERT_EVENT, { detail: { phase: 'completed', notificationId: 0 } }))
-    const previousStock = reminders.find((r) => r.id === reminder.id)
-    const completedOccurrences = status === 'skipped'
-      ? reminder.completedOccurrences
-      : [...new Set([...reminder.completedOccurrences, reminder.id + '-' + occurrence.toISOString()])]
-    const updated: CareReminder = {
-      ...reminder,
-      completedOccurrences,
-      occurrenceRecords: [
-        ...(reminder.occurrenceRecords || []).filter((item) => item.key !== (reminder.id + '-' + occurrence.toISOString())),
-        { key: (reminder.id + '-' + occurrence.toISOString()), status, recordedAt: Date.now() },
-      ],
-    }
-    if (updated.repeat === 'once') updated.enabled = false
-    await saveReminder(updated)
+    return withFailureNotice(async () => {
+      window.dispatchEvent(new CustomEvent(CARE_ALERT_EVENT, { detail: { phase: 'completed', notificationId: 0 } }))
+      const previousStock = reminders.find((r) => r.id === reminder.id)
+      const completedOccurrences = status === 'skipped'
+        ? reminder.completedOccurrences
+        : [...new Set([...reminder.completedOccurrences, reminder.id + '-' + occurrence.toISOString()])]
+      const updated: CareReminder = {
+        ...reminder,
+        completedOccurrences,
+        occurrenceRecords: [
+          ...(reminder.occurrenceRecords || []).filter((item) => item.key !== (reminder.id + '-' + occurrence.toISOString())),
+          { key: (reminder.id + '-' + occurrence.toISOString()), status, recordedAt: Date.now() },
+        ],
+      }
+      if (updated.repeat === 'once') updated.enabled = false
+      await saveReminder(updated)
 
-    const completed = updated.completedOccurrences || []
-    const initial = updated.medicationStock?.initialQuantity || 0
-    const dose = updated.medicationStock?.doseQuantity || 1
-    const threshold = updated.medicationStock?.lowStockThreshold || 0
-    const remaining = Math.max(0, initial - completed.length * dose)
-    const needsRefill = remaining <= threshold
+      const completed = updated.completedOccurrences || []
+      const initial = updated.medicationStock?.initialQuantity || 0
+      const dose = updated.medicationStock?.doseQuantity || 1
+      const threshold = updated.medicationStock?.lowStockThreshold || 0
+      const remaining = Math.max(0, initial - completed.length * dose)
+      const needsRefill = remaining <= threshold
 
-    const targetPet = pets.find((item) => item.id === reminder.petId)
-    if (targetPet && needsRefill && previousStock?.medicationStock && remaining > threshold) {
-      await scheduleLowStockReminder(updated, targetPet, remaining)
-    }
-    await refresh()
-    notify(
-      needsRefill && status !== 'skipped'
-        ? interpolate(t('appStockRemaining'), { title: reminder.title, remaining, unit: reminder.medicationStock?.unit || '' })
-        : status === 'late'
-          ? t('appLateRecorded')
-          : status === 'skipped'
-            ? t('appSkippedRecorded')
-            : t('appCompletedRecorded'),
-    )
+      const targetPet = pets.find((item) => item.id === reminder.petId)
+      if (targetPet && needsRefill && previousStock?.medicationStock && remaining > threshold) {
+        await scheduleLowStockReminder(updated, targetPet, remaining)
+      }
+      await refresh()
+      notify(
+        needsRefill && status !== 'skipped'
+          ? interpolate(t('appStockRemaining'), { title: reminder.title, remaining, unit: reminder.medicationStock?.unit || '' })
+          : status === 'late'
+            ? t('appLateRecorded')
+            : status === 'skipped'
+              ? t('appSkippedRecorded')
+              : t('appCompletedRecorded'),
+      )
+    }, '照護狀態保存失敗，請稍後再試')
   }
 
   async function complete(item: { reminder: CareReminder; next?: Date }) {
@@ -218,88 +240,111 @@ export default function App() {
 
   async function remove(reminder: CareReminder) {
     if (!window.confirm(interpolate(t('appConfirmDeleteReminder'), { title: reminder.title }))) return
-    await cancelCareReminder(reminder)
-    await deleteReminder(reminder.id)
-    await refresh()
-    notify(t('appReminderDeleted'))
+    return withFailureNotice(async () => {
+      await cancelCareReminder(reminder)
+      await deleteReminder(reminder.id)
+      await refresh()
+      notify(t('appReminderDeleted'))
+    }, '提醒刪除失敗，請稍後再試')
   }
 
   async function saveVetVisit(reminder: CareReminder) {
-    await saveReminder(reminder)
-    await refresh()
-    setOpenVetVisit(null)
-    notify(t('appVetSaved'))
+    return withFailureNotice(async () => {
+      await saveReminder(reminder)
+      await refresh()
+      setOpenVetVisit(null)
+      notify(t('appVetSaved'))
+    }, '看診紀錄保存失敗，內容仍保留在畫面中')
   }
 
   async function addMemory(memory: MemoryEntry) {
-    await saveMemory(memory)
-    await refresh()
-    notify(t('appMemorySaved'))
+    return withFailureNotice(async () => {
+      await saveMemory(memory)
+      await refresh()
+      notify(t('appMemorySaved'))
+    }, '回憶保存失敗，請確認裝置空間後再試')
   }
 
   async function removeMemory(memory: MemoryEntry) {
     if (!window.confirm(interpolate(t('appConfirmDeleteMemory'), { title: memory.title }))) return
-    await deleteMemory(memory.id)
-    await refresh()
-    notify(t('appMemoryDeleted'))
+    return withFailureNotice(async () => {
+      await deleteMemory(memory.id)
+      await refresh()
+      notify(t('appMemoryDeleted'))
+    }, '回憶刪除失敗，請稍後再試')
   }
 
   async function updatePet(profile: Pet) {
-    await savePet(profile)
-    await refresh()
-    setActivePet(profile.id)
-    setEditingPet(null)
-    notify(t('appPetSaved'))
+    return withFailureNotice(async () => {
+      await savePet(profile)
+      await refresh()
+      setActivePet(profile.id)
+      setEditingPet(null)
+      notify(t('appPetSaved'))
+    }, '毛孩檔案保存失敗，請確認裝置空間後再試')
   }
 
   async function removePet(profile: Pet) {
     if (!window.confirm(interpolate(t('appConfirmDeletePet'), { name: profile.name }))) return
-    const relatedReminders = reminders.filter((item) => item.petId === profile.id)
-    await Promise.all(relatedReminders.map(cancelCareReminder))
-    await deletePetData(profile.id)
-    setEditingPet(null)
-    await refresh()
-    notify(t('appPetDeleted'))
+    return withFailureNotice(async () => {
+      const relatedReminders = reminders.filter((item) => item.petId === profile.id)
+      await Promise.all(relatedReminders.map(cancelCareReminder))
+      await deletePetData(profile.id)
+      setEditingPet(null)
+      await refresh()
+      notify(t('appPetDeleted'))
+    }, '毛孩資料刪除未完成，請重新開啟 App 確認後再試')
   }
 
   async function addGrowth(record: GrowthRecord) {
-    await saveGrowthRecord(record)
-    await refresh()
-    notify(t('appGrowthSaved'))
+    return withFailureNotice(async () => {
+      await saveGrowthRecord(record)
+      await refresh()
+      notify(t('appGrowthSaved'))
+    }, '成長紀錄保存失敗，請稍後再試')
   }
 
   async function removeGrowth(record: { id: string }) {
     if (!window.confirm(t('appConfirmDeleteGrowth'))) return
-    await deleteGrowthRecord(record.id)
-    await refresh()
-    notify(t('appGrowthDeleted'))
+    return withFailureNotice(async () => {
+      await deleteGrowthRecord(record.id)
+      await refresh()
+      notify(t('appGrowthDeleted'))
+    }, '成長紀錄刪除失敗，請稍後再試')
   }
 
   async function snooze(reminder: CareReminder) {
-    window.dispatchEvent(new CustomEvent(CARE_ALERT_EVENT, { detail: { phase: 'completed', notificationId: 0 } }))
-    const targetPet = pets.find((item) => item.id === reminder.petId)
-    if (!targetPet) return
-    const result = await scheduleSnooze(reminder, targetPet, 10)
-    notify(
-      result === 'scheduled'
-        ? t('appSnoozed')
-        : result === 'denied'
-          ? t('appNotificationPermission')
-          : t('appSnoozedInApp'),
-    )
+    return withFailureNotice(async () => {
+      window.dispatchEvent(new CustomEvent(CARE_ALERT_EVENT, { detail: { phase: 'completed', notificationId: 0 } }))
+      const targetPet = pets.find((item) => item.id === reminder.petId)
+      if (!targetPet) return
+      const result = await scheduleSnooze(reminder, targetPet, 10)
+      notify(
+        result === 'scheduled'
+          ? t('appSnoozed')
+          : result === 'denied'
+            ? t('appNotificationPermission')
+            : t('appSnoozedInApp'),
+      )
+    }, '稍後提醒排程失敗，請稍後再試')
   }
 
   async function exportData() {
-    const content = await createBackup()
-    const url = URL.createObjectURL(new Blob([content], { type: 'application/json;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = interpolate(t('appBackupFileName'), { date: new Date().toISOString().slice(0, 10) })
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500)
-    notify(t('appBackupDownloaded'))
+    return withFailureNotice(async () => {
+      const content = await createBackup()
+      const url = URL.createObjectURL(new Blob([content], { type: 'application/json;charset=utf-8' }))
+      const link = document.createElement('a')
+      try {
+        link.href = url
+        link.download = interpolate(t('appBackupFileName'), { date: new Date().toISOString().slice(0, 10) })
+        document.body.appendChild(link)
+        link.click()
+      } finally {
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+      }
+      notify(t('appBackupDownloaded'))
+    }, '備份建立失敗，請確認裝置空間後再試')
   }
 
   function exportVetPdf() {

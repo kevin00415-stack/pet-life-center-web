@@ -17,8 +17,13 @@ export default function VetVisitPanel({ reminder, onClose, onSave }: Props) {
   const toggle = (items: ChecklistItem[], setItems: (items: ChecklistItem[]) => void, id: string) => setItems(items.map((item) => item.id === id ? { ...item, completed: !item.completed } : item))
   async function save() {
     setSaving(true)
-    await onSave({ ...reminder, vetVisit: { preparationItems, questions, diagnosis, instructions, prescription, nextVisitDate, updatedAt: Date.now() } })
-    setSaving(false)
+    try {
+      await onSave({ ...reminder, vetVisit: { preparationItems, questions, diagnosis, instructions, prescription, nextVisitDate, updatedAt: Date.now() } })
+    } catch {
+      // The parent reports the storage error through the existing app toast.
+    } finally {
+      setSaving(false)
+    }
   }
 
   return <div className="sheet-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose() }}><section className="editor-sheet vet-panel" role="dialog" aria-modal="true"><header><div><span>OFFLINE VET VISIT</span><h2>{reminder.title}</h2></div><button className="close" onClick={onClose}>×</button></header>

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { Camera, FilmStrip, Plus, Trash, Sparkle, Heart } from '@phosphor-icons/react'
 import type { MemoryEntry, MemoryMood, MemoryPhoto, MemoryVideo, Pet } from './domain'
 import { localDateKey } from './domain'
+import { prepareLocalPhoto } from './local-photo'
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatDate, formatNumber } from './i18n/formatters'
 
@@ -57,31 +58,23 @@ function parseJournalStats(note: string): { stats: JournalStats | null; cleanNot
   return { stats, cleanNote }
 }
 
-function PhotoThumb({ photo }: { photo: MemoryPhoto }) {
+const PhotoThumb = memo(function PhotoThumb({ photo }: { photo: MemoryPhoto }) {
   const { t } = useTranslation()
   const [url, setUrl] = useState('')
   useEffect(() => { const next = URL.createObjectURL(photo.blob); setUrl(next); return () => URL.revokeObjectURL(next) }, [photo])
   return url ? <img src={url} alt={photo.name || t('memoryPhotoAlt')} /> : null
-}
+})
 
-function VideoPlayer({ video, compact = false }: { video: MemoryVideo; compact?: boolean }) {
+const VideoPlayer = memo(function VideoPlayer({ video, compact = false }: { video: MemoryVideo; compact?: boolean }) {
   const { t } = useTranslation()
   const [url, setUrl] = useState('')
   useEffect(() => { const next = URL.createObjectURL(video.blob); setUrl(next); return () => URL.revokeObjectURL(next) }, [video])
   return url ? <video className={compact ? 'compact' : ''} src={url} controls preload="metadata" playsInline aria-label={video.name || t('memoryVideoAria')} /> : null
-}
+})
 
 async function optimizePhoto(file: File): Promise<MemoryPhoto> {
-  try {
-    const bitmap = await createImageBitmap(file)
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale)
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value || file), 'image/jpeg', .82))
-    bitmap.close()
-    return { id: crypto.randomUUID(), blob, mimeType: blob.type, name: file.name }
-  } catch { return { id: crypto.randomUUID(), blob: file, mimeType: file.type, name: file.name } }
+  const blob = await prepareLocalPhoto(file)
+  return { id: crypto.randomUUID(), blob, mimeType: blob.type, name: file.name }
 }
 
 export default function MemoriesPage({ pet, memories, onBack, onSave, onDelete }: Props) {
@@ -120,37 +113,49 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
     const rawNote = String(formData.get('note') || '')
     const finalNote = statsBlock + '\n' + rawNote
 
-    await onSave({
-      id: crypto.randomUUID(),
-      petId: pet.id,
-      date: String(formData.get('date')),
-      title: String(formData.get('title')),
-      note: finalNote,
-      mood,
-      photos,
-      videos,
-      createdAt: Date.now()
-    })
+    setMediaError('')
+    try {
+      await onSave({
+        id: crypto.randomUUID(),
+        petId: pet.id,
+        date: String(formData.get('date')),
+        title: String(formData.get('title')),
+        note: finalNote,
+        mood,
+        photos,
+        videos,
+        createdAt: Date.now()
+      })
 
-    // Reset states
-    setPhotos([]); setVideos([]); setMood('happy'); setMediaError(''); setEditing(false); setSaving(false)
-    // Reset visual choices
-    setAppetite('😋 正常')
-    setWater('💧 正常')
-    setExercise('🐕 活力充沛')
-    setSleep('😴 熟睡')
-    setUrination('🚽 尿量正常')
-    setDefecation('💩 便便正常')
-    setVomiting('🟢 無嘔吐')
-    setMedication('💊 已服藥')
-    setBody('✨ 精神極佳')
+      // Reset states
+      setPhotos([]); setVideos([]); setMood('happy'); setEditing(false)
+      // Reset visual choices
+      setAppetite('😋 正常')
+      setWater('💧 正常')
+      setExercise('🐕 活力充沛')
+      setSleep('😴 熟睡')
+      setUrination('🚽 尿量正常')
+      setDefecation('💩 便便正常')
+      setVomiting('🟢 無嘔吐')
+      setMedication('💊 已服藥')
+      setBody('✨ 精神極佳')
+    } catch {
+      setMediaError('資料保存失敗，內容仍保留在畫面中，請確認裝置空間後再試。')
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function addPhotos(files: FileList | null) {
     if (!files) return
+    setMediaError('')
     const available = Math.max(0, 5 - photos.length)
-    const added = await Promise.all(Array.from(files).slice(0, available).map(optimizePhoto))
-    setPhotos((current) => [...current, ...added])
+    try {
+      const added = await Promise.all(Array.from(files).slice(0, available).map(optimizePhoto))
+      setPhotos((current) => [...current, ...added])
+    } catch (error) {
+      setMediaError(error instanceof Error ? error.message : '照片處理失敗，請改選其他照片。')
+    }
   }
   function addVideos(files: FileList | null) {
     if (!files) return
@@ -197,7 +202,7 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
 
             {cleanNote && <p className="clean-note-text">{cleanNote}</p>}
 
-            <button className="delete-diary-btn" onClick={() => void onDelete(memory)}><Trash /> {t('deleteDiary')}</button>
+            <button className="delete-diary-btn" onClick={() => void onDelete(memory).catch(() => undefined)}><Trash /> {t('deleteDiary')}</button>
           </div>
         </article>
       )

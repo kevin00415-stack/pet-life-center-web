@@ -64,6 +64,7 @@ export default function RelaxPage({ onBack }: { onBack: () => void }) {
 
   useEffect(() => () => {
     if (timerRef.current) window.clearInterval(timerRef.current)
+    timerRef.current = undefined
   }, [])
   useEffect(() => {
     const handleCareAlert = (event: Event) => {
@@ -97,7 +98,7 @@ export default function RelaxPage({ onBack }: { onBack: () => void }) {
       artist: `毛孩生活中心・${selected.subtitle}`,
       album: '毛孩舒壓',
     })
-    navigator.mediaSession.setActionHandler('play', () => void audioRef.current?.play())
+    navigator.mediaSession.setActionHandler('play', () => void playTrack(selected))
     navigator.mediaSession.setActionHandler('pause', () => audioRef.current?.pause())
     navigator.mediaSession.setActionHandler('previoustrack', () => moveTrack(-1))
     navigator.mediaSession.setActionHandler('nexttrack', () => moveTrack(1))
@@ -111,7 +112,7 @@ export default function RelaxPage({ onBack }: { onBack: () => void }) {
       navigator.mediaSession.setActionHandler('nexttrack', null)
       navigator.mediaSession.setActionHandler('seekto', null)
     }
-  }, [moveTrack, selected])
+  }, [moveTrack, playTrack, selected])
 
   useEffect(() => {
     if (!('mediaSession' in navigator) || !Number.isFinite(duration) || duration <= 0) return
@@ -160,6 +161,7 @@ export default function RelaxPage({ onBack }: { onBack: () => void }) {
           setPlaying(false)
           setTimerMinutes(0)
           if (timerRef.current) window.clearInterval(timerRef.current)
+          timerRef.current = undefined
           return 0
         }
         return seconds - 1

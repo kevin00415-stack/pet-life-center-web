@@ -34,12 +34,20 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
   const previewAudioRef = useRef<HTMLAudioElement | null>(null)
   const previewUrlRef = useRef('')
   const previewTimerRef = useRef<number | undefined>(undefined)
+  const recordingTimerRef = useRef<number | undefined>(undefined)
   const systemPreviewRef = useRef<AudioContext | null>(null)
   const [previewing, setPreviewing] = useState<'system' | string | null>(null)
 
   useEffect(() => () => {
+    if (recordingTimerRef.current) window.clearTimeout(recordingTimerRef.current)
+    const recorder = recorderRef.current
+    if (recorder) {
+      recorder.ondataavailable = null
+      recorder.onstop = null
+      if (recorder.state === 'recording') recorder.stop()
+    }
     streamRef.current?.getTracks().forEach((track) => track.stop())
-    stopPreview()
+    stopPreview(false)
   }, [])
 
   function changeKind(next: ReminderKind) {
@@ -51,41 +59,53 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
   async function startRecording() {
     setRecordingError('')
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return setRecordingError(t('reminderRecordingUnsupported'))
+    let stream: MediaStream | undefined
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const activeStream = stream
       const preferred = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((type) => MediaRecorder.isTypeSupported(type))
-      const recorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined)
+      const recorder = new MediaRecorder(activeStream, preferred ? { mimeType: preferred } : undefined)
       const chunks: BlobPart[] = []
-      streamRef.current = stream
+      streamRef.current = activeStream
       recorderRef.current = recorder
       startedAtRef.current = Date.now()
       recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data) }
       recorder.onstop = () => {
+        if (recordingTimerRef.current) window.clearTimeout(recordingTimerRef.current)
+        recordingTimerRef.current = undefined
         const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
         const clip: VoiceClip = { id: crypto.randomUUID(), name: t('reminderRecordedClipName'), blob, mimeType: blob.type, durationMs: Math.min(30_000, Date.now() - startedAtRef.current), createdAt: Date.now(), source: 'recording' }
         setRecorded(clip)
         setSelectedVoice(clip.id)
         setSound('voice')
         setRecording(false)
-        stream.getTracks().forEach((track) => track.stop())
+        activeStream.getTracks().forEach((track) => track.stop())
+        streamRef.current = null
+        recorderRef.current = null
       }
       recorder.start()
       setRecording(true)
-      window.setTimeout(() => { if (recorder.state === 'recording') recorder.stop() }, 30_000)
-    } catch { setRecordingError(t('reminderMicrophonePermission')) }
+      recordingTimerRef.current = window.setTimeout(() => { if (recorder.state === 'recording') recorder.stop() }, 30_000)
+    } catch {
+      stream?.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+      recorderRef.current = null
+      setRecording(false)
+      setRecordingError(t('reminderMicrophonePermission'))
+    }
   }
 
   function stopRecording() { if (recorderRef.current?.state === 'recording') recorderRef.current.stop() }
-  function stopPreview() {
+  function stopPreview(updateState = true) {
     if (previewTimerRef.current) window.clearTimeout(previewTimerRef.current)
     previewTimerRef.current = undefined
     previewAudioRef.current?.pause()
     previewAudioRef.current = null
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
     previewUrlRef.current = ''
-    if (systemPreviewRef.current) void systemPreviewRef.current.close()
+    if (systemPreviewRef.current) void systemPreviewRef.current.close().catch(() => undefined)
     systemPreviewRef.current = null
-    setPreviewing(null)
+    if (updateState) setPreviewing(null)
   }
   function playSystemPreview() {
     stopPreview()
@@ -109,7 +129,7 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
           systemPreviewRef.current = null
           setPreviewing(null)
         }
-        void context.close()
+        void context.close().catch(() => undefined)
       }
       systemPreviewRef.current = context
       setPreviewing('system')
@@ -128,7 +148,7 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
     previewAudioRef.current = audio
     setPreviewing(clip.id)
     previewTimerRef.current = window.setTimeout(stopPreview, 30_000)
-    audio.onended = stopPreview
+    audio.onended = () => stopPreview()
     audio.onerror = () => { stopPreview(); setAudioError(t('reminderAudioInvalid')) }
     void audio.play().catch(() => { stopPreview(); setAudioError(t('reminderPlaybackBlocked')) })
   }
@@ -174,8 +194,13 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
       vetVisit: kind === 'vet' ? (editingReminder?.vetVisit || { preparationItems: checklist('preparationItems'), questions: checklist('questions') }) : undefined,
     }
     setSaving(true)
-    await onSave(reminder, recorded || undefined)
-    setSaving(false)
+    try {
+      await onSave(reminder, recorded || undefined)
+    } catch {
+      setRecordingError('提醒保存失敗，內容仍保留在畫面中，請確認裝置空間後再試。')
+    } finally {
+      setSaving(false)
+    }
   }
   const previewClip = recorded || voices.find((voice) => voice.id === selectedVoice)
 
@@ -211,8 +236,8 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
         <fieldset><legend>{t('reminderRepeatCycle')}</legend><div className={`segmented repeat-count-${repeatOptions.length}`}>{repeatOptions.map((option) => <button type="button" key={option} className={repeat === option ? 'active' : ''} onClick={() => setRepeat(option)}>{repeatLabels[option]}</button>)}</div></fieldset>
         <fieldset><legend>{repeat === 'daily' ? t('reminderDailyTimes') : t('reminderTime')}</legend><div className="time-list">{times.map((time, index) => <div key={index}><input type="time" value={time} onChange={(event) => setTimes((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} required />{index > 0 && <button type="button" onClick={() => setTimes((current) => current.filter((_, itemIndex) => itemIndex !== index))}>{t('remove')}</button>}</div>)}{repeat === 'daily' && times.length < 5 && <button className="add-time" type="button" onClick={() => setTimes((current) => [...current, '12:00'])}>{interpolate(t('reminderAddTime'), { kind: kind === 'feeding' ? t('kindFeeding') : kind === 'medication' ? t('reminderMedicationAction') : t('navReminders') })}</button>}</div></fieldset>
         <fieldset className="sound-field"><legend>{t('reminderSound')}</legend><div className="sound-options"><button type="button" className={sound === 'system' ? 'active' : ''} onClick={() => { stopPreview(); setSound('system') }}><span><b>{t('reminderSystemSound')}</b><small>{t('reminderSystemSoundHelp')}</small></span></button><button type="button" className={sound === 'voice' ? 'active' : ''} onClick={() => { stopPreview(); setSound('voice') }}><span><b>{t('reminderMyAudio')}</b><small>{t('reminderMyAudioHelp')}</small></span></button></div>
-          {sound === 'system' && <div className="system-preview"><button type="button" className={previewing === 'system' ? 'is-playing' : ''} onClick={previewing === 'system' ? stopPreview : playSystemPreview}>{previewing === 'system' ? <Pause weight="fill" /> : <Play weight="fill" />}{previewing === 'system' ? t('reminderStopPreview') : t('reminderPreviewSystem')}</button><p>{t('reminderSystemLimit')}</p></div>}
-          {sound === 'voice' && <div className="voice-recorder"><div className="voice-copy"><b>{t('reminderCustomSound')}</b><small>{t('reminderCustomSoundHelp')}</small></div><div className="voice-actions">{recording ? <button type="button" className="recording" onClick={stopRecording}><Microphone />{t('reminderStopRecording')}</button> : <button type="button" onClick={startRecording}><Microphone />{t('reminderStartRecording')}</button>}<label className="audio-file-picker"><FileAudio />{t('reminderImportAudio')}<input type="file" accept="audio/*" onChange={(event) => importAudio(event.target.files?.[0])} /></label></div>{!recorded && voices.length > 0 && <select value={selectedVoice} onChange={(event) => { stopPreview(); setSelectedVoice(event.target.value) }}>{voices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select>}{previewClip && <button type="button" className={`audio-preview ${previewing === previewClip.id ? 'is-playing' : ''}`} onClick={previewing === previewClip.id ? stopPreview : () => playVoice(previewClip)}>{previewing === previewClip.id ? <Pause weight="fill" /> : <Play weight="fill" />}{previewing === previewClip.id ? t('reminderStopPreview') : interpolate(t('reminderPreviewClip'), { name: previewClip.name })}</button>}{!previewClip && <p className="preview-empty">{t('reminderPreviewEmpty')}</p>}{recordingError && <p className="field-error">{recordingError}</p>}{audioError && <p className="field-error">{audioError}</p>}<p className="system-sound-note">{t('reminderCustomSoundLimit')}</p></div>}
+          {sound === 'system' && <div className="system-preview"><button type="button" className={previewing === 'system' ? 'is-playing' : ''} onClick={previewing === 'system' ? () => stopPreview() : playSystemPreview}>{previewing === 'system' ? <Pause weight="fill" /> : <Play weight="fill" />}{previewing === 'system' ? t('reminderStopPreview') : t('reminderPreviewSystem')}</button><p>{t('reminderSystemLimit')}</p></div>}
+          {sound === 'voice' && <div className="voice-recorder"><div className="voice-copy"><b>{t('reminderCustomSound')}</b><small>{t('reminderCustomSoundHelp')}</small></div><div className="voice-actions">{recording ? <button type="button" className="recording" onClick={stopRecording}><Microphone />{t('reminderStopRecording')}</button> : <button type="button" onClick={startRecording}><Microphone />{t('reminderStartRecording')}</button>}<label className="audio-file-picker"><FileAudio />{t('reminderImportAudio')}<input type="file" accept="audio/*" onChange={(event) => importAudio(event.target.files?.[0])} /></label></div>{!recorded && voices.length > 0 && <select value={selectedVoice} onChange={(event) => { stopPreview(); setSelectedVoice(event.target.value) }}>{voices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}</option>)}</select>}{previewClip && <button type="button" className={`audio-preview ${previewing === previewClip.id ? 'is-playing' : ''}`} onClick={previewing === previewClip.id ? () => stopPreview() : () => playVoice(previewClip)}>{previewing === previewClip.id ? <Pause weight="fill" /> : <Play weight="fill" />}{previewing === previewClip.id ? t('reminderStopPreview') : interpolate(t('reminderPreviewClip'), { name: previewClip.name })}</button>}{!previewClip && <p className="preview-empty">{t('reminderPreviewEmpty')}</p>}{recordingError && <p className="field-error">{recordingError}</p>}{audioError && <p className="field-error">{audioError}</p>}<p className="system-sound-note">{t('reminderCustomSoundLimit')}</p></div>}
           {sound === 'system' && audioError && <p className="field-error">{audioError}</p>}
         </fieldset>
         <label>{t('notesLabel')}<textarea name="details" defaultValue={editingReminder ? editingReminder.details : ''} placeholder={kind === 'feeding' ? t('reminderMealNotesExample') : t('reminderNotesExample')} /></label>

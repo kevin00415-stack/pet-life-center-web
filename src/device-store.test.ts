@@ -8,6 +8,7 @@ import {
   loadReminders,
   loadVoices,
   restoreBackup,
+  decodeBackupPayload,
 } from './device-store'
 import type { Pet, CareReminder, VoiceClip } from './domain'
 
@@ -49,15 +50,25 @@ const mockIDBObjectStore = (name: string) => ({
   },
 })
 
-const mockIDBTransaction = () => ({
-  objectStore: (name: string) => mockIDBObjectStore(name),
-})
+const mockIDBTransaction = () => {
+  const transaction = {
+    objectStore: (name: string) => mockIDBObjectStore(name),
+    oncomplete: null as null | (() => void),
+    onerror: null as null | (() => void),
+    onabort: null as null | (() => void),
+    error: null,
+  }
+  setTimeout(() => transaction.oncomplete?.(), 0)
+  return transaction
+}
 
 const mockIDBDatabase = {
   objectStoreNames: {
     contains: (name: string) => ['pets', 'reminders', 'voices', 'memories', 'growth', 'media'].includes(name),
   },
   transaction: () => mockIDBTransaction(),
+  close: vi.fn(),
+  onversionchange: null as null | (() => void),
 }
 
 globalThis.indexedDB = {
@@ -257,5 +268,44 @@ describe('Phase 0 Core Robustness Tests', () => {
     // Verifies the view constants for routing safety
     const views: string[] = ['care', 'health', 'memories', 'calendar', 'settings', 'relax', 'community']
     expect(views).toContain('community')
+  })
+})
+
+const emptyBackup = {
+  format: 'maohai-care-backup',
+  version: 5,
+  exportedAt: '2026-08-07T00:00:00.000Z',
+  pets: [],
+  reminders: [],
+  voices: [],
+  memories: [],
+  growth: [],
+}
+
+describe('device backup validation', () => {
+  it('accepts the existing backup format without changing its shape', () => {
+    expect(decodeBackupPayload(JSON.stringify(emptyBackup))).toMatchObject(emptyBackup)
+  })
+
+  it('rejects malformed JSON before any storage write can begin', () => {
+    expect(() => decodeBackupPayload('{')).toThrow('invalid-backup')
+  })
+
+  it('keeps compatibility with older backups that only contain reminders', () => {
+    expect(decodeBackupPayload(JSON.stringify({ format: 'maohai-care-backup', reminders: [] }))).toMatchObject({
+      format: 'maohai-care-backup', pets: [], reminders: [], voices: [], memories: [], growth: [],
+    })
+  })
+
+  it('rejects a backup whose required reminders collection is malformed', () => {
+    expect(() => decodeBackupPayload(JSON.stringify({ format: 'maohai-care-backup', reminders: {} }))).toThrow('invalid-backup')
+  })
+
+  it('rejects malformed embedded media before any storage write can begin', () => {
+    const backup = {
+      ...emptyBackup,
+      voices: [{ id: 'voice-1', name: '提醒', blob: 'not-a-data-url', mimeType: 'audio/webm', durationMs: 1, createdAt: 1, source: 'recording' }],
+    }
+    expect(() => decodeBackupPayload(JSON.stringify(backup))).toThrow('invalid-backup')
   })
 })

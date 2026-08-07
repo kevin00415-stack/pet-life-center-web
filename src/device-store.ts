@@ -2,6 +2,12 @@ import type { CareReminder, GrowthRecord, MemoryEntry, Pet, VoiceClip } from './
 
 const DB_NAME = 'maohai-local-care'
 const DB_VERSION = 5
+const STORE_NAMES = ['pets', 'reminders', 'voices', 'memories', 'growth', 'media'] as const
+type StoreName = typeof STORE_NAMES[number]
+
+function storageError(error?: DOMException | null) {
+  return error || new Error('device-storage-error')
+}
 
 export interface MediaStorageItem {
   id: string
@@ -26,6 +32,11 @@ export interface MediaStorageItem {
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    if (!('indexedDB' in globalThis)) {
+      reject(new Error('device-storage-unavailable'))
+      return
+    }
+    let blocked = false
     const request = indexedDB.open(DB_NAME, DB_VERSION)
     request.onupgradeneeded = (event) => {
       const database = request.result
@@ -56,31 +67,76 @@ function openDatabase(): Promise<IDBDatabase> {
         }
       }
     }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const database = request.result
+      if (blocked) {
+        database.close()
+        return
+      }
+      database.onversionchange = () => database.close()
+      resolve(database)
+    }
+    request.onerror = () => reject(storageError(request.error))
+    request.onblocked = () => {
+      blocked = true
+      reject(new Error('device-storage-blocked'))
+    }
   })
 }
 
 function requestResult<T>(request: IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+    request.onerror = () => reject(storageError(request.error))
   })
 }
 
-async function getAll<T>(storeName: string): Promise<T[]> {
-  const database = await openDatabase()
-  return requestResult(database.transaction(storeName, 'readonly').objectStore(storeName).getAll()) as Promise<T[]>
+function transactionDone(transaction: IDBTransaction) {
+  return new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(storageError(transaction.error))
+    transaction.onabort = () => reject(storageError(transaction.error))
+  })
 }
 
-async function put<T>(storeName: string, value: T) {
+async function getAll<T>(storeName: StoreName): Promise<T[]> {
   const database = await openDatabase()
-  await requestResult(database.transaction(storeName, 'readwrite').objectStore(storeName).put(value))
+  try {
+    const transaction = database.transaction(storeName, 'readonly')
+    const [result] = await Promise.all([
+      requestResult(transaction.objectStore(storeName).getAll()) as Promise<T[]>,
+      transactionDone(transaction),
+    ])
+    return result
+  } finally {
+    database.close()
+  }
 }
 
-async function remove(storeName: string, key: string) {
+async function put<T>(storeName: StoreName, value: T) {
   const database = await openDatabase()
-  await requestResult(database.transaction(storeName, 'readwrite').objectStore(storeName).delete(key))
+  try {
+    const transaction = database.transaction(storeName, 'readwrite')
+    await Promise.all([
+      requestResult(transaction.objectStore(storeName).put(value)),
+      transactionDone(transaction),
+    ])
+  } finally {
+    database.close()
+  }
+}
+
+async function remove(storeName: StoreName, key: string) {
+  const database = await openDatabase()
+  try {
+    const transaction = database.transaction(storeName, 'readwrite')
+    await Promise.all([
+      requestResult(transaction.objectStore(storeName).delete(key)),
+      transactionDone(transaction),
+    ])
+  } finally {
+    database.close()
+  }
 }
 
 export async function loadPets() {
@@ -121,14 +177,21 @@ export async function deletePetData(petId: string) {
   const voiceIds = petReminders.map((item) => item.voiceClipId).filter((id): id is string => !!id)
   const petMedia = media.filter((item) => item.metadata.petId === petId)
 
-  await Promise.all([
-    remove('pets', petId),
-    ...petReminders.map((item) => remove('reminders', item.id)),
-    ...memories.filter((item) => item.petId === petId).map((item) => remove('memories', item.id)),
-    ...growth.filter((item) => item.petId === petId).map((item) => remove('growth', item.id)),
-    ...voiceIds.map((id) => remove('voices', id)),
-    ...petMedia.map((item) => remove('media', item.id)),
-  ])
+  const database = await openDatabase()
+  try {
+    const transaction = database.transaction([...STORE_NAMES], 'readwrite')
+    const requests = [
+      requestResult(transaction.objectStore('pets').delete(petId)),
+      ...petReminders.map((item) => requestResult(transaction.objectStore('reminders').delete(item.id))),
+      ...memories.filter((item) => item.petId === petId).map((item) => requestResult(transaction.objectStore('memories').delete(item.id))),
+      ...growth.filter((item) => item.petId === petId).map((item) => requestResult(transaction.objectStore('growth').delete(item.id))),
+      ...voiceIds.map((id) => requestResult(transaction.objectStore('voices').delete(id))),
+      ...petMedia.map((item) => requestResult(transaction.objectStore('media').delete(item.id))),
+    ]
+    await Promise.all([...requests, transactionDone(transaction)])
+  } finally {
+    database.close()
+  }
 
   // Clean up pet-specific local storage logs to prevent orphaned data leaks
   try {
@@ -168,9 +231,13 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 function dataUrlToBlob(dataUrl: string) {
-  const [header, encoded] = dataUrl.split(',')
-  const mimeType = header.match(/data:(.*?);/)?.[1] || 'audio/webm'
-  return new Blob([Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0))], { type: mimeType })
+  const match = /^data:([^;,]+);base64,([A-Za-z0-9+/]*={0,2})$/.exec(dataUrl)
+  if (!match) throw new Error('invalid-backup')
+  try {
+    return new Blob([Uint8Array.from(atob(match[2]), (character) => character.charCodeAt(0))], { type: match[1] })
+  } catch {
+    throw new Error('invalid-backup')
+  }
 }
 
 export async function createBackup() {
@@ -209,9 +276,15 @@ export async function createBackup() {
 
 async function clearAllStores() {
   const database = await openDatabase()
-  const stores = ['pets', 'reminders', 'voices', 'memories', 'growth', 'media']
-  const transaction = database.transaction(stores, 'readwrite')
-  await Promise.all(stores.map((store) => requestResult(transaction.objectStore(store).clear())))
+  try {
+    const transaction = database.transaction([...STORE_NAMES], 'readwrite')
+    await Promise.all([
+      ...STORE_NAMES.map((store) => requestResult(transaction.objectStore(store).clear())),
+      transactionDone(transaction),
+    ])
+  } finally {
+    database.close()
+  }
 }
 
 async function snapshotDatabase() {
@@ -236,30 +309,93 @@ async function restoreFromSnapshot(snapshot: {
 }) {
   await clearAllStores()
   const database = await openDatabase()
-  const transaction = database.transaction(['pets', 'reminders', 'voices', 'memories', 'growth', 'media'], 'readwrite')
-  await Promise.all([
-    ...snapshot.pets.map((item) => requestResult(transaction.objectStore('pets').put(item))),
-    ...snapshot.reminders.map((item) => requestResult(transaction.objectStore('reminders').put(item))),
-    ...snapshot.voices.map((item) => requestResult(transaction.objectStore('voices').put(item))),
-    ...snapshot.memories.map((item) => requestResult(transaction.objectStore('memories').put(item))),
-    ...snapshot.growth.map((item) => requestResult(transaction.objectStore('growth').put(item))),
-    ...snapshot.media.map((item) => requestResult(transaction.objectStore('media').put(item))),
-  ])
+  try {
+    const transaction = database.transaction([...STORE_NAMES], 'readwrite')
+    await Promise.all([
+      ...snapshot.pets.map((item) => requestResult(transaction.objectStore('pets').put(item))),
+      ...snapshot.reminders.map((item) => requestResult(transaction.objectStore('reminders').put(item))),
+      ...snapshot.voices.map((item) => requestResult(transaction.objectStore('voices').put(item))),
+      ...snapshot.memories.map((item) => requestResult(transaction.objectStore('memories').put(item))),
+      ...snapshot.growth.map((item) => requestResult(transaction.objectStore('growth').put(item))),
+      ...snapshot.media.map((item) => requestResult(transaction.objectStore('media').put(item))),
+      transactionDone(transaction),
+    ])
+  } finally {
+    database.close()
+  }
+}
+
+type RestoredBackup = {
+  format: 'maohai-care-backup'
+  version?: number
+  exportedAt?: string
+  pets: Pet[]
+  reminders: CareReminder[]
+  voices: VoiceClip[]
+  memories: MemoryEntry[]
+  growth: GrowthRecord[]
+  media: MediaStorageItem[]
+}
+
+export function decodeBackupPayload(text: string): RestoredBackup {
+  type SerializedPhoto = Omit<MemoryEntry['photos'][number], 'blob'> & { blob: string }
+  type SerializedVideo = { id: string; blob: string; mimeType: string; name: string; size: number }
+  let data: {
+    format: string
+    version?: number
+    exportedAt?: string
+    pets?: Array<Omit<Pet, 'avatarPhoto' | 'coverPhoto'> & { avatarPhoto?: string; coverPhoto?: string }>
+    reminders: CareReminder[]
+    voices?: Array<Omit<VoiceClip, 'blob'> & { blob: string }>
+    memories?: Array<Omit<MemoryEntry, 'photos' | 'videos'> & { photos: SerializedPhoto[]; videos?: SerializedVideo[] }>
+    growth?: GrowthRecord[]
+    media?: Array<{ id: string; metadata: MediaStorageItem['metadata']; blob: string }>
+  }
+  try {
+    data = JSON.parse(text) as typeof data
+  } catch {
+    throw new Error('invalid-backup')
+  }
+  if (
+    data?.format !== 'maohai-care-backup' ||
+    !Array.isArray(data.reminders) ||
+    (data.pets !== undefined && !Array.isArray(data.pets)) ||
+    (data.voices !== undefined && !Array.isArray(data.voices)) ||
+    (data.memories !== undefined && !Array.isArray(data.memories)) ||
+    (data.growth !== undefined && !Array.isArray(data.growth)) ||
+    (data.media !== undefined && !Array.isArray(data.media))
+  ) throw new Error('invalid-backup')
+
+  try {
+    return {
+      format: 'maohai-care-backup',
+      version: data.version,
+      exportedAt: data.exportedAt,
+      pets: (data.pets || []).map((pet) => ({
+        ...pet,
+        avatarPhoto: pet.avatarPhoto ? dataUrlToBlob(pet.avatarPhoto) : undefined,
+        coverPhoto: pet.coverPhoto ? dataUrlToBlob(pet.coverPhoto) : undefined,
+      })),
+      reminders: data.reminders,
+      voices: (data.voices || []).map((voice) => ({ ...voice, blob: dataUrlToBlob(voice.blob) })),
+      memories: (data.memories || []).map((memory) => {
+        if (!Array.isArray(memory.photos) || (memory.videos !== undefined && !Array.isArray(memory.videos))) throw new Error('invalid-backup')
+        return {
+          ...memory,
+          photos: memory.photos.map((photo) => ({ ...photo, blob: dataUrlToBlob(photo.blob) })),
+          videos: (memory.videos || []).map((video) => ({ ...video, blob: dataUrlToBlob(video.blob) })),
+        }
+      }),
+      growth: data.growth || [],
+      media: (data.media || []).map((item) => ({ ...item, blob: dataUrlToBlob(item.blob) })),
+    }
+  } catch {
+    throw new Error('invalid-backup')
+  }
 }
 
 export async function restoreBackup(text: string) {
-  type SerializedPhoto = Omit<MemoryEntry['photos'][number], 'blob'> & { blob: string }
-  type SerializedVideo = { id: string; blob: string; mimeType: string; name: string; size: number }
-  const data = JSON.parse(text) as {
-    format: string
-    pets: Array<Omit<Pet, 'avatarPhoto' | 'coverPhoto'> & { avatarPhoto?: string; coverPhoto?: string }>
-    reminders: CareReminder[]
-    voices: Array<Omit<VoiceClip, 'blob'> & { blob: string }>
-    memories?: Array<Omit<MemoryEntry, 'photos' | 'videos'> & { photos: SerializedPhoto[]; videos?: SerializedVideo[] }>
-    growth?: GrowthRecord[]
-    media?: Array<{ id: string; metadata: any; blob: string }>
-  }
-  if (data.format !== 'maohai-care-backup' || !Array.isArray(data.reminders)) throw new Error('invalid-backup')
+  const data = decodeBackupPayload(text)
 
   const snapshot = await snapshotDatabase()
 
@@ -267,37 +403,20 @@ export async function restoreBackup(text: string) {
     await clearAllStores()
 
     const database = await openDatabase()
-    const transaction = database.transaction(['pets', 'reminders', 'voices', 'memories', 'growth', 'media'], 'readwrite')
-
-    const petsToPut = (data.pets || []).map((pet) => ({
-      ...pet,
-      avatarPhoto: pet.avatarPhoto ? dataUrlToBlob(pet.avatarPhoto) : undefined,
-      coverPhoto: pet.coverPhoto ? dataUrlToBlob(pet.coverPhoto) : undefined,
-    }))
-    const voicesToPut = (data.voices || []).map((voice) => ({
-      ...voice,
-      blob: dataUrlToBlob(voice.blob),
-    }))
-    const memoriesToPut = (data.memories || []).map((memory) => ({
-      ...memory,
-      photos: memory.photos.map((photo) => ({ ...photo, blob: dataUrlToBlob(photo.blob) })),
-      videos: (memory.videos || []).map((video) => ({ ...video, blob: dataUrlToBlob(video.blob) })),
-    }))
-    const growthToPut = data.growth || []
-    const mediaToPut = (data.media || []).map((item) => ({
-      id: item.id,
-      metadata: item.metadata,
-      blob: dataUrlToBlob(item.blob),
-    }))
-
-    await Promise.all([
-      ...petsToPut.map((item) => requestResult(transaction.objectStore('pets').put(item))),
-      ...data.reminders.map((item) => requestResult(transaction.objectStore('reminders').put(item))),
-      ...voicesToPut.map((item) => requestResult(transaction.objectStore('voices').put(item))),
-      ...memoriesToPut.map((item) => requestResult(transaction.objectStore('memories').put(item))),
-      ...growthToPut.map((item) => requestResult(transaction.objectStore('growth').put(item))),
-      ...mediaToPut.map((item) => requestResult(transaction.objectStore('media').put(item))),
-    ])
+    try {
+      const transaction = database.transaction([...STORE_NAMES], 'readwrite')
+      await Promise.all([
+        ...data.pets.map((item) => requestResult(transaction.objectStore('pets').put(item))),
+        ...data.reminders.map((item) => requestResult(transaction.objectStore('reminders').put(item))),
+        ...data.voices.map((item) => requestResult(transaction.objectStore('voices').put(item))),
+        ...data.memories.map((item) => requestResult(transaction.objectStore('memories').put(item))),
+        ...data.growth.map((item) => requestResult(transaction.objectStore('growth').put(item))),
+        ...data.media.map((item) => requestResult(transaction.objectStore('media').put(item))),
+        transactionDone(transaction),
+      ])
+    } finally {
+      database.close()
+    }
   } catch (error) {
     await restoreFromSnapshot(snapshot)
     throw error

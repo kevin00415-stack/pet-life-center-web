@@ -29,18 +29,18 @@ export async function prepareLocalPhoto(file: File): Promise<Blob> {
     return file
   }
 
-  const canvas = document.createElement('canvas')
-  canvas.width = target.width
-  canvas.height = target.height
-  const context = canvas.getContext('2d', { alpha: false })
-  if (!context) {
-    bitmap.close()
-    throw new Error('這台裝置目前無法處理照片，請改選較小的照片。')
-  }
-  context.drawImage(bitmap, 0, 0, target.width, target.height)
-  bitmap.close()
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = target.width
+    canvas.height = target.height
+    const context = canvas.getContext('2d', { alpha: false })
+    if (!context) throw new Error('這台裝置目前無法處理照片，請改選較小的照片。')
+    context.drawImage(bitmap, 0, 0, target.width, target.height)
 
-  const compressed = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86))
-  if (!compressed) throw new Error('照片縮小失敗，請改選較小的照片。')
-  return compressed
+    const compressed = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86))
+    if (!compressed) throw new Error('照片縮小失敗，請改選較小的照片。')
+    return compressed
+  } finally {
+    bitmap.close()
+  }
 }
