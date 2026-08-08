@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "guardian-motion-calibration-record-v0",
+  "title": "Guardian Motion Calibration Record v0",
+  "type": "object",
+  "required": [
+    "contractVersion",
+    "calibrationRecordId",
+    "petIdentityRef",
+    "species",
+    "evidenceRefs",
+    "runLedger",
+    "captureContext",
+    "repeatabilityClass",
+    "signalRecords",
+    "coverageLedger",
+    "rejectionLedger",
+    "unknownLedger",
+    "providerProvenance",
+    "policyVersions",
+    "sampleCount",
+    "distributionSummary",
+    "limitations",
+    "digest"
+  ],
+  "properties": {
+    "contractVersion": { "const": "guardian-motion-calibration-record-v0" },
+    "species": { "enum": ["DOG", "CAT"] },
+    "repeatabilityClass": {
+      "enum": [
+        "PIPELINE_REPEATABILITY",
+        "SAME_CLIP_RESAMPLING",
+        "SAME_SESSION_REPEATABILITY",
+        "CROSS_SESSION_NATURAL_VARIATION",
+        "CAPTURE_CONDITION_SENSITIVITY",
+        "POPULATION_REFERENCE_RESEARCH"
+      ]
+    },
+    "signalRecords": { "type": "array" },
+    "runLedger": { "type": "array" },
+    "digest": {
+      "type": "object",
+      "properties": { "availability": { "const": "UNKNOWN" }, "value": { "type": "null" } },
+      "required": ["availability", "value", "reasonCodes"]
+    }
+  },
+  "additionalProperties": true
+}
