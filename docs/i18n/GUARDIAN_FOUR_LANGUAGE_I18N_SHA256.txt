@@ -1,0 +1,13 @@
+# Guardian four-language i18n preservation manifest
+# SHA-256  relative-path
+# Source base: 4cffddcc780cb37d7d1e3011293a7bad1f825246
+# Hashes cover canonical Git repository blob bytes (UTF-8/LF), not platform-converted checkout bytes.
+cb3e8e5b95fc02074f59a8988811d5953e15226cf0d0641a3fd3dbabf95b3e53  src/i18n/zh-TW.ts
+5d0234e92f73c51a5bd8b5ea1521b4399dbf8d5b98da58635862f90df0539abf  src/i18n/en.ts
+07226b70bcd9e4181a49996ac431ab3f1d99a99d67cc9c329165ef76f8d51ea7  src/i18n/ja.ts
+362886f03ca60d5ab8580dfe8c7e6c62cc4a3055c95609d62e347f819ff05dc2  src/i18n/ko.ts
+55d5109b099127ac52ab7e48d4e04ccd9bda210c70a5200fde58663e0fda1ff6  src/i18n/translations.ts
+7e5884a9aec4acefa6bee17aadfaa7e0ba0fc1b3b0429650d9d2371d3dc68605  src/i18n/formatters.ts
+6f450c057fcad88d43953bd97f4180297018f97751c1e908fb8ce776a8f0e6f0  src/i18n/translations.test.ts
+b345ec459cdcf5c243600b5500bdc89ce184cdabc26dc9e6e853db38746757b7  src/i18n/language-purity.test.ts
+9050eccf143bfa928af8599d2f80000efdeb4356a5fb8c75ec13e3db8e377f03  docs/i18n/GUARDIAN_FOUR_LANGUAGE_I18N_PRESERVATION_REPORT.md

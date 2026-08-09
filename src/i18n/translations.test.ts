@@ -1,110 +1,152 @@
-import { describe, test, expect, beforeAll, afterAll } from 'vitest'
-import { detectLocale, getLocale, interpolate, setLocale } from './translations'
-import { formatDate, formatNumber, formatTemperature, formatWeight } from './formatters'
-import { en } from './en'
-import { zhTW as originalZhTW } from './zh-TW'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import ts from 'typescript'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { formatDate, formatNumber, formatTemperature, formatTime, formatWeight } from './formatters'
+import {
+  alternateLocale,
+  detectLocale,
+  getLocale,
+  interpolate,
+  setLocale,
+  supportedLocales,
+  translate,
+  translationDictionaries,
+  type LocaleType,
+} from './translations'
 
-describe('i18n Translations system (Pure Unit Tests)', () => {
-  beforeAll(() => {
-    setLocale('zh-TW')
+const locales = ['zh-TW', 'en-US', 'ja-JP', 'ko-KR'] as const satisfies readonly LocaleType[]
+
+const placeholders = (value: string) =>
+  [...value.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]).sort()
+
+function dictionaryPropertyNames(file: string, variableName: string): string[] {
+  const source = readFileSync(resolve(process.cwd(), file), 'utf8')
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const names: string[] = []
+
+  const visit = (node: ts.Node) => {
+    if (ts.isVariableDeclaration(node) && node.name.getText(tree) === variableName && node.initializer) {
+      let initializer: ts.Expression = node.initializer
+      if (ts.isAsExpression(initializer) || ts.isSatisfiesExpression(initializer)) initializer = initializer.expression
+      if (ts.isObjectLiteralExpression(initializer)) {
+        for (const property of initializer.properties) {
+          if (ts.isPropertyAssignment(property)) names.push(property.name.getText(tree).replace(/^['"]|['"]$/g, ''))
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+
+  visit(tree)
+  return names
+}
+
+describe('Guardian four-language i18n contract', () => {
+  beforeAll(() => setLocale('zh-TW'))
+  afterAll(() => setLocale('zh-TW'))
+
+  test('exposes exactly the four canonical locale IDs', () => {
+    expect(supportedLocales.map(({ code }) => code)).toEqual(locales)
+    expect(supportedLocales.map(({ nativeLabel }) => nativeLabel)).toEqual(['繁體中文', 'English', '日本語', '한국어'])
   })
 
-  afterAll(() => {
-    setLocale('zh-TW')
+  test('detects only supported locales and defaults unsupported Chinese variants to zh-TW', () => {
+    expect(detectLocale(['en-GB'])).toBe('en-US')
+    expect(detectLocale(['ja'])).toBe('ja-JP')
+    expect(detectLocale(['ko-KR'])).toBe('ko-KR')
+    expect(detectLocale(['zh-HK'])).toBe('zh-TW')
+    expect(detectLocale(['zh-CN'])).toBe('zh-TW')
+    expect(detectLocale(['de-DE', 'fr-FR'])).toBe('zh-TW')
   })
 
-  test('should return correct default locale', () => {
-    expect(getLocale()).toBe('zh-TW')
-  })
-
-  test('should support setting and getting active locale', () => {
-    setLocale('en-US')
-    expect(getLocale()).toBe('en-US')
+  test('switches locale immediately through canonical IDs and supported aliases', () => {
     setLocale('en')
     expect(getLocale()).toBe('en-US')
+    setLocale('ja')
+    expect(getLocale()).toBe('ja-JP')
+    setLocale('ko')
+    expect(getLocale()).toBe('ko-KR')
     setLocale('zh-TW')
     expect(getLocale()).toBe('zh-TW')
   })
 
-  test('detects supported locales and falls back to Traditional Chinese', () => {
-    expect(detectLocale(['en-GB'])).toBe('en-US')
-    expect(detectLocale(['zh-HK'])).toBe('zh-TW')
-    expect(detectLocale(['fr-FR'])).toBe('zh-TW')
+  test('cycles through the four canonical locales only', () => {
+    expect(locales.map(alternateLocale)).toEqual(['en-US', 'ja-JP', 'ko-KR', 'zh-TW'])
   })
 
-  test('formats locale-aware values without changing canonical stored units', () => {
-    expect(formatNumber(1234.5, 'en-US')).toBe('1,234.5')
-    expect(formatWeight(10, 'en-US', 'lb')).toContain('22')
-    expect(formatTemperature(20, 'en-US', 'fahrenheit')).toContain('68')
-    expect(formatDate('2026-08-03', 'zh-TW')).toContain('2026')
-    expect(interpolate('Hello {name}', { name: 'Mochi' })).toBe('Hello Mochi')
-  })
+  test('has exactly 911 populated direct keys in every locale', () => {
+    const canonicalKeys = Object.keys(translationDictionaries['zh-TW']).sort()
+    expect(canonicalKeys).toHaveLength(911)
 
-  test('should verify all zh-TW dictionary keys exist and are populated', () => {
-    expect(originalZhTW.tabTopics).toBe('主題群組')
-    expect(originalZhTW.privateChatTitle).toBe('1 對 1 家長私密通訊')
-    expect(originalZhTW.unreadMockDisclaimer).toContain('示意資料')
-  })
-
-  test('should verify all en dictionary keys have corresponding entries', () => {
-    expect(en.tabTopics).toBe('Topics')
-    expect(en.privateChatTitle).toBe('1-on-1 Encrypted Messaging')
-    expect(en.unreadMockDisclaimer).toContain('demo mock')
-  })
-
-  test('provides bilingual CareHome presentation mappings without changing source values', () => {
-    const sourceCategory = 'seizure'
-    const sourceStatus = 'completed'
-    const categoryKeys = { seizure: 'abnormalSeizure' } as const
-    const statusKeys = { completed: 'activityCompleted' } as const
-    expect(originalZhTW[categoryKeys[sourceCategory]]).toBe('癲癇／抽搐')
-    expect(en[categoryKeys[sourceCategory]]).toBe('Seizure / convulsion')
-    expect(originalZhTW[statusKeys[sourceStatus]]).toBe('已完成')
-    expect(en[statusKeys[sourceStatus]]).toBe('Completed')
-    expect(sourceCategory).toBe('seizure')
-    expect(sourceStatus).toBe('completed')
-  })
-
-  test('keeps CareHome messages complete and locale-safe', () => {
-    expect(interpolate(originalZhTW.activityWeightTitle, { weight: '6 公斤' })).toContain('6 公斤')
-    expect(interpolate(en.activityWeightTitle, { weight: '13.2 lb' })).toContain('13.2 lb')
-    expect(interpolate(en.homeCoverAria, { pet: 'Mochi' })).toBe("Mochi's home cover")
-    expect(Object.keys(en)).toEqual(expect.arrayContaining(Object.keys(originalZhTW)))
-  })
-
-  test('CareHome source has no hard-coded Han UI text or inline locale formatting', () => {
-    const source = readFileSync(resolve(process.cwd(), 'src/components/CareHomeView.tsx'), 'utf8')
-    const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
-    expect(withoutComments).not.toMatch(/\p{Script=Han}/u)
-    expect(withoutComments).not.toMatch(/locale\s*===/)
-    expect(withoutComments).not.toMatch(/\.toLocale(?:Date|Time|String)/)
-  })
-
-  test('provides bilingual core reminder, settings, timeline, and growth labels', () => {
-    expect(originalZhTW.reminderEditorAddTitle).toBe('新增照護提醒')
-    expect(en.reminderEditorAddTitle).toBe('Add Care Reminder')
-    expect(interpolate(en.reminderPreviewClip, { name: 'Mochi voice' })).toContain('Mochi voice')
-    expect(originalZhTW.permissionGranted).toBe('已允許')
-    expect(en.permissionGranted).toBe('Allowed')
-    expect(interpolate(en.timelineTitle, { pet: 'Mochi' })).toBe("Mochi's Life Story Album")
-    expect(en.growthChartAria).toBe('Weight trend chart')
-  })
-
-  test('priority UI files avoid inline locale comparisons and raw locale formatting', () => {
-    const files = ['src/components/BottomNav.tsx', 'src/components/ReminderCenterView.tsx', 'src/ReminderEditor.tsx', 'src/HealthTimeline.tsx', 'src/SettingsPage.tsx', 'src/GrowthTracker.tsx']
-    for (const file of files) {
-      const source = readFileSync(resolve(process.cwd(), file), 'utf8')
-      expect(source, file).not.toMatch(/locale\s*===/)
-      expect(source, file).not.toMatch(/\.toLocale(?:String|DateString|TimeString)/)
+    for (const locale of locales) {
+      const dictionary = translationDictionaries[locale]
+      expect(Object.keys(dictionary).sort(), locale).toEqual(canonicalKeys)
+      for (const key of canonicalKeys as Array<keyof typeof dictionary>) {
+        expect(dictionary[key].trim(), `${locale}.${key}`).toBeTruthy()
+      }
     }
   })
 
-  test('medication stock display labels do not mutate persisted unit values', () => {
-    const sourceUnit = '顆'
-    expect(originalZhTW.unitPiece).toBe('顆')
-    expect(en.unitPiece).toBe('piece(s)')
-    expect(sourceUnit).toBe('顆')
+  test('preserves placeholders for every key and locale', () => {
+    const canonical = translationDictionaries['zh-TW']
+    for (const locale of locales) {
+      const dictionary = translationDictionaries[locale]
+      for (const key of Object.keys(canonical) as Array<keyof typeof canonical>) {
+        expect(placeholders(dictionary[key]), `${locale}.${key}`).toEqual(placeholders(canonical[key]))
+      }
+    }
+  })
+
+  test('resolves every canonical key from its direct locale dictionary without fallback', () => {
+    const canonicalKeys = Object.keys(translationDictionaries['zh-TW']) as Array<keyof typeof translationDictionaries['zh-TW']>
+    for (const locale of locales) {
+      for (const key of canonicalKeys) {
+        expect(translate(key, locale), `${locale}.${key}`).toBe(translationDictionaries[locale][key])
+      }
+    }
+    expect(translate('notARealKey' as keyof typeof translationDictionaries['zh-TW'], 'ja-JP')).toBe('notARealKey')
+  })
+
+  test('contains no duplicate dictionary properties', () => {
+    const files = [
+      ['src/i18n/zh-TW.ts', 'zhTW'],
+      ['src/i18n/en.ts', 'en'],
+      ['src/i18n/ja.ts', 'ja'],
+      ['src/i18n/ko.ts', 'ko'],
+    ] as const
+
+    for (const [file, variable] of files) {
+      const names = dictionaryPropertyNames(file, variable)
+      expect(names, file).toHaveLength(911)
+      expect(new Set(names).size, file).toBe(names.length)
+    }
+  })
+
+  test('keeps data locale-neutral while formatting presentation values by locale', () => {
+    const storedDate = '2026-08-09T10:30:00+08:00'
+    const storedWeightKg = 10
+    const storedTemperatureC = 20
+
+    for (const locale of locales) {
+      expect(formatNumber(1234.5, locale)).toBe(new Intl.NumberFormat(locale).format(1234.5))
+      expect(formatDate(storedDate, locale)).toBe(new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(storedDate)))
+      expect(formatTime(storedDate, locale)).toBe(new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(storedDate)))
+    }
+
+    expect(formatWeight(storedWeightKg, 'en-US', 'lb')).toContain('22')
+    expect(formatTemperature(storedTemperatureC, 'en-US', 'fahrenheit')).toContain('68')
+    expect(storedDate).toBe('2026-08-09T10:30:00+08:00')
+    expect(storedWeightKg).toBe(10)
+    expect(storedTemperatureC).toBe(20)
+  })
+
+  test('interpolates known values and preserves unknown placeholders', () => {
+    expect(interpolate('Hello {name}, {count}', { name: 'Mochi' })).toBe('Hello Mochi, {count}')
+  })
+
+  test('does not register non-canonical locale IDs in the locale contract', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/i18n/translations.ts'), 'utf8')
+    expect(source).not.toMatch(/zh-CN|de-DE|fr-FR/)
   })
 })
