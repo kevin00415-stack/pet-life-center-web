@@ -9,6 +9,7 @@ import {
   loadVoices,
   restoreBackup,
   decodeBackupPayload,
+  createBackup,
 } from './device-store'
 import type { Pet, CareReminder, VoiceClip } from './domain'
 
@@ -22,14 +23,18 @@ const mockStores: Record<string, Map<any, any>> = {
   media: new Map(),
 }
 
-const mockIDBRequest = (result: any) => {
+let failNextPutForId: string | null = null
+
+const mockIDBRequest = (result: any, error?: Error) => {
   const req = {
     result,
+    error,
     onsuccess: null as any,
     onerror: null as any,
   }
   setTimeout(() => {
-    if (req.onsuccess) req.onsuccess()
+    if (error) req.onerror?.()
+    else req.onsuccess?.()
   }, 0)
   return req
 }
@@ -37,6 +42,10 @@ const mockIDBRequest = (result: any) => {
 const mockIDBObjectStore = (name: string) => ({
   getAll: () => mockIDBRequest(Array.from(mockStores[name].values())),
   put: (value: any) => {
+    if (failNextPutForId === value.id) {
+      failNextPutForId = null
+      return mockIDBRequest(undefined, new Error('injected-write-failure'))
+    }
     mockStores[name].set(value.id, value)
     return mockIDBRequest(value.id)
   },
@@ -140,6 +149,30 @@ describe('Phase 0 Core Robustness Tests', () => {
     expect(voicesAfter.some((v) => v.id === 'voice-test-1')).toBe(false) // Cleaned up!
   })
 
+  it('creates and updates a pet without duplicating or dropping persisted fields', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    await savePet({ id: 'pet-save-update', name: 'Momo', avatar: 'pet', species: 'dog' })
+    await savePet({ id: 'pet-save-update', name: 'Momo Updated', avatar: 'pet', species: 'dog', medicalNotes: 'optional note' })
+
+    const pets = await loadPets()
+    expect(pets.filter((pet) => pet.id === 'pet-save-update')).toHaveLength(1)
+    expect(pets.find((pet) => pet.id === 'pet-save-update')).toMatchObject({
+      name: 'Momo Updated',
+      medicalNotes: 'optional note',
+    })
+  })
+
+  it('exports the current backup shape and round-trips it through restore', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    await savePet({ id: 'pet-backup-roundtrip', name: 'Backup Pet', avatar: 'pet', species: 'cat' })
+    const backup = await createBackup()
+
+    Object.values(mockStores).forEach((store) => store.clear())
+    await restoreBackup(backup)
+
+    expect(await loadPets()).toContainEqual(expect.objectContaining({ id: 'pet-backup-roundtrip', name: 'Backup Pet' }))
+  })
+
   it('restoring a backup clears existing data', async () => {
     // Insert some existing records
     const existingPet: Pet = { id: 'pet-exist-1', name: '留下來的寵物', avatar: '🐱', species: 'cat' }
@@ -199,6 +232,23 @@ describe('Phase 0 Core Robustness Tests', () => {
     const petsAfter = await loadPets()
     expect(petsAfter.some((p) => p.id === 'pet-stable-1')).toBe(true) // Safe and rolled back!
     expect(petsAfter.some((p) => p.id === 'pet-bad-1')).toBe(false)
+  })
+
+  it('rolls back the previous snapshot when a restore write fails after stores are cleared', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    await savePet({ id: 'pet-before-failed-restore', name: 'Safe Pet', avatar: 'pet', species: 'dog' })
+    failNextPutForId = 'pet-trigger-write-failure'
+
+    await expect(restoreBackup(JSON.stringify({
+      format: 'maohai-care-backup',
+      version: 5,
+      pets: [{ id: 'pet-trigger-write-failure', name: 'Unsafe Partial Pet', avatar: 'pet', species: 'cat' }],
+      reminders: [], voices: [], memories: [], growth: [], media: [],
+    }))).rejects.toThrow('injected-write-failure')
+
+    const pets = await loadPets()
+    expect(pets).toContainEqual(expect.objectContaining({ id: 'pet-before-failed-restore', name: 'Safe Pet' }))
+    expect(pets.some((pet) => pet.id === 'pet-trigger-write-failure')).toBe(false)
   })
 
   it('handles foreground loops and manual stops as expected', () => {
