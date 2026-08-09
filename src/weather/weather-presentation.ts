@@ -41,5 +41,8 @@ export function formatEnvironmentTimestamp(value: string | undefined, locale: Ap
 }
 
 export function resolveSnapshotLocation(snapshot: EnvironmentSnapshot, locale: AppLocale, t: Translate) {
-  return snapshot.locationLabels?.[locale] || snapshot.locationLabel || snapshot.locationRef?.id || t('weatherValueUnavailable')
+  const localizedLegacyLabel = locale === 'zh-TW' || locale === 'en-US' || locale === 'ja-JP' || locale === 'ko-KR'
+    ? snapshot.locationLabels?.[locale]
+    : undefined
+  return localizedLegacyLabel || snapshot.locationLabel || snapshot.locationRef?.id || t('weatherValueUnavailable')
 }

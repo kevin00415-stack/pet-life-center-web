@@ -20,7 +20,7 @@ import {
 } from './weather-presentation'
 import type { GeolocationPort, WeatherContextResult, WeatherLocation } from './weather-types'
 
-const locales = ['zh-TW', 'en-US', 'ja-JP', 'ko-KR'] as const satisfies readonly AppLocale[]
+const locales = ['zh-TW', 'zh-CN', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR'] as const satisfies readonly AppLocale[]
 const location: WeatherLocation = {
   ref: { provider: 'fixture', id: 'TW-TNN', countryCode: 'TW', regionCode: 'TNN' },
   fallbackLabel: 'Tainan',
@@ -84,13 +84,11 @@ describe('Guardian App environment context', () => {
     expect(createEnvironmentSnapshot({ status: 'UNAVAILABLE' })).not.toHaveProperty('relativeHumidityPercent')
   })
 
-  test('maps canonical condition, location, date/time, humidity, and temperature in all four locales', () => {
-    const expectedConditions = ['多雲', 'Cloudy', 'くもり', '흐림']
-    const expectedLocations = ['台南市', 'Tainan', '台南市', '타이난시']
-    locales.forEach((locale, index) => {
+  test('maps canonical condition, location, date/time, humidity, and temperature in all seven locales', () => {
+    locales.forEach((locale) => {
       const t = tFor(locale)
-      expect(formatWeatherCondition('CLOUDY', t)).toBe(expectedConditions[index])
-      expect(resolveLocationLabel(result, locale)).toBe(expectedLocations[index])
+      expect(formatWeatherCondition('CLOUDY', t)).toBe(translate('weatherConditionCloudy', locale))
+      expect(resolveLocationLabel(result, locale)).toBe(location.labels?.[locale] || location.fallbackLabel)
       expect(formatWeatherHumidity(78, locale, t)).toContain('78')
       expect(formatEnvironmentTimestamp(result.observation.weatherObservedAt, locale, t)).not.toContain('Invalid')
     })
@@ -98,6 +96,9 @@ describe('Guardian App environment context', () => {
     expect(formatWeatherTemperature(28, 'zh-TW', tFor('zh-TW'))).toContain('28')
     expect(formatWeatherTemperature(28, 'ja-JP', tFor('ja-JP'))).toContain('28')
     expect(formatWeatherTemperature(28, 'ko-KR', tFor('ko-KR'))).toContain('28')
+    expect(formatWeatherTemperature(28, 'zh-CN', tFor('zh-CN'))).toContain('28')
+    expect(formatWeatherTemperature(28, 'de-DE', tFor('de-DE'))).toContain('28')
+    expect(formatWeatherTemperature(28, 'fr-FR', tFor('fr-FR'))).toContain('28')
   })
 
   test('renders one immutable historical snapshot in every locale without changing canonical data', () => {
@@ -105,7 +106,7 @@ describe('Guardian App environment context', () => {
     const before = JSON.stringify(snapshot)
     for (const locale of locales) {
       setLocale(locale)
-      expect(resolveSnapshotLocation(snapshot, locale, tFor(locale))).toBe(location.labels?.[locale])
+      expect(resolveSnapshotLocation(snapshot, locale, tFor(locale))).toBe(location.labels?.[locale] || location.fallbackLabel)
       expect(formatWeatherCondition(snapshot.weatherConditionCode, tFor(locale))).toBeTruthy()
     }
     expect(JSON.stringify(snapshot)).toBe(before)

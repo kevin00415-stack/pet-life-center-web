@@ -5,7 +5,7 @@ const han = /\p{Script=Han}/u
 const kana = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
 const hangul = /\p{Script=Hangul}/u
 
-describe('Guardian four-language dictionary purity', () => {
+describe('Guardian seven-language dictionary purity', () => {
   test('keeps English free of Han, Kana, and Hangul contamination', () => {
     const findings = Object.entries(translationDictionaries['en-US'])
       .filter(([, value]) => han.test(value) || kana.test(value) || hangul.test(value))
@@ -30,6 +30,20 @@ describe('Guardian four-language dictionary purity', () => {
   test('keeps Traditional Chinese free of Kana and Hangul contamination', () => {
     const findings = Object.entries(translationDictionaries['zh-TW'])
       .filter(([, value]) => kana.test(value) || hangul.test(value))
+      .map(([key]) => key)
+    expect(findings).toEqual([])
+  })
+
+  test('keeps Simplified Chinese free of Kana and Hangul contamination', () => {
+    const findings = Object.entries(translationDictionaries['zh-CN'])
+      .filter(([, value]) => kana.test(value) || hangul.test(value))
+      .map(([key]) => key)
+    expect(findings).toEqual([])
+  })
+
+  test.each(['de-DE', 'fr-FR'] as const)('keeps %s free of CJK contamination', (locale) => {
+    const findings = Object.entries(translationDictionaries[locale])
+      .filter(([, value]) => han.test(value) || kana.test(value) || hangul.test(value))
       .map(([key]) => key)
     expect(findings).toEqual([])
   })

@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, describe, expect, test } from 'vitest'
 import type { EnvironmentSnapshot } from '../domain'
-import { setLocale, type AppLocale } from '../i18n/translations'
+import { setLocale } from '../i18n/translations'
 import { EnvironmentSnapshotView } from './EnvironmentSnapshotView'
 import { WeatherContextCard } from './WeatherContextCard'
 import type { WeatherContextController } from './useWeatherContext'
@@ -20,11 +20,14 @@ describe('environment presentation components', () => {
 
   test.each([
     ['zh-TW', '台南市', '多雲', '28'],
+    ['zh-CN', 'Tainan', '多云', '28'],
     ['en-US', 'Tainan', 'Cloudy', '82'],
     ['ja-JP', '台南市', 'くもり', '28'],
     ['ko-KR', '타이난시', '흐림', '28'],
+    ['de-DE', 'Tainan', 'Bewölkt', '28'],
+    ['fr-FR', 'Tainan', 'Nuageux', '28'],
   ] as const)('renders the same snapshot in %s', (locale, location, condition, temperature) => {
-    setLocale(locale as AppLocale)
+    setLocale(locale)
     const html = renderToStaticMarkup(createElement(EnvironmentSnapshotView, { snapshot }))
     expect(html).toContain(location)
     expect(html).toContain(condition)

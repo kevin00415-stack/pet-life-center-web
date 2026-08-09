@@ -15,7 +15,7 @@ import {
   type AppLocale,
 } from './translations'
 
-const locales = ['zh-TW', 'en-US', 'ja-JP', 'ko-KR'] as const satisfies readonly AppLocale[]
+const locales = ['zh-TW', 'zh-CN', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR'] as const satisfies readonly AppLocale[]
 
 const placeholders = (value: string) =>
   [...value.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]).sort()
@@ -42,22 +42,24 @@ function dictionaryPropertyNames(file: string, variableName: string): string[] {
   return names
 }
 
-describe('Guardian four-language i18n contract', () => {
+describe('Guardian seven-language i18n contract', () => {
   beforeAll(() => setLocale('zh-TW'))
   afterAll(() => setLocale('zh-TW'))
 
-  test('exposes exactly the four canonical locale IDs', () => {
+  test('exposes exactly the seven canonical locale IDs', () => {
     expect(supportedLocales.map(({ code }) => code)).toEqual(locales)
-    expect(supportedLocales.map(({ nativeLabel }) => nativeLabel)).toEqual(['繁體中文', 'English', '日本語', '한국어'])
+    expect(supportedLocales.map(({ nativeLabel }) => nativeLabel)).toEqual(['繁體中文', '简体中文', 'English', '日本語', '한국어', 'Deutsch', 'Français'])
   })
 
-  test('detects only supported locales and defaults unsupported Chinese variants to zh-TW', () => {
+  test('detects all supported locales and keeps Traditional and Simplified Chinese distinct', () => {
     expect(detectLocale(['en-GB'])).toBe('en-US')
     expect(detectLocale(['ja'])).toBe('ja-JP')
     expect(detectLocale(['ko-KR'])).toBe('ko-KR')
     expect(detectLocale(['zh-HK'])).toBe('zh-TW')
-    expect(detectLocale(['zh-CN'])).toBe('zh-TW')
-    expect(detectLocale(['de-DE', 'fr-FR'])).toBe('zh-TW')
+    expect(detectLocale(['zh-CN'])).toBe('zh-CN')
+    expect(detectLocale(['zh-Hans-SG'])).toBe('zh-CN')
+    expect(detectLocale(['de-AT'])).toBe('de-DE')
+    expect(detectLocale(['fr-CA'])).toBe('fr-FR')
   })
 
   test('switches locale immediately through canonical IDs and supported aliases', () => {
@@ -67,12 +69,18 @@ describe('Guardian four-language i18n contract', () => {
     expect(getLocale()).toBe('ja-JP')
     setLocale('ko')
     expect(getLocale()).toBe('ko-KR')
+    setLocale('de')
+    expect(getLocale()).toBe('de-DE')
+    setLocale('fr')
+    expect(getLocale()).toBe('fr-FR')
+    setLocale('zh-CN')
+    expect(getLocale()).toBe('zh-CN')
     setLocale('zh-TW')
     expect(getLocale()).toBe('zh-TW')
   })
 
-  test('cycles through the four canonical locales only', () => {
-    expect(locales.map(alternateLocale)).toEqual(['en-US', 'ja-JP', 'ko-KR', 'zh-TW'])
+  test('cycles through the seven canonical locales only', () => {
+    expect(locales.map(alternateLocale)).toEqual(['zh-CN', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR', 'zh-TW'])
   })
 
   test('preserves the 911-key baseline and adds exactly 36 populated weather keys in every locale', () => {
@@ -111,9 +119,12 @@ describe('Guardian four-language i18n contract', () => {
   test('contains no duplicate dictionary properties', () => {
     const files = [
       ['src/i18n/zh-TW.ts', 'zhTW'],
+      ['src/i18n/zh-CN.ts', 'zhCN'],
       ['src/i18n/en.ts', 'en'],
       ['src/i18n/ja.ts', 'ja'],
       ['src/i18n/ko.ts', 'ko'],
+      ['src/i18n/de.ts', 'de'],
+      ['src/i18n/fr.ts', 'fr'],
     ] as const
 
     for (const [file, variable] of files) {
@@ -145,9 +156,30 @@ describe('Guardian four-language i18n contract', () => {
     expect(interpolate('Hello {name}, {count}', { name: 'Mochi' })).toBe('Hello Mochi, {count}')
   })
 
-  test('does not register non-canonical locale IDs in the locale contract', () => {
+  test('registers only the seven approved canonical locale IDs', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/i18n/translations.ts'), 'utf8')
-    expect(source).not.toMatch(/zh-CN|de-DE|fr-FR/)
+    expect(source).not.toMatch(/fr-DE/)
+    expect(Object.keys(translationDictionaries)).toEqual(locales)
+  })
+
+  test('uses authored Simplified Chinese and reviewed German/French terminology without runtime conversion', () => {
+    expect(translationDictionaries['zh-CN']).toMatchObject({
+      settingsDisplayLanguage: '显示语言',
+      vetReportMedication: '目前用药提醒',
+      weatherConditionCloudy: '多云',
+    })
+    expect(translationDictionaries['de-DE']).toMatchObject({
+      settingsDisplayLanguage: 'Anzeigesprache',
+      vetReportMedication: 'Aktuelle Medikamentenerinnerungen',
+      weatherConditionCloudy: 'Bewölkt',
+    })
+    expect(translationDictionaries['fr-FR']).toMatchObject({
+      settingsDisplayLanguage: 'Langue d’affichage',
+      vetReportMedication: 'Rappels de médication actuels',
+      weatherConditionCloudy: 'Nuageux',
+    })
+    const source = readFileSync(resolve(process.cwd(), 'src/i18n/translations.ts'), 'utf8')
+    expect(source).not.toMatch(/OpenCC|characterConvert|convertTraditional|convertSimplified/i)
   })
 
   test('keeps Weather UI source free from hardcoded CJK presentation strings', () => {

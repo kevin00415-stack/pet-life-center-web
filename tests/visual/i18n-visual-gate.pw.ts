@@ -4,11 +4,11 @@ import path from 'node:path'
 
 const evidenceRoot = path.resolve(process.env.PLAYWRIGHT_EVIDENCE_ROOT || 'test-results/playwright/evidence')
 const locale = (testInfo: TestInfo) => {
-  const match = /(zh-TW|en-US|ja-JP|ko-KR)/.exec(testInfo.project.name)
+  const match = /(zh-TW|zh-CN|en-US|ja-JP|ko-KR|de-DE|fr-FR)/.exec(testInfo.project.name)
   return match?.[1] || 'zh-TW'
 }
 const isEnglish = (testInfo: TestInfo) => locale(testInfo) === 'en-US'
-const websiteLocale = (testInfo: TestInfo) => isEnglish(testInfo) ? 'en-US' : 'zh-TW'
+const websiteLocale = (testInfo: TestInfo) => locale(testInfo)
 const appPath = process.env.PLAYWRIGHT_BASE_PATH || '/'
 const websitePath = `${appPath.endsWith('/') ? appPath : `${appPath}/`}website`
 
@@ -68,6 +68,11 @@ test('deployed website, reload, language persistence, and responsive layout', as
   await page.goto(websitePath)
   await expect(page).toHaveURL(/\/website$/)
   await expect(page.locator('html')).toHaveAttribute('lang', websiteLocale(testInfo))
+  await expect(page.locator('.site-language-select')).toHaveValue(websiteLocale(testInfo))
+  await expect(page.locator('.site-language-select option')).toHaveCount(7)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`lang=${websiteLocale(testInfo)}$`))
+  await expect(page.locator('link[rel="alternate"]')).toHaveCount(8)
+  await expect(page).toHaveTitle(/.+/)
   await capture(page, testInfo, '01', 'website', true)
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', websiteLocale(testInfo))
@@ -82,6 +87,8 @@ test('app priority screens remain usable and responsive', async ({ page }, testI
 
   await page.locator('.more').click()
   await expect(page.locator('.settings-page')).toBeVisible()
+  await expect(page.locator('.settings-page select').first()).toHaveValue(locale(testInfo))
+  await expect(page.locator('.settings-page select').first().locator('option')).toHaveCount(7)
   await capture(page, testInfo, '04', 'settings')
   await page.locator('.settings-page .timeline-header > button').click()
 

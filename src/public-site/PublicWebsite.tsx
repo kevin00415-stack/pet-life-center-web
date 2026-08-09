@@ -1,7 +1,7 @@
 import brandMark from '../assets/brand-mark.webp'
 import island from '../assets/home-island-v1.webp'
 import { publicSiteContent } from './content'
-import { alternatePublicSiteLocale, usePublicSiteLocale, type PublicSiteLocale } from './locale'
+import { parsePublicSiteLocale, publicSiteLocaleOptions, usePublicSiteLocale, type PublicSiteLocale } from './locale'
 import './public-website.css'
 
 const anchors = ['mission', 'features', 'journey', 'install', 'faq']
@@ -21,7 +21,7 @@ export default function PublicWebsite({ initialLocale }: PublicWebsiteProps) {
     <header className="site-header">
       <a className="site-brand" href={websiteRoot} aria-label={c.brand}><img src={brandMark} alt=""/><span>{c.brand}<small>Pet Life Center</small></span></a>
       <nav aria-label={c.navLabel}>{c.nav.map((label, index) => <a key={label} href={`#${anchors[index]}`}>{label}</a>)}</nav>
-      <div className="site-actions"><button className="guardian-button guardian-button--secondary" onClick={() => changeLocale(alternatePublicSiteLocale(locale))}>{c.language}</button><a className="guardian-button guardian-button--primary" href={appRoot}>{c.app}</a></div>
+      <div className="site-actions"><select className="guardian-button guardian-button--secondary site-language-select" aria-label={c.languageLabel} value={locale} onChange={(event) => { const nextLocale = parsePublicSiteLocale(event.target.value); if (nextLocale) changeLocale(nextLocale) }}>{publicSiteLocaleOptions.map((option) => <option key={option.code} value={option.code}>{option.nativeLabel}</option>)}</select><a className="guardian-button guardian-button--primary" href={appRoot}>{c.app}</a></div>
     </header>
     <main id="main">
       <section className="site-hero"><div><p className="site-eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p className="site-lead">{c.lead}</p><div className="hero-actions"><a className="guardian-button guardian-button--primary" href={appRoot}>{c.primary}</a><a className="guardian-button guardian-button--secondary" href="#privacy">{c.secondary}</a></div><p className="site-trust">✓ {c.trust}</p></div><figure><img src={island} alt={c.imageAlt}/><figcaption>{c.imageCaption}</figcaption></figure></section>
