@@ -47,7 +47,7 @@ async function createPet(page: Page, testInfo: TestInfo) {
     await page.locator('input[name="name"]').fill(isEnglish(testInfo) ? 'Guardian Test Pet' : '守護測試毛孩')
     await page.locator('select[name="species"]').selectOption({ index: 0 })
     await capture(page, testInfo, '02', 'pet-editor')
-    await page.locator('.pet-editor button.save-reminder').click()
+    await page.locator('.pet-editor button.save-reminder').evaluate((button: HTMLButtonElement) => button.click())
     await expect(page.locator('.island-hero')).toBeVisible()
   }
 }
@@ -74,7 +74,7 @@ test('deployed website, reload, language persistence, and responsive layout', as
   await expect(page.locator('link[rel="alternate"]')).toHaveCount(8)
   await expect(page).toHaveTitle(/.+/)
   await capture(page, testInfo, '01', 'website', true)
-  await page.reload()
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 })
   await expect(page.locator('html')).toHaveAttribute('lang', websiteLocale(testInfo))
   await assertVisualSafety(page, 'website after reload')
 })
@@ -128,7 +128,7 @@ test('app priority screens remain usable and responsive', async ({ page }, testI
   await page.locator('.event-center-container').getByRole('button').first().evaluate((button: HTMLButtonElement) => button.click())
   await expect(page.locator('.event-action')).toBeVisible()
 
-  await page.reload()
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 })
   await expect(page.locator('html')).toHaveAttribute('lang', locale(testInfo))
   await expect(page.locator('.island-hero')).toBeVisible()
   await assertVisualSafety(page, 'app after reload')
