@@ -5,10 +5,11 @@ import { ko } from './ko'
 import { zhTW } from './zh-TW'
 import type { TranslationKeys } from './zh-TW'
 
-export type LocaleType = 'zh-TW' | 'en-US' | 'ja-JP' | 'ko-KR'
-export type LocaleInput = LocaleType | 'en' | 'ja' | 'ko'
+export type AppLocale = 'zh-TW' | 'en-US' | 'ja-JP' | 'ko-KR'
+export type LocaleType = AppLocale
+export type LocaleInput = AppLocale | 'en' | 'ja' | 'ko'
 
-export const supportedLocales: ReadonlyArray<{ code: LocaleType; label: string; nativeLabel: string }> = [
+export const supportedLocales: ReadonlyArray<{ code: AppLocale; label: string; nativeLabel: string }> = [
   { code: 'zh-TW', label: 'Traditional Chinese', nativeLabel: '繁體中文' },
   { code: 'en-US', label: 'English', nativeLabel: 'English' },
   { code: 'ja-JP', label: 'Japanese', nativeLabel: '日本語' },
@@ -20,11 +21,11 @@ export const translationDictionaries = {
   'en-US': en,
   'ja-JP': ja,
   'ko-KR': ko,
-} satisfies Record<LocaleType, Record<TranslationKeys, string>>
+} satisfies Record<AppLocale, Record<TranslationKeys, string>>
 
 export function detectLocale(
   languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages,
-): LocaleType {
+): AppLocale {
   for (const language of languages) {
     const normalized = language.toLowerCase()
     if (normalized.startsWith('en')) return 'en-US'
@@ -35,7 +36,7 @@ export function detectLocale(
   return 'zh-TW'
 }
 
-const localeAliases: Record<LocaleInput, LocaleType> = {
+const localeAliases: Record<LocaleInput, AppLocale> = {
   'zh-TW': 'zh-TW',
   'en-US': 'en-US',
   en: 'en-US',
@@ -45,12 +46,12 @@ const localeAliases: Record<LocaleInput, LocaleType> = {
   ko: 'ko-KR',
 }
 
-const normalizeLocale = (locale: LocaleInput): LocaleType => localeAliases[locale]
+const normalizeLocale = (locale: LocaleInput): AppLocale => localeAliases[locale]
 
-export const alternateLocale = (locale: LocaleType): LocaleType =>
+export const alternateLocale = (locale: AppLocale): AppLocale =>
   ({ 'zh-TW': 'en-US', 'en-US': 'ja-JP', 'ja-JP': 'ko-KR', 'ko-KR': 'zh-TW' } as const)[locale]
 
-let currentLocale: LocaleType = detectLocale()
+let currentLocale: AppLocale = detectLocale()
 try {
   const stored = typeof window !== 'undefined' && window.localStorage
     ? window.localStorage.getItem('maohai-app-locale')
@@ -60,13 +61,13 @@ try {
   // Safe fallback for SSR or test environments.
 }
 
-const listeners = new Set<(locale: LocaleType) => void>()
+const listeners = new Set<(locale: AppLocale) => void>()
 
-export function translate(key: TranslationKeys, locale: LocaleType = currentLocale): string {
+export function translate(key: TranslationKeys, locale: AppLocale = currentLocale): string {
   return translationDictionaries[locale][key] || zhTW[key] || (key as string)
 }
 
-export function getLocale(): LocaleType {
+export function getLocale(): AppLocale {
   return currentLocale
 }
 
@@ -87,10 +88,10 @@ export function setLocale(input: LocaleInput) {
 }
 
 export function useTranslation() {
-  const [locale, setLocaleState] = useState<LocaleType>(currentLocale)
+  const [locale, setLocaleState] = useState<AppLocale>(currentLocale)
 
   useEffect(() => {
-    const handleLocaleChange = (nextLocale: LocaleType) => setLocaleState(nextLocale)
+    const handleLocaleChange = (nextLocale: AppLocale) => setLocaleState(nextLocale)
     listeners.add(handleLocaleChange)
     return () => {
       listeners.delete(handleLocaleChange)

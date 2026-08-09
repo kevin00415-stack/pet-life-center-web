@@ -1,4 +1,4 @@
-import type { LocaleType } from '../i18n/translations'
+import type { PublicSiteLocale } from './locale'
 
 const zhTW = {
   skip: '跳到主要內容', brand: '毛孩生活中心', nav: ['理念', '功能', '旅程', '安裝', '常見問題'], navLabel: '主要導覽', app: '開啟 App', language: 'English',
@@ -26,4 +26,4 @@ const enUS: typeof zhTW = {
   featureCards: [['Care reminders', 'Plan feeding, medication, visits, vaccines, and everyday care.'], ['Story timeline', 'Bring reminders, observations, memories, and attachments into chronological context.'], ['Daily observations', 'Organize trends from existing records without generating medical diagnoses.'], ['Photos and video', 'Attach meaningful moments to each pet’s own life story.'], ['Safe backup', 'Export complete local data or a media-free veterinary summary.'], ['Multi-pet spaces', 'Keep each pet’s reminders, records, and journeys clearly separated.']],
 }
 
-export const publicSiteContent = { 'zh-TW': zhTW, 'en-US': enUS } satisfies Record<LocaleType, typeof zhTW>
+export const publicSiteContent = { 'zh-TW': zhTW, 'en-US': enUS } satisfies Record<PublicSiteLocale, typeof zhTW>

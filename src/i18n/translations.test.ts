@@ -12,10 +12,10 @@ import {
   supportedLocales,
   translate,
   translationDictionaries,
-  type LocaleType,
+  type AppLocale,
 } from './translations'
 
-const locales = ['zh-TW', 'en-US', 'ja-JP', 'ko-KR'] as const satisfies readonly LocaleType[]
+const locales = ['zh-TW', 'en-US', 'ja-JP', 'ko-KR'] as const satisfies readonly AppLocale[]
 
 const placeholders = (value: string) =>
   [...value.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]).sort()
