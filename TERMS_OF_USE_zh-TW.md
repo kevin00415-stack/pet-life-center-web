@@ -1,11 +1,17 @@
 # 毛孩生活中心（Guardian OS）使用條款—發布草案
 
 草案日期：2026-08-09  
-服務營運者：`HQ_OPERATOR_INFO_REQUIRED`  
-聯絡方式：`HQ_OPERATOR_INFO_REQUIRED`  
+預定服務營運者：瑪哈爾科技有限公司
+
+營運者狀態：`REGISTRATION_PENDING`
+
+法律審核狀態：`LEGAL_REVIEW_REQUIRED`
+
+聯絡方式：`HQ_OPERATOR_INFO_REQUIRED`
+
 適用法律／管轄：`HQ_OPERATOR_INFO_REQUIRED`
 
-> 本文件是依 Release v1 實際功能撰寫的條款草案。上述必要法律資訊尚未完成，在 Guardian HQ 與法律審核核准前不得作為正式生效條款。
+> 瑪哈爾科技有限公司是 Guardian HQ 指定的預定服務營運者，目前尚在公司設立／登記程序中，並非已完成登記的法律實體。本文件是依 Release v1 實際功能撰寫的條款草案；其餘必要法律資訊尚未完成，在 Guardian HQ 與法律審核核准前不得作為正式生效條款。
 
 ## 1. 服務內容
 
@@ -54,7 +60,7 @@ App 會在相關功能需要時要求位置、照片／影片、相機、麥克�
 
 ## 10. 第三方服務與外部目的地
 
-靜態網站主機、CDN、Google Fonts、作業系統選擇器、列印／分享目的地等第三方由各自條款與隱私政策管理。Release v1 不會替使用者控制其自行選擇的分享目的地。實際 hosting provider 與營運者責任：`HQ_OPERATOR_INFO_REQUIRED`。
+靜態網站主機、CDN、Google Fonts、作業系統選擇器、列印／分享目的地等第三方由各自條款與隱私政策管理。Release v1 不會替使用者控制其自行選擇的分享目的地。實際 hosting provider 與預定營運者的正式法律責任：`HQ_OPERATOR_INFO_REQUIRED`。
 
 ## 11. 條款更新、終止與責任條款
 

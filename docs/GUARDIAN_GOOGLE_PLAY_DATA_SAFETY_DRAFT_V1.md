@@ -1,7 +1,12 @@
 # Guardian Google Play Data Safety Draft v1
 
-Status: `LEGAL_INFORMATION_REQUIRED` and `REAL_DEVICE_VALIDATION_PENDING`  
-Operator/contact: `HQ_OPERATOR_INFO_REQUIRED`
+Status: `LEGAL_REVIEW_REQUIRED`, `REGISTRATION_PENDING`, and `REAL_DEVICE_VALIDATION_PENDING`
+
+Planned operator: 瑪哈爾科技有限公司
+
+Operator registration status: `REGISTRATION_PENDING`
+
+Privacy/support contact: `HQ_OPERATOR_INFO_REQUIRED`
 
 This worksheet is not a submitted Google Play form. It records actual Release v1 behavior and separates device-local processing from off-device collection.
 
@@ -43,7 +48,7 @@ Google Play's definition of collection generally concerns data transmitted off-d
 
 ## Submission blockers
 
-1. Operator, privacy contact, support contact and published policy URL.
+1. Completion of the planned operator's company registration, followed by HQ confirmation of the official registration number, addresses, legal representative, privacy contact, support contact, published policy URL, jurisdiction details, and official English legal company name.
 2. Final hosting/CDN identity, HTTPS evidence and log-retention statement.
 3. Google Fonts/provider disclosure decision.
 4. Exact-alarm Play policy eligibility confirmation.

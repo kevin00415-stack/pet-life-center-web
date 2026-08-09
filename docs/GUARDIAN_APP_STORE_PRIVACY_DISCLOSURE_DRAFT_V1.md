@@ -1,7 +1,12 @@
 # Guardian App Store Privacy Disclosure Draft v1
 
-Status: `LEGAL_INFORMATION_REQUIRED` and `REAL_DEVICE_VALIDATION_PENDING`  
-Operator/contact: `HQ_OPERATOR_INFO_REQUIRED`
+Status: `LEGAL_REVIEW_REQUIRED`, `REGISTRATION_PENDING`, and `REAL_DEVICE_VALIDATION_PENDING`
+
+Planned operator: 瑪哈爾科技有限公司
+
+Operator registration status: `REGISTRATION_PENDING`
+
+Privacy/support contact: `HQ_OPERATOR_INFO_REQUIRED`
 
 This worksheet distinguishes local access from off-device collection. It is not a submitted App Store Connect answer.
 
@@ -49,7 +54,7 @@ Final selection: `HQ_OPERATOR_INFO_REQUIRED` plus legal/store review.
 
 ## Submission blockers
 
-1. Operator legal name, privacy contact, support contact and policy URL.
+1. Completion of the planned operator's company registration, followed by HQ confirmation of the official registration number, addresses, legal representative, privacy contact, support contact, policy URL, jurisdiction details, and official English legal company name.
 2. Hosting/CDN identity and retention/logging statement.
 3. Legal decision for Google Fonts request-metadata disclosure.
 4. Physical iPhone evidence for permission prompts and revocation.
