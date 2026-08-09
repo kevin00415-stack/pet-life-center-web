@@ -2,7 +2,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
-import { legalTranslationStatus, translationCapabilityIds } from '../i18n/translation-foundation'
+import {
+  legalTranslationStatus,
+  translationCapabilityIds,
+  translationTrustLevels,
+  type ClinicalTranslationRecord,
+  type GeneralTranslationRecord,
+} from '../i18n/translation-foundation'
 import { setLocale, supportedLocales } from '../i18n/translations'
 import { publicSiteContent, publicSiteMetadata } from './content'
 import {
@@ -108,16 +114,44 @@ describe('PublicWebsite seven-language locale contract', () => {
 
   test('preserves legal gates and keeps the future language foundation provider-free', () => {
     expect(legalTranslationStatus).toEqual({
+      registration: 'REGISTRATION_PENDING',
       operatorInformation: 'HQ_OPERATOR_INFO_REQUIRED',
       review: 'LEGAL_REVIEW_REQUIRED',
     })
     expect(translationCapabilityIds).toEqual([
-      'GENERAL_TRANSLATION',
-      'CLINICAL_TRANSLATION',
+      'UI_LOCALIZATION',
+      'CONTENT_TRANSLATION',
       'MESSAGE_TRANSLATION',
       'MEDICAL_RECORD_TRANSLATION',
       'SPEECH_TRANSLATION',
       'LIVE_CAPTION_TRANSLATION',
     ])
+    expect(translationTrustLevels).toEqual(['GENERAL_TRANSLATION', 'CLINICAL_TRANSLATION'])
+
+    const general: GeneralTranslationRecord = {
+      trustLevel: 'GENERAL_TRANSLATION',
+      originalText: 'source',
+      sourceLanguage: 'en-US',
+      targetLanguage: 'ja-JP',
+      translatedText: 'translated',
+      provenance: { provider: 'unconfigured', version: 'unconfigured' },
+      originalRemainsAvailable: true,
+    }
+    const clinical: ClinicalTranslationRecord = {
+      trustLevel: 'CLINICAL_TRANSLATION',
+      original: { text: '5.0 mg twice daily', sourceLanguage: 'en-US' },
+      structured: {
+        numbers: ['5.0'], decimals: ['5.0'], units: ['mg'], doses: ['5.0 mg'],
+        frequencies: ['twice daily'], dates: [], identifiers: [],
+      },
+      translatedView: { text: 'translated view', targetLanguage: 'de-DE' },
+      provenance: { provider: 'unconfigured', version: 'unconfigured' },
+      originalOverwritten: false,
+    }
+    expect(general.originalRemainsAvailable).toBe(true)
+    expect(clinical.originalOverwritten).toBe(false)
+
+    const source = readFileSync(resolve(process.cwd(), 'src/i18n/translation-foundation.ts'), 'utf8')
+    expect(source).not.toMatch(/\bfetch\s*\(|axios|openai|anthropic|googleapis/i)
   })
 })
