@@ -1,4 +1,5 @@
 import type { AppLocale } from './translations'
+import type { TranslationKeys } from './zh-TW'
 
 export type WeightUnit = 'kg' | 'lb'
 export type TemperatureUnit = 'celsius' | 'fahrenheit'
@@ -26,4 +27,29 @@ export function formatWeight(kilograms: number, locale: AppLocale, unit: WeightU
 export function formatTemperature(celsius: number, locale: AppLocale, unit: TemperatureUnit = 'celsius') {
   const value = unit === 'fahrenheit' ? celsius * 9 / 5 + 32 : celsius
   return `${formatNumber(value, locale, { maximumFractionDigits: 1 })} °${unit === 'fahrenheit' ? 'F' : 'C'}`
+}
+
+const medicationUnitKeys: Record<string, TranslationKeys> = {
+  PIECE: 'unitPiece',
+  PACKET: 'unitPacket',
+  TABLET: 'unitTablet',
+  MILLILITER: 'unitMilliliter',
+  GRAM: 'unitGram',
+  '顆': 'unitPiece',
+  '包': 'unitPacket',
+  '錠': 'unitTablet',
+  '毫升': 'unitMilliliter',
+  '克': 'unitGram',
+}
+
+export function normalizeMedicationUnit(unit?: string) {
+  const key = unit && medicationUnitKeys[unit]
+  return key
+    ? ({ unitPiece: 'PIECE', unitPacket: 'PACKET', unitTablet: 'TABLET', unitMilliliter: 'MILLILITER', unitGram: 'GRAM' } as const)[key as 'unitPiece' | 'unitPacket' | 'unitTablet' | 'unitMilliliter' | 'unitGram']
+    : unit || 'PIECE'
+}
+
+export function formatMedicationUnit(unit: string | undefined, t: (key: TranslationKeys) => string) {
+  const key = unit && medicationUnitKeys[unit]
+  return key ? t(key) : unit || ''
 }

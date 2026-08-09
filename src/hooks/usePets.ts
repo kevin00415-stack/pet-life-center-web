@@ -30,25 +30,32 @@ export function usePets() {
   const [memories, setMemories] = useState<MemoryEntry[]>([])
   const [growthRecords, setGrowthRecords] = useState<GrowthRecord[]>([])
   const [activePet, setActivePet] = useState('')
+  const [storageError, setStorageError] = useState<unknown>(null)
 
   const refresh = async () => {
-    const [petData, reminderData, voiceData, memoryData, growthData] = await Promise.all([
-      loadPets(),
-      loadReminders(),
-      loadVoices(),
-      loadMemories(),
-      loadGrowthRecords(),
-    ])
-    setPets(petData)
-    setReminders(reminderData)
-    setVoices(voiceData)
-    setMemories(memoryData)
-    setGrowthRecords(growthData)
-    setActivePet((current) => petData.some((item) => item.id === current) ? current : petData[0]?.id || '')
+    try {
+      const [petData, reminderData, voiceData, memoryData, growthData] = await Promise.all([
+        loadPets(),
+        loadReminders(),
+        loadVoices(),
+        loadMemories(),
+        loadGrowthRecords(),
+      ])
+      setPets(petData)
+      setReminders(reminderData)
+      setVoices(voiceData)
+      setMemories(memoryData)
+      setGrowthRecords(growthData)
+      setActivePet((current) => petData.some((item) => item.id === current) ? current : petData[0]?.id || '')
+      setStorageError(null)
+    } catch (error) {
+      setStorageError(error)
+      throw error
+    }
   }
 
   useEffect(() => {
-    void refresh()
+    void refresh().catch(() => undefined)
   }, [])
 
   const activeReminders = useMemo(
@@ -135,6 +142,7 @@ export function usePets() {
     medicationRate,
     stockItems,
     vetVisits,
+    storageError,
     refresh,
   }
 }

@@ -24,14 +24,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>毛孩生活中心需要使用麥克風，讓你錄製「該吃藥囉」等專屬提醒語音。錄音只保存在這台裝置。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>毛孩生活中心需要使用相機，讓你為毛孩拍攝照片與生活紀錄。照片只保存在這台裝置。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>毛孩生活中心需要讓你選擇毛孩頭像與生活回憶照片。照片只保存在這台裝置。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>毛孩生活中心只在你要求目前地區氣象時使用位置，不會把精確座標保存到生活紀錄。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UILaunchStoryboardName</key>

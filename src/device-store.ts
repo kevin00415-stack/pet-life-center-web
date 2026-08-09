@@ -140,30 +140,7 @@ async function remove(storeName: StoreName, key: string) {
 }
 
 export async function loadPets() {
-  const [pets, reminders, memories, growth] = await Promise.all([
-    getAll<Pet>('pets'),
-    getAll<CareReminder>('reminders'),
-    getAll<MemoryEntry>('memories'),
-    getAll<GrowthRecord>('growth'),
-  ])
-  const hasRelatedData = (petId: string) => {
-    const hasReminder = reminders.some((item) => item.petId === petId)
-    const hasMemory = memories.some((item) => item.petId === petId)
-    const hasGrowth = growth.some((item) => item.petId === petId)
-    return hasReminder || hasMemory || hasGrowth
-  }
-
-  const isUntouchedLegacySeed = (pet: Pet) => {
-    const isLegacyPet = (pet.id === 'jiji' && pet.name === '吉吉') || (pet.id === 'coco' && pet.name === '可可')
-    const hasNoCustomInfo = !pet.birthDate && !pet.avatarPhoto && !pet.coverPhoto
-    return isLegacyPet && hasNoCustomInfo && !hasRelatedData(pet.id)
-  }
-
-  const legacySeeds = pets.filter(isUntouchedLegacySeed)
-  if (legacySeeds.length) {
-    await Promise.all(legacySeeds.map((pet) => remove('pets', pet.id)))
-  }
-  return pets.filter((pet) => !isUntouchedLegacySeed(pet))
+  return getAll<Pet>('pets')
 }
 export const savePet = (pet: Pet) => put('pets', pet)
 export async function deletePetData(petId: string) {
@@ -174,7 +151,12 @@ export async function deletePetData(petId: string) {
     loadAllMedia(),
   ])
   const petReminders = reminders.filter((item) => item.petId === petId)
-  const voiceIds = petReminders.map((item) => item.voiceClipId).filter((id): id is string => !!id)
+  const voicesUsedByOtherPets = new Set(
+    reminders.filter((item) => item.petId !== petId).map((item) => item.voiceClipId).filter((id): id is string => !!id),
+  )
+  const voiceIds = [...new Set(
+    petReminders.map((item) => item.voiceClipId).filter((id): id is string => !!id && !voicesUsedByOtherPets.has(id)),
+  )]
   const petMedia = media.filter((item) => item.metadata.petId === petId)
 
   const database = await openDatabase()

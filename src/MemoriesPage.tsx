@@ -8,58 +8,56 @@ import { formatDate, formatNumber } from './i18n/formatters'
 import { createEnvironmentSnapshot } from './weather/weather-context'
 import { EnvironmentSnapshotView } from './weather/EnvironmentSnapshotView'
 import type { WeatherContextState } from './weather/weather-types'
+import type { TranslationKeys } from './i18n/zh-TW'
+import { parseJournalStats, serializeJournalStats } from './journal-stats'
 
 type Props = { pet?: Pet; memories: MemoryEntry[]; weatherContext: WeatherContextState; onBack: () => void; onSave: (memory: MemoryEntry) => Promise<void>; onDelete: (memory: MemoryEntry) => Promise<void> }
 const moodKeys: Record<MemoryMood, 'moodHappy' | 'moodCalm' | 'moodFunny' | 'moodBrave' | 'moodMiss'> = { happy: 'moodHappy', calm: 'moodCalm', funny: 'moodFunny', brave: 'moodBrave', miss: 'moodMiss' }
 const moodIcons: Record<MemoryMood, string> = { happy: '☀', calm: '☁', funny: '☺', brave: '★', miss: '♡' }
-const optionKeys: Record<string, any> = {
+const legacyOptionKeys: Record<string, TranslationKeys> = {
   '😋 正常': 'journalOptionNormal', '🧊 食慾差': 'journalOptionLowAppetite', '🍖 旺盛': 'journalOptionStrong', '🛑 禁食': 'journalOptionFasting', '💧 正常': 'journalOptionNormal', '🥛 喝水少': 'journalOptionLowWater', '🥤 喝水多': 'journalOptionHighWater', '🐕 活力充沛': 'journalOptionEnergetic', '💤 正常安靜': 'journalOptionCalm', '🛌 休息': 'journalOptionResting', '😴 熟睡': 'journalOptionDeepSleep', '🌀 易醒易驚': 'journalOptionRestlessSleep', '🌟 穩定': 'journalOptionStable', '🚽 尿量正常': 'journalOptionUrineNormal', '🧻 頻尿': 'journalOptionFrequentUrination', '❌ 無排尿': 'journalOptionNoUrination', '💩 便便正常': 'journalOptionStoolNormal', '💧 軟便拉稀': 'journalOptionDiarrhea', '🪨 便秘': 'journalOptionConstipation', '🟢 無嘔吐': 'journalOptionNoVomiting', '⚠️ 嘔吐一次': 'journalOptionVomitedOnce', '🚨 頻繁嘔吐': 'journalOptionFrequentVomiting', '💊 已服藥': 'journalOptionMedicationTaken', '❌ 未服藥': 'journalOptionMedicationMissed', '➖ 免服藥': 'journalOptionNoMedication', '✨ 精神極佳': 'journalOptionExcellent', '🥀 疲憊': 'journalOptionTired', '🦠 搔癢': 'journalOptionItchy', '🩺 穩定': 'journalOptionStable',
 }
+type JournalOption = { value: string; icon: string; key: TranslationKeys }
+const journalOptions: Record<'appetite' | 'water' | 'exercise' | 'sleep' | 'urination' | 'defecation' | 'vomiting' | 'medication' | 'body', JournalOption[]> = {
+  appetite: [
+    { value: 'APPETITE_NORMAL', icon: '😋', key: 'journalOptionNormal' }, { value: 'APPETITE_LOW', icon: '🧊', key: 'journalOptionLowAppetite' },
+    { value: 'APPETITE_STRONG', icon: '🍖', key: 'journalOptionStrong' }, { value: 'APPETITE_FASTING', icon: '🛑', key: 'journalOptionFasting' },
+  ],
+  water: [
+    { value: 'WATER_NORMAL', icon: '💧', key: 'journalOptionNormal' }, { value: 'WATER_LOW', icon: '🥛', key: 'journalOptionLowWater' },
+    { value: 'WATER_HIGH', icon: '🥤', key: 'journalOptionHighWater' },
+  ],
+  exercise: [
+    { value: 'EXERCISE_ENERGETIC', icon: '🐕', key: 'journalOptionEnergetic' }, { value: 'EXERCISE_CALM', icon: '💤', key: 'journalOptionCalm' },
+    { value: 'EXERCISE_RESTING', icon: '🛌', key: 'journalOptionResting' },
+  ],
+  sleep: [
+    { value: 'SLEEP_DEEP', icon: '😴', key: 'journalOptionDeepSleep' }, { value: 'SLEEP_RESTLESS', icon: '🌀', key: 'journalOptionRestlessSleep' },
+    { value: 'SLEEP_STABLE', icon: '🌟', key: 'journalOptionStable' },
+  ],
+  urination: [
+    { value: 'URINATION_NORMAL', icon: '🚽', key: 'journalOptionUrineNormal' }, { value: 'URINATION_FREQUENT', icon: '🧻', key: 'journalOptionFrequentUrination' },
+    { value: 'URINATION_NONE', icon: '❌', key: 'journalOptionNoUrination' },
+  ],
+  defecation: [
+    { value: 'DEFECATION_NORMAL', icon: '💩', key: 'journalOptionStoolNormal' }, { value: 'DEFECATION_DIARRHEA', icon: '💧', key: 'journalOptionDiarrhea' },
+    { value: 'DEFECATION_CONSTIPATION', icon: '🪨', key: 'journalOptionConstipation' },
+  ],
+  vomiting: [
+    { value: 'VOMITING_NONE', icon: '🟢', key: 'journalOptionNoVomiting' }, { value: 'VOMITING_ONCE', icon: '⚠️', key: 'journalOptionVomitedOnce' },
+    { value: 'VOMITING_FREQUENT', icon: '🚨', key: 'journalOptionFrequentVomiting' },
+  ],
+  medication: [
+    { value: 'MEDICATION_TAKEN', icon: '💊', key: 'journalOptionMedicationTaken' }, { value: 'MEDICATION_MISSED', icon: '❌', key: 'journalOptionMedicationMissed' },
+    { value: 'MEDICATION_NONE', icon: '➖', key: 'journalOptionNoMedication' },
+  ],
+  body: [
+    { value: 'BODY_EXCELLENT', icon: '✨', key: 'journalOptionExcellent' }, { value: 'BODY_TIRED', icon: '🥀', key: 'journalOptionTired' },
+    { value: 'BODY_ITCHY', icon: '🦠', key: 'journalOptionItchy' }, { value: 'BODY_STABLE', icon: '🩺', key: 'journalOptionStable' },
+  ],
+}
+const canonicalOptionByValue = new Map(Object.values(journalOptions).flat().map((option) => [option.value, option]))
 const MAX_VIDEO_BYTES = 150 * 1024 * 1024
-
-interface JournalStats {
-  appetite?: string
-  water?: string
-  exercise?: string
-  sleep?: string
-  urination?: string
-  defecation?: string
-  vomiting?: string
-  medication?: string
-  body?: string
-}
-
-function parseJournalStats(note: string): { stats: JournalStats | null; cleanNote: string } {
-  if (!note) return { stats: null, cleanNote: '' }
-  const marker = '--- DAILY JOURNAL STATS ---'
-  const index = note.indexOf(marker)
-  if (index === -1) return { stats: null, cleanNote: note }
-
-  const endMarker = '-------------------------'
-  const endIndex = note.indexOf(endMarker, index + marker.length)
-  if (endIndex === -1) return { stats: null, cleanNote: note }
-
-  const statsString = note.slice(index + marker.length, endIndex).trim()
-  const cleanNote = note.slice(endIndex + endMarker.length).trim()
-
-  const stats: JournalStats = {}
-  statsString.split('|').forEach(part => {
-    const [key, value] = part.split(':').map(s => s.trim())
-    if (key && value) {
-      if (key === 'Appetite') stats.appetite = value
-      if (key === 'Water') stats.water = value
-      if (key === 'Exercise') stats.exercise = value
-      if (key === 'Sleep') stats.sleep = value
-      if (key === 'Urination') stats.urination = value
-      if (key === 'Defecation') stats.defecation = value
-      if (key === 'Vomiting') stats.vomiting = value
-      if (key === 'Medication') stats.medication = value
-      if (key === 'Body') stats.body = value
-    }
-  })
-
-  return { stats, cleanNote }
-}
 
 const PhotoThumb = memo(function PhotoThumb({ photo }: { photo: MemoryPhoto }) {
   const { t } = useTranslation()
@@ -83,20 +81,24 @@ async function optimizePhoto(file: File): Promise<MemoryPhoto> {
 export default function MemoriesPage({ pet, memories, weatherContext, onBack, onSave, onDelete }: Props) {
   const { t, locale } = useTranslation()
   const moods: Array<[MemoryMood, string, string]> = (Object.keys(moodKeys) as MemoryMood[]).map((value) => [value, t(moodKeys[value]), moodIcons[value]])
-  const displayOption = (value: string) => optionKeys[value] ? `${value.split(' ')[0]} ${t(optionKeys[value])}` : value
+  const displayOption = (value: string) => {
+    const canonical = canonicalOptionByValue.get(value)
+    if (canonical) return `${canonical.icon} ${t(canonical.key)}`
+    return legacyOptionKeys[value] ? `${value.split(' ')[0]} ${t(legacyOptionKeys[value])}` : value
+  }
   const [editing, setEditing] = useState(false)
 
   // Custom Visual Journal States
   const [mood, setMood] = useState<MemoryMood>('happy')
-  const [appetite, setAppetite] = useState('😋 正常')
-  const [water, setWater] = useState('💧 正常')
-  const [exercise, setExercise] = useState('🐕 活力充沛')
-  const [sleep, setSleep] = useState('😴 熟睡')
-  const [urination, setUrination] = useState('🚽 尿量正常')
-  const [defecation, setDefecation] = useState('💩 便便正常')
-  const [vomiting, setVomiting] = useState('🟢 無嘔吐')
-  const [medication, setMedication] = useState('💊 已服藥')
-  const [body, setBody] = useState('✨ 精神極佳')
+  const [appetite, setAppetite] = useState('APPETITE_NORMAL')
+  const [water, setWater] = useState('WATER_NORMAL')
+  const [exercise, setExercise] = useState('EXERCISE_ENERGETIC')
+  const [sleep, setSleep] = useState('SLEEP_DEEP')
+  const [urination, setUrination] = useState('URINATION_NORMAL')
+  const [defecation, setDefecation] = useState('DEFECATION_NORMAL')
+  const [vomiting, setVomiting] = useState('VOMITING_NONE')
+  const [medication, setMedication] = useState('MEDICATION_TAKEN')
+  const [body, setBody] = useState('BODY_EXCELLENT')
 
   const [photos, setPhotos] = useState<MemoryPhoto[]>([])
   const [videos, setVideos] = useState<MemoryVideo[]>([])
@@ -109,9 +111,7 @@ export default function MemoriesPage({ pet, memories, weatherContext, onBack, on
     setSaving(true)
 
     // Construct the structured serialized stats string inside note
-    const statsBlock = `--- DAILY JOURNAL STATS ---
-Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep} | Urination: ${urination} | Defecation: ${defecation} | Vomiting: ${vomiting} | Medication: ${medication} | Body: ${body}
--------------------------`
+    const statsBlock = serializeJournalStats({ appetite, water, exercise, sleep, urination, defecation, vomiting, medication, body })
 
     const rawNote = String(formData.get('note') || '')
     const finalNote = statsBlock + '\n' + rawNote
@@ -134,17 +134,17 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
       // Reset states
       setPhotos([]); setVideos([]); setMood('happy'); setEditing(false)
       // Reset visual choices
-      setAppetite('😋 正常')
-      setWater('💧 正常')
-      setExercise('🐕 活力充沛')
-      setSleep('😴 熟睡')
-      setUrination('🚽 尿量正常')
-      setDefecation('💩 便便正常')
-      setVomiting('🟢 無嘔吐')
-      setMedication('💊 已服藥')
-      setBody('✨ 精神極佳')
+      setAppetite('APPETITE_NORMAL')
+      setWater('WATER_NORMAL')
+      setExercise('EXERCISE_ENERGETIC')
+      setSleep('SLEEP_DEEP')
+      setUrination('URINATION_NORMAL')
+      setDefecation('DEFECATION_NORMAL')
+      setVomiting('VOMITING_NONE')
+      setMedication('MEDICATION_TAKEN')
+      setBody('BODY_EXCELLENT')
     } catch {
-      setMediaError('資料保存失敗，內容仍保留在畫面中，請確認裝置空間後再試。')
+      setMediaError(t('loadFailed'))
     } finally {
       setSaving(false)
     }
@@ -158,7 +158,7 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
       const added = await Promise.all(Array.from(files).slice(0, available).map(optimizePhoto))
       setPhotos((current) => [...current, ...added])
     } catch (error) {
-      setMediaError(error instanceof Error ? error.message : '照片處理失敗，請改選其他照片。')
+      setMediaError(error instanceof Error ? error.message : t('photoProcessingFailed'))
     }
   }
   function addVideos(files: FileList | null) {
@@ -198,7 +198,7 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
                 {stats.sleep && <span className="journal-pill">🌙 {t('journalPillSleep')}: {displayOption(stats.sleep)}</span>}
                 {stats.urination && <span className="journal-pill">🚽 {t('journalPillUrination')}: {displayOption(stats.urination)}</span>}
                 {stats.defecation && <span className="journal-pill">💩 {t('journalPillDefecation')}: {displayOption(stats.defecation)}</span>}
-                {stats.vomiting && stats.vomiting !== '🟢 無嘔吐' && <span className="journal-pill danger-pill">⚠️ {t('journalPillVomiting')}: {displayOption(stats.vomiting)}</span>}
+                {stats.vomiting && stats.vomiting !== 'VOMITING_NONE' && stats.vomiting !== '🟢 無嘔吐' && <span className="journal-pill danger-pill">⚠️ {t('journalPillVomiting')}: {displayOption(stats.vomiting)}</span>}
                 {stats.medication && <span className="journal-pill">💊 {t('journalPillMedication')}: {displayOption(stats.medication)}</span>}
                 {stats.body && <span className="journal-pill"><Heart size={12} weight="fill" style={{color:'#e28e83'}} /> {t('journalPillBody')}: {displayOption(stats.body)}</span>}
               </div>
@@ -228,8 +228,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('appetiteLabel')}</span>
           <div className="logger-options">
-            {['😋 正常', '🧊 食慾差', '🍖 旺盛', '🛑 禁食'].map(opt => (
-              <button type="button" key={opt} className={appetite === opt ? 'active' : ''} onClick={() => setAppetite(opt)}>{displayOption(opt)}</button>
+            {journalOptions.appetite.map((option) => (
+              <button type="button" key={option.value} className={appetite === option.value ? 'active' : ''} onClick={() => setAppetite(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -238,8 +238,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('waterLabel')}</span>
           <div className="logger-options">
-            {['💧 正常', '🥛 喝水少', '🥤 喝水多'].map(opt => (
-              <button type="button" key={opt} className={water === opt ? 'active' : ''} onClick={() => setWater(opt)}>{displayOption(opt)}</button>
+            {journalOptions.water.map((option) => (
+              <button type="button" key={option.value} className={water === option.value ? 'active' : ''} onClick={() => setWater(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -248,8 +248,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('exerciseLabel')}</span>
           <div className="logger-options">
-            {['🐕 活力充沛', '💤 正常安靜', '🛌 休息'].map(opt => (
-              <button type="button" key={opt} className={exercise === opt ? 'active' : ''} onClick={() => setExercise(opt)}>{displayOption(opt)}</button>
+            {journalOptions.exercise.map((option) => (
+              <button type="button" key={option.value} className={exercise === option.value ? 'active' : ''} onClick={() => setExercise(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -258,8 +258,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('sleepLabel')}</span>
           <div className="logger-options">
-            {['😴 熟睡', '🌀 易醒易驚', '🌟 穩定'].map(opt => (
-              <button type="button" key={opt} className={sleep === opt ? 'active' : ''} onClick={() => setSleep(opt)}>{displayOption(opt)}</button>
+            {journalOptions.sleep.map((option) => (
+              <button type="button" key={option.value} className={sleep === option.value ? 'active' : ''} onClick={() => setSleep(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -268,8 +268,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('urinationLabel')}</span>
           <div className="logger-options">
-            {['🚽 尿量正常', '🧻 頻尿', '❌ 無排尿'].map(opt => (
-              <button type="button" key={opt} className={urination === opt ? 'active' : ''} onClick={() => setUrination(opt)}>{displayOption(opt)}</button>
+            {journalOptions.urination.map((option) => (
+              <button type="button" key={option.value} className={urination === option.value ? 'active' : ''} onClick={() => setUrination(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -278,8 +278,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('defecationLabel')}</span>
           <div className="logger-options">
-            {['💩 便便正常', '💧 軟便拉稀', '🪨 便秘'].map(opt => (
-              <button type="button" key={opt} className={defecation === opt ? 'active' : ''} onClick={() => setDefecation(opt)}>{displayOption(opt)}</button>
+            {journalOptions.defecation.map((option) => (
+              <button type="button" key={option.value} className={defecation === option.value ? 'active' : ''} onClick={() => setDefecation(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -288,8 +288,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('vomitingLabel')}</span>
           <div className="logger-options">
-            {['🟢 無嘔吐', '⚠️ 嘔吐一次', '🚨 頻繁嘔吐'].map(opt => (
-              <button type="button" key={opt} className={vomiting === opt ? 'active' : ''} onClick={() => setVomiting(opt)}>{displayOption(opt)}</button>
+            {journalOptions.vomiting.map((option) => (
+              <button type="button" key={option.value} className={vomiting === option.value ? 'active' : ''} onClick={() => setVomiting(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -298,8 +298,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('medicationLabel')}</span>
           <div className="logger-options">
-            {['💊 已服藥', '❌ 未服藥', '➖ 免服藥'].map(opt => (
-              <button type="button" key={opt} className={medication === opt ? 'active' : ''} onClick={() => setMedication(opt)}>{displayOption(opt)}</button>
+            {journalOptions.medication.map((option) => (
+              <button type="button" key={option.value} className={medication === option.value ? 'active' : ''} onClick={() => setMedication(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>
@@ -308,8 +308,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         <div className="logger-row">
           <span className="logger-label">{t('bodyLabel')}</span>
           <div className="logger-options">
-            {['✨ 精神極佳', '🥀 疲憊', '🦠 搔癢', '🩺 穩定'].map(opt => (
-              <button type="button" key={opt} className={body === opt ? 'active' : ''} onClick={() => setBody(opt)}>{displayOption(opt)}</button>
+            {journalOptions.body.map((option) => (
+              <button type="button" key={option.value} className={body === option.value ? 'active' : ''} onClick={() => setBody(option.value)}>{displayOption(option.value)}</button>
             ))}
           </div>
         </div>

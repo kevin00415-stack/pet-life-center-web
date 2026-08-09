@@ -206,7 +206,7 @@ export default function PetEditor({ pet, onClose, onSave, onDelete }: Props) {
         medicalNotes: String(formData.get('medicalNotes') || ''),
       })
     } catch {
-      setPhotoError('毛孩檔案保存失敗，內容仍保留在畫面中，請確認裝置空間後再試。')
+      setPhotoError(t('loadFailed'))
     } finally {
       setSaving(false)
     }

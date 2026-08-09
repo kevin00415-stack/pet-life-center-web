@@ -28,7 +28,6 @@ const CATEGORY_COLORS: Record<string, string> = {
   Medication: '#fefbf7',
   Vaccination: '#fcfdfd',
   HealthEvent: '#fffcfc',
-  SeniorCare: '#fdfbf7',
 }
 
 export default function HealthTimeline({
@@ -42,15 +41,13 @@ export default function HealthTimeline({
 }: Props) {
   const { t, locale } = useTranslation()
   const categoryLabels: Record<string, string> = {
-    all: t('timelineCategoryAll'), Homecoming: t('timelineCategoryHomecoming'), Birthday: t('timelineCategoryBirthday'), Diary: t('timelineCategoryDiary'), FavoritePhoto: t('timelineCategoryPhoto'), FavoriteVideo: t('timelineCategoryVideo'), Weight: t('timelineCategoryWeight'), Medication: t('timelineCategoryMedication'), Vaccination: t('timelineCategoryVaccination'), HealthEvent: t('timelineCategoryHealthEvent'), SeniorCare: t('timelineCategorySeniorCare'),
+    all: t('timelineCategoryAll'), Homecoming: t('timelineCategoryHomecoming'), Birthday: t('timelineCategoryBirthday'), Diary: t('timelineCategoryDiary'), FavoritePhoto: t('timelineCategoryPhoto'), FavoriteVideo: t('timelineCategoryVideo'), Weight: t('timelineCategoryWeight'), Medication: t('timelineCategoryMedication'), Vaccination: t('timelineCategoryVaccination'), HealthEvent: t('timelineCategoryHealthEvent'),
   }
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [mediaBlobUrls, setMediaBlobUrls] = useState<Record<string, string>>({})
 
   // Local storage dynamic data
   const [abnormalEvents, setAbnormalEvents] = useState<any[]>([])
-  const [visualComparisons, setVisualComparisons] = useState<any[]>([])
-  const [seniorCareHistory, setSeniorCareHistory] = useState<Record<string, any>>({})
 
   // Fetch dynamic local storage items on mount
   useEffect(() => {
@@ -64,23 +61,6 @@ export default function HealthTimeline({
       }
     }
 
-    const savedComps = localStorage.getItem(`maohai-visual-comparisons-${pet.id}`)
-    if (savedComps) {
-      try {
-        setVisualComparisons(JSON.parse(savedComps))
-      } catch (e) {
-        console.error(e)
-      }
-    }
-
-    const savedSenior = localStorage.getItem(`maohai-senior-care-${pet.id}`)
-    if (savedSenior) {
-      try {
-        setSeniorCareHistory(JSON.parse(savedSenior))
-      } catch (e) {
-        console.error(e)
-      }
-    }
   }, [pet])
 
   // Fetch IndexedDB media assets to generate temporary blob URLs for visual Story Mode cards
@@ -114,10 +94,8 @@ export default function HealthTimeline({
       growthRecords,
       memories: [],
       abnormalEvents,
-      visualComparisons,
-      seniorCareHistory,
     })
-  }, [pet, reminders, growthRecords, abnormalEvents, visualComparisons, seniorCareHistory])
+  }, [pet, reminders, growthRecords, abnormalEvents])
 
   // Helper: "On This Day" (當年的今日) moments aggregator
   const onThisDayEvents = useMemo(() => {
@@ -176,12 +154,8 @@ export default function HealthTimeline({
 
   // Safe navigation handler
   const handleEventClick = (event: UnifiedTimelineEvent) => {
-    if (event.sourceType === 'comparison') {
-      window.location.hash = '#/visual-comparison'
-    } else if (event.sourceType === 'health') {
+    if (event.sourceType === 'health') {
       window.location.hash = '#/event'
-    } else if (event.sourceType === 'senior-care') {
-      window.location.hash = '#/senior'
     } else if (event.sourceType === 'memory') {
       window.location.hash = '#/memories'
     }
@@ -347,7 +321,7 @@ export default function HealthTimeline({
                 const thumbUrl = thumbAttachId ? mediaBlobUrls[thumbAttachId] : undefined
 
                 const isFavorite = isFavoriteMemory(event)
-                const hasNavigation = event.sourceType === 'comparison' || event.sourceType === 'health' || event.sourceType === 'senior-care' || event.sourceType === 'memory'
+                const hasNavigation = event.sourceType === 'health' || event.sourceType === 'memory'
 
                 return (
                   <article

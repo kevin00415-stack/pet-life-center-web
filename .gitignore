@@ -48,6 +48,8 @@ qa-*.png
 prototype-*.png
 design-comparison.png
 edge-qa-profile/
+test-results/
+playwright-report/
 /assets/design-proposals/feature-icons-v2/*-candidate.png
 
 # Replaced source images (the app uses the WebP versions)

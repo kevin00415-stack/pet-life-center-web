@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "毛孩生活中心は、カスタムリマインダー音声を録音するときだけマイクを使用します。録音はこの端末内だけに保存されます。";
+"NSCameraUsageDescription" = "毛孩生活中心は、ペットや生活記録の写真を撮影するときだけカメラを使用します。写真はこの端末内だけに保存されます。";
+"NSPhotoLibraryUsageDescription" = "毛孩生活中心は、ペットプロフィールや生活記録に選択した写真だけにアクセスします。写真はこの端末内だけに保存されます。";
+"NSLocationWhenInUseUsageDescription" = "毛孩生活中心は、現在地の天気を要求したときだけ位置情報を使用します。正確な座標は生活記録に保存されません。";

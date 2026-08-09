@@ -4,6 +4,7 @@ import type { CareReminder, Pet, ReminderKind, RepeatRule, VoiceClip } from './d
 import { localDateKey } from './domain'
 import { kindIconAssets } from './reminder-kind-assets'
 import { interpolate, useTranslation } from './i18n/translations'
+import { normalizeMedicationUnit } from './i18n/formatters'
 
 type Props = {
   pets: Pet[]
@@ -188,7 +189,7 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
       medicationStock: kind === 'medication' && Number(formData.get('stockQuantity')) > 0 ? {
         initialQuantity: Number(formData.get('stockQuantity')),
         doseQuantity: Number(formData.get('doseQuantity')) || 1,
-        unit: String(formData.get('stockUnit') || '顆'),
+        unit: String(formData.get('stockUnit') || 'PIECE'),
         lowStockThreshold: Number(formData.get('lowStockThreshold')) || 3,
       } : undefined,
       vetVisit: kind === 'vet' ? (editingReminder?.vetVisit || { preparationItems: checklist('preparationItems'), questions: checklist('questions') }) : undefined,
@@ -197,7 +198,7 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
     try {
       await onSave(reminder, recorded || undefined)
     } catch {
-      setRecordingError('提醒保存失敗，內容仍保留在畫面中，請確認裝置空間後再試。')
+      setRecordingError(t('loadFailed'))
     } finally {
       setSaving(false)
     }
@@ -220,7 +221,7 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
           </label>
         </div>
         {kind === 'medication' && <label>{t('reminderMedicationDose')}<input name="dose" defaultValue={editingReminder ? editingReminder.dose : ''} placeholder={t('reminderMedicationDoseExample')} /></label>}
-        {kind === 'medication' && <fieldset className="stock-editor"><legend>{t('reminderStockOptional')}</legend><p>{t('reminderStockHelp')}</p><div className="stock-fields"><label>{t('reminderStockCurrent')}<input name="stockQuantity" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.initialQuantity : ''} type="number" min="0" step="0.5" placeholder={t('reminderStockExample')} /></label><label>{t('reminderDoseQuantity')}<input name="doseQuantity" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.doseQuantity : '1'} type="number" min="0.1" step="0.1" /></label><label>{t('reminderStockUnit')}<select name="stockUnit" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.unit : '顆'}><option value="顆">{t('unitPiece')}</option><option value="包">{t('unitPacket')}</option><option value="錠">{t('unitTablet')}</option><option value="毫升">{t('unitMilliliter')}</option><option value="克">{t('unitGram')}</option></select></label><label>{t('reminderLowStockThreshold')}<input name="lowStockThreshold" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.lowStockThreshold : '3'} type="number" min="0" step="0.5" /></label></div></fieldset>}
+        {kind === 'medication' && <fieldset className="stock-editor"><legend>{t('reminderStockOptional')}</legend><p>{t('reminderStockHelp')}</p><div className="stock-fields"><label>{t('reminderStockCurrent')}<input name="stockQuantity" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.initialQuantity : ''} type="number" min="0" step="0.5" placeholder={t('reminderStockExample')} /></label><label>{t('reminderDoseQuantity')}<input name="doseQuantity" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.doseQuantity : '1'} type="number" min="0.1" step="0.1" /></label><label>{t('reminderStockUnit')}<select name="stockUnit" defaultValue={normalizeMedicationUnit(editingReminder?.medicationStock?.unit)}><option value="PIECE">{t('unitPiece')}</option><option value="PACKET">{t('unitPacket')}</option><option value="TABLET">{t('unitTablet')}</option><option value="MILLILITER">{t('unitMilliliter')}</option><option value="GRAM">{t('unitGram')}</option></select></label><label>{t('reminderLowStockThreshold')}<input name="lowStockThreshold" defaultValue={editingReminder?.medicationStock ? editingReminder.medicationStock.lowStockThreshold : '3'} type="number" min="0" step="0.5" /></label></div></fieldset>}
         {kind === 'feeding' && <label>{t('reminderMealDose')}<input name="dose" defaultValue={editingReminder ? editingReminder.dose : ''} placeholder={t('reminderMealDoseExample')} /></label>}
         {kind === 'vet' && <fieldset className="vet-editor"><legend>{t('reminderVetPreparation')}</legend><div className="two-fields"><label>{t('reminderVetItems')}<textarea name="preparationItems" defaultValue={editingReminder?.vetVisit ? editingReminder.vetVisit.preparationItems.map(item => item.text).join('\n') : t('reminderVetItemsDefault')} placeholder={t('reminderOnePerLine')} /></label><label>{t('reminderVetQuestions')}<textarea name="questions" defaultValue={editingReminder?.vetVisit ? editingReminder.vetVisit.questions.map(item => item.text).join('\n') : ''} placeholder={t('reminderVetQuestionsExample')} /></label></div><p>{t('reminderVetLocalHelp')}</p></fieldset>}
         <div className="two-fields">

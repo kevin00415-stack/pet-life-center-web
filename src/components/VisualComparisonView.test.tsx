@@ -130,7 +130,7 @@ describe('Guardian Visual Comparison Tests', () => {
     expect(loadedList[0].category).toBe('wound')
   })
 
-  test('8. timeline renders the comparison exactly once', () => {
+  test('8. strict P0 timeline does not expose preserved visual-comparison records', () => {
     const compRecord = {
       id: 'comp-789',
       petId: 'pet-a',
@@ -146,13 +146,8 @@ describe('Guardian Visual Comparison Tests', () => {
 
     const timeline = buildHealthTimeline([], 'pet-a')
     const compEvents = timeline.filter((event) => event.id === 'comp-789')
-    expect(compEvents).toHaveLength(1)
-
-    const event = compEvents[0]
-    expect(event.title).toBe('🔍 視覺比對：精神狀態')
-    expect(event.details).toContain('過去 vs 現在')
-    expect(event.details).toContain('📷 照片比對')
-    expect(event.details).toContain('今天眼神感覺比之前有精神許多')
+    expect(compEvents).toHaveLength(0)
+    expect(getVisualComparisons('pet-a')).toContainEqual(compRecord)
   })
 
   test('9. deleted or missing attachment in visual comparison historical records is handled safely', () => {

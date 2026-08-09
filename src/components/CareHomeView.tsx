@@ -24,11 +24,9 @@ import homeIsland from '../assets/home-island-v1.webp'
 import healthFeatureIcon from '../assets/feature-icons/health-3d.webp'
 import reminderFeatureIcon from '../assets/feature-icons/reminder-3d.webp'
 import memoriesFeatureIcon from '../assets/feature-icons/memories-3d.webp'
-import musicFeatureIcon from '../assets/feature-icons/music-3d.webp'
-import dailyPassport3d from '../assets/reminder-icons/daily-passport-3d.webp'
 import { interpolate, useTranslation } from '../i18n/translations'
 import type { TranslationKeys } from '../i18n/zh-TW'
-import { formatDate, formatTime, formatWeight } from '../i18n/formatters'
+import { formatDate, formatMedicationUnit, formatTime, formatWeight } from '../i18n/formatters'
 import { WeatherContextCard } from '../weather/WeatherContextCard'
 import type { WeatherContextController } from '../weather/useWeatherContext'
 
@@ -42,7 +40,7 @@ interface CareHomeViewProps {
   nextItem: { reminder: CareReminder; next?: Date } | undefined
   complete: (item: { reminder: CareReminder; next?: Date }) => Promise<void>
   snooze: (reminder: CareReminder) => Promise<void>
-  setView: (view: 'care' | 'health' | 'memories' | 'calendar' | 'settings' | 'relax' | 'community' | 'senior' | 'event' | 'visual-comparison') => void
+  setView: (view: 'care' | 'health' | 'memories' | 'calendar' | 'settings' | 'event') => void
   setEditorKind: (kind: ReminderKind | null) => void
   activeReminders: { reminder: CareReminder; next?: Date }[]
   todayItems: { reminder: CareReminder; next?: Date }[]
@@ -135,7 +133,6 @@ export function CareHomeView({
 
   const petAge = pet?.birthDate ? calculateAge(pet.birthDate, t) : ''
   const abnormalLabels: Record<string, string> = { seizure: t('abnormalSeizure'), vomiting: t('abnormalVomiting'), diarrhea: t('abnormalDiarrhea'), injury: t('abnormalInjury'), walking: t('abnormalWalking'), breathing: t('abnormalBreathing'), appetite: t('abnormalAppetite'), other: t('abnormalOther') }
-  const comparisonLabels: Record<string, string> = { gait: t('comparisonGait'), spirit: t('comparisonSpirit'), skin: t('comparisonSkin'), wound: t('comparisonWound'), body: t('comparisonBody'), eating: t('comparisonEating'), seizure: t('comparisonSeizure'), breathing: t('comparisonBreathing'), other: t('speciesOther') }
 
   // Formatted companion status tags
   const healthAlertCount = (pet?.medicalNotes ? 1 : 0) + (pet?.emergencyContact ? 1 : 0)
@@ -203,7 +200,7 @@ export function CareHomeView({
   // 7. Recent activity stream builder (limit to 5)
   interface DashboardActivityItem {
     id: string
-    type: 'reminders' | 'abnormal-event' | 'visual-comparison' | 'weight' | 'senior-care'
+    type: 'reminders' | 'abnormal-event' | 'weight'
     date: Date
     title: string
     details: string
@@ -282,50 +279,6 @@ export function CareHomeView({
         }
       }
 
-      // Visual Comparisons
-      const savedComps = localStorage.getItem(`maohai-visual-comparisons-${activePet}`)
-      if (savedComps) {
-        try {
-          const parsed = JSON.parse(savedComps)
-          if (Array.isArray(parsed)) {
-            parsed.forEach((comp) => {
-              items.push({
-                id: comp.id,
-                type: 'visual-comparison',
-                date: new Date(comp.createdAt),
-                title: `🔍 ${interpolate(t('activityComparisonTitle'), { category: comparisonLabels[comp.category] || t('speciesOther') })}`,
-                details: comp.note || t('activityComparisonDefault'),
-                icon: '🔍',
-              })
-            })
-          }
-        } catch (e) {
-          console.error(e)
-        }
-      }
-
-      // Senior Care daily records
-      const savedSenior = localStorage.getItem(`maohai-senior-care-${activePet}`)
-      if (savedSenior) {
-        try {
-          const parsed = JSON.parse(savedSenior)
-          if (parsed && typeof parsed === 'object') {
-            Object.entries(parsed).forEach(([dateStr, obs]: [string, any]) => {
-              const timestamp = obs.savedAt || new Date(dateStr + 'T12:00:00').getTime()
-              items.push({
-                id: `senior-${dateStr}`,
-                type: 'senior-care',
-                date: new Date(timestamp),
-                title: `🧓 ${t('activitySeniorTitle')}`,
-                details: obs.notes || t('activitySeniorDefault'),
-                icon: '🧓',
-              })
-            })
-          }
-        } catch (e) {
-          console.error(e)
-        }
-      }
     }
 
     return items.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 5)
@@ -657,14 +610,6 @@ export function CareHomeView({
             <span><b>{t('quickAbnormal')}</b></span>
           </button>
 
-          <button
-            onClick={() => setView('visual-comparison')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', borderRadius: '12px', border: '1px solid #c8e0db', background: '#fff', cursor: 'pointer', textAlign: 'left', minHeight: '48px', gridColumn: 'span 2' }}
-          >
-            <span style={{ fontSize: '18px' }}>🔍</span>
-            <span><b>{t('quickComparison')}</b></span>
-          </button>
-
         </div>
       </section>
 
@@ -742,23 +687,6 @@ export function CareHomeView({
           <small>{t('featureMemoriesDesc')}</small>
         </button>
 
-        <button className="music-action upgraded-card" onClick={() => setView('relax')}>
-          <div className="feature-card-header">
-            <i><img src={musicFeatureIcon} alt="" /></i>
-            <span className="card-badge">{t('badgeRelax')}</span>
-          </div>
-          <b>{t('featureRelaxTitle')}</b>
-          <small>{t('featureRelaxDesc')}</small>
-        </button>
-
-        <button className="senior-action upgraded-card" onClick={() => setView('senior')} style={{ background: '#fdfaf5', border: '1.5px solid #f0e2cf' }}>
-          <div className="feature-card-header">
-            <i><img src={dailyPassport3d} alt="" style={{ transform: 'scale(1.1)' }} /></i>
-            <span className="card-badge" style={{ background: '#d3a665', color: '#fff' }}>{t('seniorBadge')}</span>
-          </div>
-          <b style={{ color: '#8c6020' }}>{t('seniorCenter')}</b><small>{t('seniorCenterDesc')}</small>
-        </button>
-
         <button className="event-action upgraded-card" onClick={() => setView('event')} style={{ background: '#fdf2f0', border: '1.5px solid #f9dedb' }}>
           <div className="feature-card-header">
             <i><img src={reminderFeatureIcon} alt="" style={{ filter: 'hue-rotate(320deg)' }} /></i>
@@ -767,19 +695,12 @@ export function CareHomeView({
           <b style={{ color: '#6d1d11' }}>{t('abnormalCenter')}</b><small>{t('abnormalCenterDesc')}</small>
         </button>
 
-        <button className="visual-comparison-action upgraded-card" onClick={() => setView('visual-comparison')} style={{ background: '#f5f8fd', border: '1.5px solid #dbe6f9' }}>
-          <div className="feature-card-header">
-            <i><img src={memoriesFeatureIcon} alt="" style={{ filter: 'hue-rotate(180deg)' }} /></i>
-            <span className="card-badge" style={{ background: '#478be0', color: '#fff' }}>{t('comparisonBadge')}</span>
-          </div>
-          <b style={{ color: '#113a6d' }}>{t('comparisonCenter')}</b><small>{t('comparisonCenterDesc')}</small>
-        </button>
       </section>
 
       {lowStock && (
         <button className="stock-alert" onClick={() => setEditorKind('medication')}>
           <i><Package size={30} weight="duotone" /></i>
-          <span><b>{interpolate(t('stockTitle'), { title: lowStock.reminder.title })}</b><small>{interpolate(t('stockSummary'), { remaining: lowStock.summary.remaining, unit: lowStock.reminder.medicationStock?.unit || '', days: lowStock.summary.remainingDays })}</small></span>
+          <span><b>{interpolate(t('stockTitle'), { title: lowStock.reminder.title })}</b><small>{interpolate(t('stockSummary'), { remaining: lowStock.summary.remaining, unit: formatMedicationUnit(lowStock.reminder.medicationStock?.unit, t), days: lowStock.summary.remainingDays })}</small></span>
           <CaretRight size={22} weight="bold" />
         </button>
       )}

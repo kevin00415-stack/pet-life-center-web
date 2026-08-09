@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CareReminder, GrowthRecord, MemoryEntry } from './domain'
-import { buildHealthTimeline, calendarEventsInRange, medicationStockSummary, occurrenceKey, occurrencesOnDate, occurrenceStatus, reminderOccurrences } from './domain'
+import { applyOccurrenceStatus, buildHealthTimeline, calendarEventsInRange, crossedLowStockThreshold, medicationStockSummary, occurrenceKey, occurrencesOnDate, occurrenceStatus, reminderOccurrences } from './domain'
 
 const base: CareReminder = {
   id: 'medicine-1', petId: 'jiji', kind: 'medication', title: '心臟藥', details: '', dose: '半顆',
@@ -43,6 +43,28 @@ describe('照護提醒排程', () => {
     expect(occurrenceStatus({ ...base, occurrenceRecords: [{ key, status: 'late', recordedAt: 2 }] }, occurrence, new Date('2026-07-25T21:00:00'))).toBe('late')
   })
 
+  it('保存完成、補吃與略過時使用同一個 canonical occurrence key', () => {
+    const occurrence = new Date('2026-07-25T08:00:00')
+    const completed = applyOccurrenceStatus(base, occurrence, 'completed', 2)
+    expect(occurrenceStatus(completed, occurrence, new Date('2026-07-25T21:00:00'))).toBe('completed')
+    expect(completed.completedOccurrences).toEqual([occurrenceKey(base.id, occurrence)])
+
+    const late = applyOccurrenceStatus(base, occurrence, 'late', 3)
+    expect(occurrenceStatus(late, occurrence, new Date('2026-07-25T21:00:00'))).toBe('late')
+
+    const skipped = applyOccurrenceStatus(completed, occurrence, 'skipped', 4)
+    expect(occurrenceStatus(skipped, occurrence, new Date('2026-07-25T21:00:00'))).toBe('skipped')
+    expect(skipped.completedOccurrences).toEqual([])
+  })
+
+  it('單次提醒記錄後會停用，但保存的狀態仍可重新讀取', () => {
+    const occurrence = new Date('2026-07-25T12:00:00')
+    const once = { ...base, repeat: 'once' as const, time: '12:00', dailyTimes: ['12:00'] }
+    const updated = applyOccurrenceStatus(once, occurrence, 'completed', 2)
+    expect(updated.enabled).toBe(false)
+    expect(occurrenceStatus(updated, occurrence, new Date('2026-07-25T13:00:00'))).toBe('completed')
+  })
+
   it('完成與補吃會自動扣除藥品庫存並估算天數', () => {
     const first = occurrenceKey(base.id, new Date('2026-07-25T08:00:00'))
     const second = occurrenceKey(base.id, new Date('2026-07-25T20:00:00'))
@@ -53,6 +75,16 @@ describe('照護提醒排程', () => {
   it('庫存到門檻時標記需要補藥', () => {
     const summary = medicationStockSummary({ ...base, completedOccurrences: ['1', '2'], medicationStock: { initialQuantity: 3, doseQuantity: 1, unit: '顆', lowStockThreshold: 1 } })
     expect(summary).toMatchObject({ remaining: 1, needsRefill: true })
+  })
+
+  it('只有首次跨過低庫存門檻時才觸發補藥通知', () => {
+    const withStock = { ...base, medicationStock: { initialQuantity: 3, doseQuantity: 1, unit: 'PIECE', lowStockThreshold: 1 } }
+    const first = applyOccurrenceStatus(withStock, new Date('2026-07-25T08:00:00'), 'completed', 2)
+    const second = applyOccurrenceStatus(first, new Date('2026-07-25T20:00:00'), 'completed', 3)
+    const third = applyOccurrenceStatus(second, new Date('2026-07-26T08:00:00'), 'completed', 4)
+    expect(crossedLowStockThreshold(withStock, first)).toBe(false)
+    expect(crossedLowStockThreshold(first, second)).toBe(true)
+    expect(crossedLowStockThreshold(second, third)).toBe(false)
   })
 
   it('看診提醒可保存準備清單、問題與醫囑', () => {

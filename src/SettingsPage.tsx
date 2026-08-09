@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CareReminder, GrowthRecord, MemoryEntry, Pet, VoiceClip } from './domain'
 import { getNotificationDiagnostics, scheduleTestNotification } from './notifications'
-import { interpolate, supportedLocales, useTranslation } from './i18n/translations'
+import { interpolate, supportedLocales, translate, useTranslation } from './i18n/translations'
+import type { AppLocale } from './i18n/translations'
 import { formatNumber } from './i18n/formatters'
 import { guardianThemes, useTheme } from './theme/theme'
 
@@ -32,13 +33,13 @@ export default function SettingsPage({ pets, reminders, memories, growthRecords,
   useEffect(() => {
     let active = true
     void getNotificationDiagnostics().then((value) => { if (active) setDiagnostics(value) }).catch(() => {
-      if (active) notify('無法讀取通知狀態，請稍後再試')
+      if (active) notify(translate('loadFailed', locale))
     })
     void navigator.storage?.estimate().then((value) => { if (active) setStorage(value) }).catch(() => {
       // Storage estimates are optional and do not block local data access.
     })
     return () => { active = false }
-  }, [notify])
+  }, [locale, notify])
   const permissionText = diagnostics?.permission === 'granted' ? t('permissionGranted') : diagnostics?.permission === 'denied' ? t('permissionDenied') : diagnostics?.permission === 'web' ? t('permissionTestInApp') : t('permissionNotAsked')
   const exactText = diagnostics?.exactAlarm === 'granted' ? t('permissionGranted') : diagnostics?.exactAlarm === 'not-required' ? t('exactAlarmNotRequired') : t('exactAlarmRequired')
   async function testNotification() {
@@ -47,7 +48,7 @@ export default function SettingsPage({ pets, reminders, memories, growthRecords,
       setDiagnostics(await getNotificationDiagnostics())
       notify(result === 'scheduled' ? t('testNotificationScheduled') : result === 'denied' ? t('testNotificationDenied') : t('testNotificationInstall'))
     } catch {
-      notify('測試通知排程失敗，請確認系統權限後再試')
+      notify(t('loadFailed'))
     }
   }
   function toggleAcceptance(id: string) {
@@ -56,7 +57,7 @@ export default function SettingsPage({ pets, reminders, memories, growthRecords,
     try {
       localStorage.setItem('maohai-acceptance-v1', JSON.stringify(next))
     } catch {
-      notify('裝置空間不足，驗收勾選可能無法保留')
+      notify(t('loadFailed'))
     }
   }
   const acceptedCount = acceptanceItems.filter(([id]) => acceptance[id]).length
@@ -64,7 +65,7 @@ export default function SettingsPage({ pets, reminders, memories, growthRecords,
   const storageQuota = formatNumber((storage.quota || 0) / 1024 / 1024, locale, { maximumFractionDigits: 0 })
 
   return <section className="settings-page"><header className="timeline-header"><button onClick={onBack} aria-label={t('back')}>‹</button><div><span className="eyebrow">LOCAL APP SETTINGS</span><h1>{t('settingsTitle')}</h1><p>{t('settingsSubtitle')}</p></div></header>
-    <section className="settings-block"><div className="settings-title"><div><span className="eyebrow">LANGUAGE & REGION</span><h2>{t('settingsLanguageRegion')}</h2></div></div><label style={{display:'grid',gap:'8px',fontWeight:700}}>{t('settingsDisplayLanguage')}<select value={locale} onChange={(event)=>changeLocale(event.target.value as 'zh-TW'|'en-US')} style={{minHeight:'46px',border:'1px solid var(--line)',borderRadius:'12px',padding:'0 12px',background:'#fff'}}>{supportedLocales.map((item)=><option key={item.code} value={item.code}>{item.nativeLabel} · {item.label}</option>)}</select></label><p className="backup-explain">{t('settingsLanguageHelp')}</p><a href="/website" style={{color:'var(--brand)',fontWeight:800}}>{t('settingsWebsite')}</a></section>
+    <section className="settings-block"><div className="settings-title"><div><span className="eyebrow">LANGUAGE & REGION</span><h2>{t('settingsLanguageRegion')}</h2></div></div><label style={{display:'grid',gap:'8px',fontWeight:700}}>{t('settingsDisplayLanguage')}<select value={locale} onChange={(event)=>changeLocale(event.target.value as AppLocale)} style={{minHeight:'46px',border:'1px solid var(--line)',borderRadius:'12px',padding:'0 12px',background:'#fff'}}>{supportedLocales.map((item)=><option key={item.code} value={item.code}>{item.nativeLabel} · {item.label}</option>)}</select></label><p className="backup-explain">{t('settingsLanguageHelp')}</p><a href={`${import.meta.env.BASE_URL}website`} style={{color:'var(--brand)',fontWeight:800}}>{t('settingsWebsite')}</a></section>
     <section className="settings-block"><div className="settings-title"><div><span className="eyebrow">THEME</span><h2>{t('themeTitle')}</h2></div></div><label style={{display:'grid',gap:'8px',fontWeight:700}}>{t('themeSelect')}<select value={theme} onChange={(event)=>changeTheme(event.target.value as typeof theme)} style={{minHeight:'46px',border:'1px solid var(--line)',borderRadius:'12px',padding:'0 12px',background:'var(--guardian-color-surface)',color:'var(--guardian-color-ink)'}}>{guardianThemes.map((item)=><option key={item.code} value={item.code}>{themeLabels[item.code]}</option>)}</select></label><p className="backup-explain">{t('themeHelp')}</p></section>
     <section className="local-status"><i>⌂</i><div><b>{t('settingsLocalMode')}</b><p>{t('settingsLocalModeHelp')}</p></div><em>{t('settingsLocalBadge')}</em></section>
     <section className="settings-block"><div className="settings-title"><div><span className="eyebrow">LOCAL DATA</span><h2>{t('settingsLocalSummary')}</h2></div><strong>{mediaMb} MB<small>{t('settingsMediaFiles')}</small></strong></div><div className="data-counts"><div><b>{formatNumber(pets.length, locale)}</b><small>{t('settingsPets')}</small></div><div><b>{formatNumber(reminders.length, locale)}</b><small>{t('settingsReminders')}</small></div><div><b>{formatNumber(memories.length, locale)}</b><small>{t('settingsMemories')}</small></div><div><b>{formatNumber(photoCount, locale)}</b><small>{t('settingsPhotos')}</small></div><div><b>{formatNumber(growthRecords.length, locale)}</b><small>{t('settingsGrowth')}</small></div><div><b>{formatNumber(voices.length, locale)}</b><small>{t('settingsRecordings')}</small></div></div>{storage.quota && <div className="device-storage"><span>{t('settingsStorageUsage')}</span><b>{interpolate(t('settingsStorageValue'), { usage: storageUsage, quota: storageQuota })}</b><i><em style={{ width: `${Math.min(100, (storage.usage || 0) / storage.quota * 100)}%` }} /></i></div>}</section>

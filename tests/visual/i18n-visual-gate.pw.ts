@@ -2,9 +2,15 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-const evidenceRoot = path.resolve('docs/evidence/i18n-visual-gate')
-const isEnglish = (testInfo: TestInfo) => testInfo.project.name.endsWith('en-US')
-const locale = (testInfo: TestInfo) => isEnglish(testInfo) ? 'en-US' : 'zh-TW'
+const evidenceRoot = path.resolve(process.env.PLAYWRIGHT_EVIDENCE_ROOT || 'test-results/playwright/evidence')
+const locale = (testInfo: TestInfo) => {
+  const match = /(zh-TW|en-US|ja-JP|ko-KR)/.exec(testInfo.project.name)
+  return match?.[1] || 'zh-TW'
+}
+const isEnglish = (testInfo: TestInfo) => locale(testInfo) === 'en-US'
+const websiteLocale = (testInfo: TestInfo) => isEnglish(testInfo) ? 'en-US' : 'zh-TW'
+const appPath = process.env.PLAYWRIGHT_BASE_PATH || '/'
+const websitePath = `${appPath.endsWith('/') ? appPath : `${appPath}/`}website`
 
 async function assertVisualSafety(page: Page, label: string) {
   const result = await page.evaluate(() => {
@@ -47,21 +53,29 @@ async function createPet(page: Page, testInfo: TestInfo) {
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
-  await page.addInitScript((language) => localStorage.setItem('maohai-app-locale', language), locale(testInfo))
+  await page.addInitScript(({ appLanguage, publicLanguage }) => {
+    localStorage.setItem('maohai-app-locale', appLanguage)
+    localStorage.setItem('maohai-public-site-locale', publicLanguage)
+  }, { appLanguage: locale(testInfo), publicLanguage: websiteLocale(testInfo) })
+  if (testInfo.project.name.includes('text-200')) {
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+    })
+  }
 })
 
 test('deployed website, reload, language persistence, and responsive layout', async ({ page }, testInfo) => {
-  await page.goto('/website')
+  await page.goto(websitePath)
   await expect(page).toHaveURL(/\/website$/)
-  await expect(page.locator('html')).toHaveAttribute('lang', locale(testInfo))
+  await expect(page.locator('html')).toHaveAttribute('lang', websiteLocale(testInfo))
   await capture(page, testInfo, '01', 'website', true)
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('lang', locale(testInfo))
+  await expect(page.locator('html')).toHaveAttribute('lang', websiteLocale(testInfo))
   await assertVisualSafety(page, 'website after reload')
 })
 
 test('app priority screens remain usable and responsive', async ({ page }, testInfo) => {
-  await page.goto('/')
+  await page.goto(appPath)
   await expect(page.locator('html')).toHaveAttribute('lang', locale(testInfo))
   await createPet(page, testInfo)
   await capture(page, testInfo, '03', 'care-home')
@@ -74,36 +88,52 @@ test('app priority screens remain usable and responsive', async ({ page }, testI
   const nav = page.locator('.bottom-nav')
   await expect(nav).toBeVisible()
   const navButtons = nav.getByRole('button')
-  await expect(navButtons).toHaveCount(5)
+  await expect(navButtons).toHaveCount(4)
   await navButtons.nth(1).click()
   await capture(page, testInfo, '05', 'memories')
-  await navButtons.nth(3).click()
-  await capture(page, testInfo, '06', 'health-timeline')
+  if (testInfo.project.name === 'mobile-390-en-US') {
+    await page.locator('.new-memory').click()
+    await page.locator('.memory-editor input[name="title"]').fill('Persistent journal record')
+    await page.locator('.memory-editor .save-reminder').click()
+    await expect(page.locator('.memory-list')).toContainText('Persistent journal record')
+    await expect(page.locator('.environment-snapshot.unknown')).toBeVisible()
+  }
   await navButtons.nth(2).click()
-  await capture(page, testInfo, '07', 'community')
-  await navButtons.nth(4).click()
-  await capture(page, testInfo, '08', 'reminder-center')
+  await capture(page, testInfo, '06', 'health-timeline')
+  if (testInfo.project.name === 'mobile-390-en-US') {
+    await page.locator('.growth-add-primary').click()
+    await page.locator('.growth-card input[name="weightKg"]').fill('6.2')
+    await page.locator('.growth-card .save-reminder').click()
+    const growthRow = page.locator('.growth-history article').first()
+    await expect(growthRow).toContainText('6.2 kg')
+    await growthRow.getByRole('button').first().click()
+    await page.locator('.growth-card input[name="weightKg"]').fill('6.4')
+    await page.locator('.growth-card .save-reminder').click()
+    await expect(page.locator('.growth-history article').first()).toContainText('6.4 kg')
+  }
+  await navButtons.nth(3).click()
+  await capture(page, testInfo, '07', 'reminder-center')
   await navButtons.nth(0).click()
 
-  for (const [selector, order, label] of [
-    ['.senior-action', '09', 'senior-care'],
-    ['.event-action', '10', 'event-center'],
-    ['.visual-comparison-action', '11', 'visual-comparison'],
-  ] as const) {
-    await page.locator(selector).click()
-    await capture(page, testInfo, order, label)
-    const back = page.locator('.senior-care-container, .event-center-container, .visual-comparison-container').getByRole('button').first()
-    await back.evaluate((button: HTMLButtonElement) => button.click())
-    await expect(page.locator('.senior-action')).toBeVisible()
-  }
+  await expect(page.locator('.senior-action, .visual-comparison-action, .music-action')).toHaveCount(0)
+  await page.locator('.event-action').click()
+  await capture(page, testInfo, '08', 'event-center')
+  await page.locator('.event-center-container').getByRole('button').first().evaluate((button: HTMLButtonElement) => button.click())
+  await expect(page.locator('.event-action')).toBeVisible()
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', locale(testInfo))
   await expect(page.locator('.island-hero')).toBeVisible()
   await assertVisualSafety(page, 'app after reload')
+  if (testInfo.project.name === 'mobile-390-en-US') {
+    await page.locator('.bottom-nav').getByRole('button').nth(2).click()
+    await expect(page.locator('.growth-history article').first()).toContainText('6.4 kg')
+    await page.locator('.bottom-nav').getByRole('button').nth(1).click()
+    await expect(page.locator('.memory-list')).toContainText('Persistent journal record')
+  }
 })
 
 test.afterAll(async () => {
   await mkdir(evidenceRoot, { recursive: true })
-  await writeFile(path.join(evidenceRoot, 'README.txt'), 'Generated by Playwright against commit 92ee47d4113b5a00a4ecc4b47420b3d966664cd1.\n', 'utf8')
+  await writeFile(path.join(evidenceRoot, 'README.txt'), 'Generated by the Guardian P0 release visual gate.\n', 'utf8')
 })

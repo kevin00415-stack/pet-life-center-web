@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "毛孩生活中心只在你錄製自訂提醒語音時使用麥克風。錄音只保存在這台裝置。";
+"NSCameraUsageDescription" = "毛孩生活中心只在你拍攝毛孩與生活紀錄照片時使用相機。照片只保存在這台裝置。";
+"NSPhotoLibraryUsageDescription" = "毛孩生活中心只存取你選擇的毛孩檔案與生活紀錄照片。照片只保存在這台裝置。";
+"NSLocationWhenInUseUsageDescription" = "毛孩生活中心只在你要求目前地區氣象時使用位置，不會把精確座標保存到生活紀錄。";

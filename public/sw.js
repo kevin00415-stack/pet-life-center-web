@@ -1,10 +1,13 @@
-const CACHE_VERSION = 'maohai-life-center-v20260727-4'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/app-icon-192.png', '/app-icon-512.png', '/favicon.svg']
+const CACHE_VERSION = 'maohai-life-center-v20260809-1'
+const SCOPE_URL = new URL(self.registration.scope)
+const scopeAsset = (path) => new URL(path.replace(/^\//, ''), SCOPE_URL).toString()
+const NAVIGATION_FALLBACK = scopeAsset('./')
+const APP_SHELL = ['./', 'manifest.webmanifest', 'app-icon-192.png', 'app-icon-512.png', 'favicon.svg'].map(scopeAsset)
 const OFFLINE_MUSIC = [
   '/music/PLC-001-Crystal-Forest-Drift.mp3',
   '/music/PLC-002-Forest-Drift.mp3',
   '/music/PLC-003-Ocean-Whisper.mp3',
-]
+].map(scopeAsset)
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll([...APP_SHELL, ...OFFLINE_MUSIC])))
@@ -30,10 +33,10 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone()
-          void caches.open(CACHE_VERSION).then((cache) => cache.put('/', copy))
+          void caches.open(CACHE_VERSION).then((cache) => cache.put(NAVIGATION_FALLBACK, copy))
           return response
         })
-        .catch(() => caches.match('/')),
+        .catch(() => caches.match(NAVIGATION_FALLBACK)),
     )
     return
   }

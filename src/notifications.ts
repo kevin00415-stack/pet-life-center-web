@@ -1,7 +1,18 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import type { CareReminder, Pet } from './domain'
-import { kindLabels, reminderOccurrences } from './domain'
+import { reminderOccurrences } from './domain'
+import { getLocale, interpolate, translate } from './i18n/translations'
+import type { TranslationKeys } from './i18n/zh-TW'
+import { formatMedicationUnit } from './i18n/formatters'
+
+const kindTranslationKeys: Record<CareReminder['kind'], TranslationKeys> = {
+  medication: 'kindMedication',
+  feeding: 'kindFeeding',
+  vet: 'kindVet',
+  vaccine: 'kindVaccine',
+  care: 'kindCare',
+}
 
 function getSafeNotificationSound(sound: CareReminder['sound']): string | undefined {
   if (sound === 'system' || sound === 'voice') return undefined
@@ -43,7 +54,8 @@ export async function scheduleTestNotification() {
   if (permission !== 'granted') return 'denied' as const
   await ensureExactAlarmSetting()
   const at = new Date(Date.now() + 10_000)
-  await LocalNotifications.schedule({ notifications: [{ id: 1900718, title: '毛孩生活中心・測試通知', body: '本機提醒運作正常，可以安心使用。', schedule: { at, allowWhileIdle: true }, extra: { test: true } }] })
+  const locale = getLocale()
+  await LocalNotifications.schedule({ notifications: [{ id: 1900718, title: translate('notificationTestTitle', locale), body: translate('notificationTestBody', locale), schedule: { at, allowWhileIdle: true }, extra: { test: true } }] })
   return 'scheduled' as const
 }
 
@@ -58,12 +70,16 @@ export async function scheduleCareReminder(reminder: CareReminder, pet: Pet) {
   const permission = await ensureNotificationPermission()
   if (permission !== 'granted') return { status: 'denied' as const, count: 0 }
   await ensureExactAlarmSetting()
+  const locale = getLocale()
+  const t = (key: TranslationKeys) => translate(key, locale)
   const notifications = reminderOccurrences(reminder, new Date(), 48).flatMap((occurrence) => {
     const advances = reminder.advanceMinutes.length ? reminder.advanceMinutes : [0]
     return advances.map((advance) => ({
       id: notificationId(reminder.id, occurrence, advance),
-      title: `${pet.name}・${kindLabels[reminder.kind]}提醒`,
-      body: advance ? `${advance >= 60 ? `${advance / 60}小時` : `${advance}分鐘`}後：${reminder.title}` : reminder.title,
+      title: interpolate(t('notificationReminderTitle'), { pet: pet.name, kind: t(kindTranslationKeys[reminder.kind]) }),
+      body: advance
+        ? interpolate(t(advance >= 60 ? 'notificationAdvanceHours' : 'notificationAdvanceMinutes'), { count: advance >= 60 ? advance / 60 : advance, title: reminder.title })
+        : reminder.title,
       schedule: { at: new Date(occurrence.getTime() - advance * 60_000), allowWhileIdle: true },
       sound: getSafeNotificationSound(reminder.sound),
       extra: { reminderId: reminder.id, occurrence: occurrence.toISOString(), voiceClipId: reminder.voiceClipId },
@@ -81,7 +97,7 @@ export async function scheduleSnooze(reminder: CareReminder, pet: Pet, minutes =
   const at = new Date(Date.now() + minutes * 60_000)
   await LocalNotifications.schedule({ notifications: [{
     id: notificationId(reminder.id, at, -minutes),
-    title: `${pet.name}・稍後提醒`,
+    title: interpolate(translate('notificationSnoozeTitle'), { pet: pet.name }),
     body: reminder.title,
     schedule: { at, allowWhileIdle: true },
     extra: { reminderId: reminder.id, snoozed: true, voiceClipId: reminder.voiceClipId },
@@ -96,8 +112,8 @@ export async function scheduleLowStockReminder(reminder: CareReminder, pet: Pet,
   const at = new Date(Date.now() + 60_000)
   await LocalNotifications.schedule({ notifications: [{
     id: notificationId(reminder.id, new Date(0), -99),
-    title: `${pet.name}・該補藥了`,
-    body: `${reminder.title}只剩 ${remaining} ${reminder.medicationStock.unit}，請記得補充。`,
+    title: interpolate(translate('notificationLowStockTitle'), { pet: pet.name }),
+    body: interpolate(translate('notificationLowStockBody'), { title: reminder.title, remaining, unit: formatMedicationUnit(reminder.medicationStock.unit, translate) }),
     schedule: { at, allowWhileIdle: true },
     extra: { reminderId: reminder.id, lowStock: true },
   }] })

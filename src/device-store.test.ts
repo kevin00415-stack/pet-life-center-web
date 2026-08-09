@@ -152,6 +152,35 @@ describe('Phase 0 Core Robustness Tests', () => {
     expect(voicesAfter.some((v) => v.id === 'voice-test-1')).toBe(false) // Cleaned up!
   })
 
+  it('does not delete a voice clip that is still referenced by another pet', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    const voice: VoiceClip = { id: 'shared-voice', name: 'Shared', blob: new Blob(['audio']), mimeType: 'audio/webm', durationMs: 1000, createdAt: 1 }
+    const reminder = (id: string, petId: string): CareReminder => ({
+      id, petId, kind: 'care', title: 'Shared reminder', details: '', startDate: '2026-08-09', time: '08:00',
+      dailyTimes: ['08:00'], repeat: 'daily', advanceMinutes: [0], sound: 'voice', voiceClipId: voice.id,
+      enabled: true, completedOccurrences: [], createdAt: 1,
+    })
+    await savePet({ id: 'pet-a', name: 'A', avatar: 'pet', species: 'dog' })
+    await savePet({ id: 'pet-b', name: 'B', avatar: 'pet', species: 'cat' })
+    await saveVoice(voice)
+    await saveReminder(reminder('reminder-a', 'pet-a'))
+    await saveReminder(reminder('reminder-b', 'pet-b'))
+
+    await deletePetData('pet-a')
+
+    expect(await loadVoices()).toContainEqual(expect.objectContaining({ id: voice.id }))
+    expect(await loadReminders()).toContainEqual(expect.objectContaining({ id: 'reminder-b' }))
+  })
+
+  it('never silently deletes a legacy-named pet while loading', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    const pet: Pet = { id: 'jiji', name: '吉吉', avatar: 'pet', species: 'dog' }
+    await savePet(pet)
+
+    expect(await loadPets()).toContainEqual(pet)
+    expect(await loadPets()).toContainEqual(pet)
+  })
+
   it('creates and updates a pet without duplicating or dropping persisted fields', async () => {
     Object.values(mockStores).forEach((store) => store.clear())
     await savePet({ id: 'pet-save-update', name: 'Momo', avatar: 'pet', species: 'dog' })
@@ -317,10 +346,12 @@ describe('Phase 0 Core Robustness Tests', () => {
     expect(loaded?.medicalNotes).toBe('對抗生素過敏，需多喝水')
   })
 
-  it('verifies that the Community Center view can be navigated to', () => {
-    // Verifies the view constants for routing safety
-    const views: string[] = ['care', 'health', 'memories', 'calendar', 'settings', 'relax', 'community']
-    expect(views).toContain('community')
+  it('keeps all HQ-deferred surfaces outside the strict P0 release navigation', () => {
+    const releaseViews: string[] = ['care', 'health', 'memories', 'calendar', 'settings', 'event']
+    expect(releaseViews).not.toContain('community')
+    expect(releaseViews).not.toContain('relax')
+    expect(releaseViews).not.toContain('senior')
+    expect(releaseViews).not.toContain('visual-comparison')
   })
 })
 

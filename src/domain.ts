@@ -108,6 +108,29 @@ export function occurrenceKey(reminderId: string, date: Date) {
   return `${reminderId}:${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+export function applyOccurrenceStatus(
+  reminder: CareReminder,
+  occurrence: Date,
+  status: OccurrenceStatus,
+  recordedAt = Date.now(),
+) {
+  const key = occurrenceKey(reminder.id, occurrence)
+  const legacyKey = legacyOccurrenceKey(reminder.id, occurrence)
+  const completedOccurrences = status === 'skipped'
+    ? reminder.completedOccurrences.filter((item) => item !== key && item !== legacyKey)
+    : [...new Set([...reminder.completedOccurrences, key])]
+  const updated: CareReminder = {
+    ...reminder,
+    completedOccurrences,
+    occurrenceRecords: [
+      ...(reminder.occurrenceRecords || []).filter((item) => item.key !== key),
+      { key, status, recordedAt },
+    ],
+  }
+  if (updated.repeat === 'once') updated.enabled = false
+  return updated
+}
+
 function legacyOccurrenceKey(reminderId: string, date: Date) {
   return `${reminderId}:${date.toISOString().slice(0, 16)}`
 }
@@ -200,6 +223,12 @@ export function medicationStockSummary(reminder: CareReminder) {
   }
 }
 
+export function crossedLowStockThreshold(previous: CareReminder, updated: CareReminder) {
+  const before = medicationStockSummary(previous)
+  const after = medicationStockSummary(updated)
+  return !!before && !!after && !before.needsRefill && after.needsRefill
+}
+
 function dateFromOccurrenceKey(key: string) {
   const value = key.slice(key.indexOf(':') + 1)
   const date = new Date(value)
@@ -251,42 +280,6 @@ export function buildHealthTimeline(reminders: CareReminder[], petId: string, no
       }
     }
 
-    const savedComps = localStorage.getItem(`maohai-visual-comparisons-${petId}`)
-    if (savedComps) {
-      try {
-        const compsList = JSON.parse(savedComps)
-        if (Array.isArray(compsList)) {
-          const compCategories: Record<string, string> = {
-            gait: '步態',
-            spirit: '精神狀態',
-            skin: '皮膚',
-            wound: '傷口',
-            body: '體態',
-            eating: '進食動作',
-            seizure: '抽搐／發作',
-            breathing: '呼吸狀態',
-            other: '其他',
-          }
-
-          compsList.forEach((comp: any) => {
-            const catLabel = compCategories[comp.category] || comp.category || '其他'
-            const mediaLabel = comp.mediaType === 'video' ? '🎥 影片比對' : '📷 照片比對'
-            const details = `過去 vs 現在 | ${mediaLabel}\n備忘: ${comp.note || '無備註'}`
-            events.push({
-              id: comp.id || `comparison-${comp.createdAt}`,
-              petId,
-              kind: 'care',
-              title: `🔍 視覺比對：${catLabel}`,
-              details,
-              date: new Date(comp.createdAt),
-              status: 'recorded',
-            })
-          })
-        }
-      } catch (e) {
-        console.error('Failed to parse visual comparisons in timeline builder', e)
-      }
-    }
   }
 
   reminders.filter((reminder) => reminder.petId === petId).forEach((reminder) => {

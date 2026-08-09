@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "Pet Life Center uses the microphone only when you record a custom reminder voice. Recordings stay on this device.";
+"NSCameraUsageDescription" = "Pet Life Center uses the camera when you choose to take pet and journal photos. Photos stay on this device.";
+"NSPhotoLibraryUsageDescription" = "Pet Life Center accesses only the photos you choose for pet profiles and journal records. Photos stay on this device.";
+"NSLocationWhenInUseUsageDescription" = "Pet Life Center uses your location only when you request local weather. Precise coordinates are not saved to journal records.";

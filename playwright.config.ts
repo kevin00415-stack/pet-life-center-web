@@ -27,11 +27,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'mobile-zh-TW', use: { viewport: { width: 390, height: 844 } } },
-    { name: 'mobile-en-US', use: { viewport: { width: 390, height: 844 } } },
-    { name: 'tablet-zh-TW', use: { viewport: { width: 768, height: 1024 } } },
-    { name: 'tablet-en-US', use: { viewport: { width: 768, height: 1024 } } },
-    { name: 'desktop-zh-TW', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'desktop-en-US', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile-320-zh-TW', use: { viewport: { width: 320, height: 740 } } },
+    { name: 'mobile-390-en-US', use: { viewport: { width: 390, height: 844 } } },
+    { name: 'mobile-430-ja-JP', use: { viewport: { width: 430, height: 932 } } },
+    { name: 'mobile-430-ko-KR', use: { viewport: { width: 430, height: 932 } } },
+    { name: 'mobile-390-zh-TW-text-200', use: { viewport: { width: 390, height: 844 } } },
+    { name: 'tablet-768-zh-TW', use: { viewport: { width: 768, height: 1024 } } },
+    { name: 'desktop-1440-en-US', use: { viewport: { width: 1440, height: 900 } } },
   ],
 })

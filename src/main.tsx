@@ -25,7 +25,10 @@ if ('serviceWorker' in navigator) {
 
 document.documentElement.lang = getLocale()
 initializeTheme()
-const isPublicWebsite = window.location.pathname.replace(/\/$/, '') === '/website'
+const basePath = new URL(import.meta.env.BASE_URL || '/', window.location.origin).pathname.replace(/\/$/, '')
+const currentPath = window.location.pathname.replace(/\/$/, '')
+const relativePath = basePath && currentPath.startsWith(basePath) ? currentPath.slice(basePath.length) : currentPath
+const isPublicWebsite = relativePath === '/website'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

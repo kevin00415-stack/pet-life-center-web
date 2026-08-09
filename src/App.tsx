@@ -8,9 +8,8 @@ import PetEditor from './PetEditor'
 import CareCalendar from './CareCalendar'
 import SettingsPage from './SettingsPage'
 import ReminderCenterView from './components/ReminderCenterView'
-import RelaxPage from './RelaxPage'
-import CommunityHome from './community/CommunityHome'
 import type { CareReminder, VoiceClip, MemoryEntry, Pet, ReminderKind, GrowthRecord } from './domain'
+import { applyOccurrenceStatus, crossedLowStockThreshold, medicationStockSummary } from './domain'
 import {
   deletePetData,
   deleteReminder,
@@ -36,10 +35,9 @@ import { BottomNav, type View } from './components/BottomNav'
 import { usePets } from './hooks/usePets'
 import { useAlarmController } from './hooks/useAlarmController'
 import { CareHomeView } from './components/CareHomeView'
-import SeniorCareView from './components/SeniorCareView'
 import EventCenterView from './components/EventCenterView'
-import VisualComparisonView from './components/VisualComparisonView'
 import { interpolate, useTranslation } from './i18n/translations'
+import { formatMedicationUnit } from './i18n/formatters'
 import { useWeatherContext } from './weather/useWeatherContext'
 
 export default function App() {
@@ -62,6 +60,7 @@ export default function App() {
     medicationMissed,
     medicationRate,
     vetVisits,
+    storageError,
     refresh,
   } = usePets()
 
@@ -82,31 +81,21 @@ export default function App() {
 
   const [view, setView] = useState<View>(() => {
     const hash = window.location.hash
-    if (hash.startsWith('#/community')) return 'community'
     if (hash === '#/health') return 'health'
     if (hash === '#/memories') return 'memories'
     if (hash === '#/calendar') return 'calendar'
     if (hash === '#/settings') return 'settings'
-    if (hash === '#/relax') return 'relax'
-    if (hash === '#/senior') return 'senior'
     if (hash === '#/event') return 'event'
-    if (hash === '#/visual-comparison') return 'visual-comparison'
     return 'care'
   })
 
   // Synchronize view changes to hash
   useEffect(() => {
     const hash = window.location.hash
-    if (view === 'community') {
-      if (!hash.startsWith('#/community')) {
-        window.location.hash = '#/community'
-      }
-    } else {
-      let targetHash = '#/' + view
-      if (view === 'care') targetHash = '#/'
-      if (hash !== targetHash) {
-        window.location.hash = targetHash
-      }
+    let targetHash = '#/' + view
+    if (view === 'care') targetHash = '#/'
+    if (hash !== targetHash) {
+      window.location.hash = targetHash
     }
   }, [view])
 
@@ -114,9 +103,7 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash
-      if (hash.startsWith('#/community')) {
-        setView('community')
-      } else if (hash === '#/health') {
+      if (hash === '#/health') {
         setView('health')
       } else if (hash === '#/memories') {
         setView('memories')
@@ -124,14 +111,8 @@ export default function App() {
         setView('calendar')
       } else if (hash === '#/settings') {
         setView('settings')
-      } else if (hash === '#/relax') {
-        setView('relax')
-      } else if (hash === '#/senior') {
-        setView('senior')
       } else if (hash === '#/event') {
         setView('event')
-      } else if (hash === '#/visual-comparison') {
-        setView('visual-comparison')
       } else {
         setView('care')
       }
@@ -175,7 +156,7 @@ export default function App() {
       await saveReminder(reminder)
       const targetPet = pets.find((item) => item.id === reminder.petId)
       const result = targetPet
-        ? await scheduleCareReminder(reminder, targetPet)
+        ? await scheduleCareReminder(reminder, targetPet).catch(() => ({ status: 'web' as const, count: 0 }))
         : { status: 'web' as const, count: 0 }
       await refresh()
       setActivePet(reminder.petId)
@@ -187,7 +168,7 @@ export default function App() {
             ? t('appReminderPermissionNeeded')
             : t('appReminderSavedLocal'),
       )
-    }, '提醒保存失敗，內容仍保留在畫面中')
+    }, t('loadFailed'))
   }
 
   async function recordOccurrence(
@@ -197,43 +178,29 @@ export default function App() {
   ) {
     return withFailureNotice(async () => {
       window.dispatchEvent(new CustomEvent(CARE_ALERT_EVENT, { detail: { phase: 'completed', notificationId: 0 } }))
-      const previousStock = reminders.find((r) => r.id === reminder.id)
-      const completedOccurrences = status === 'skipped'
-        ? reminder.completedOccurrences
-        : [...new Set([...reminder.completedOccurrences, reminder.id + '-' + occurrence.toISOString()])]
-      const updated: CareReminder = {
-        ...reminder,
-        completedOccurrences,
-        occurrenceRecords: [
-          ...(reminder.occurrenceRecords || []).filter((item) => item.key !== (reminder.id + '-' + occurrence.toISOString())),
-          { key: (reminder.id + '-' + occurrence.toISOString()), status, recordedAt: Date.now() },
-        ],
-      }
-      if (updated.repeat === 'once') updated.enabled = false
+      const previousStock = reminders.find((item) => item.id === reminder.id) || reminder
+      const updated = applyOccurrenceStatus(reminder, occurrence, status)
       await saveReminder(updated)
 
-      const completed = updated.completedOccurrences || []
-      const initial = updated.medicationStock?.initialQuantity || 0
-      const dose = updated.medicationStock?.doseQuantity || 1
-      const threshold = updated.medicationStock?.lowStockThreshold || 0
-      const remaining = Math.max(0, initial - completed.length * dose)
-      const needsRefill = remaining <= threshold
+      const stock = medicationStockSummary(updated)
+      const remaining = stock?.remaining || 0
+      const needsRefill = stock?.needsRefill || false
 
       const targetPet = pets.find((item) => item.id === reminder.petId)
-      if (targetPet && needsRefill && previousStock?.medicationStock && remaining > threshold) {
-        await scheduleLowStockReminder(updated, targetPet, remaining)
+      if (targetPet && crossedLowStockThreshold(previousStock, updated)) {
+        await scheduleLowStockReminder(updated, targetPet, remaining).catch(() => undefined)
       }
       await refresh()
       notify(
         needsRefill && status !== 'skipped'
-          ? interpolate(t('appStockRemaining'), { title: reminder.title, remaining, unit: reminder.medicationStock?.unit || '' })
+          ? interpolate(t('appStockRemaining'), { title: reminder.title, remaining, unit: formatMedicationUnit(reminder.medicationStock?.unit, t) })
           : status === 'late'
             ? t('appLateRecorded')
             : status === 'skipped'
               ? t('appSkippedRecorded')
               : t('appCompletedRecorded'),
       )
-    }, '照護狀態保存失敗，請稍後再試')
+    }, t('loadFailed'))
   }
 
   async function complete(item: { reminder: CareReminder; next?: Date }) {
@@ -243,11 +210,11 @@ export default function App() {
   async function remove(reminder: CareReminder) {
     if (!window.confirm(interpolate(t('appConfirmDeleteReminder'), { title: reminder.title }))) return
     return withFailureNotice(async () => {
-      await cancelCareReminder(reminder)
+      await cancelCareReminder(reminder).catch(() => undefined)
       await deleteReminder(reminder.id)
       await refresh()
       notify(t('appReminderDeleted'))
-    }, '提醒刪除失敗，請稍後再試')
+    }, t('loadFailed'))
   }
 
   async function saveVetVisit(reminder: CareReminder) {
@@ -256,7 +223,7 @@ export default function App() {
       await refresh()
       setOpenVetVisit(null)
       notify(t('appVetSaved'))
-    }, '看診紀錄保存失敗，內容仍保留在畫面中')
+    }, t('loadFailed'))
   }
 
   async function addMemory(memory: MemoryEntry) {
@@ -264,7 +231,7 @@ export default function App() {
       await saveMemory(memory)
       await refresh()
       notify(t('appMemorySaved'))
-    }, '回憶保存失敗，請確認裝置空間後再試')
+    }, t('loadFailed'))
   }
 
   async function removeMemory(memory: MemoryEntry) {
@@ -273,7 +240,7 @@ export default function App() {
       await deleteMemory(memory.id)
       await refresh()
       notify(t('appMemoryDeleted'))
-    }, '回憶刪除失敗，請稍後再試')
+    }, t('loadFailed'))
   }
 
   async function updatePet(profile: Pet) {
@@ -283,7 +250,7 @@ export default function App() {
       setActivePet(profile.id)
       setEditingPet(null)
       notify(t('appPetSaved'))
-    }, '毛孩檔案保存失敗，請確認裝置空間後再試')
+    }, t('loadFailed'))
   }
 
   async function removePet(profile: Pet) {
@@ -295,7 +262,7 @@ export default function App() {
       setEditingPet(null)
       await refresh()
       notify(t('appPetDeleted'))
-    }, '毛孩資料刪除未完成，請重新開啟 App 確認後再試')
+    }, t('loadFailed'))
   }
 
   async function addGrowth(record: GrowthRecord) {
@@ -303,7 +270,7 @@ export default function App() {
       await saveGrowthRecord(record)
       await refresh()
       notify(t('appGrowthSaved'))
-    }, '成長紀錄保存失敗，請稍後再試')
+    }, t('loadFailed'))
   }
 
   async function removeGrowth(record: { id: string }) {
@@ -312,7 +279,7 @@ export default function App() {
       await deleteGrowthRecord(record.id)
       await refresh()
       notify(t('appGrowthDeleted'))
-    }, '成長紀錄刪除失敗，請稍後再試')
+    }, t('loadFailed'))
   }
 
   async function snooze(reminder: CareReminder) {
@@ -328,7 +295,7 @@ export default function App() {
             ? t('appNotificationPermission')
             : t('appSnoozedInApp'),
       )
-    }, '稍後提醒排程失敗，請稍後再試')
+    }, t('loadFailed'))
   }
 
   async function exportData() {
@@ -346,7 +313,7 @@ export default function App() {
         window.setTimeout(() => URL.revokeObjectURL(url), 1500)
       }
       notify(t('appBackupDownloaded'))
-    }, '備份建立失敗，請確認裝置空間後再試')
+    }, t('loadFailed'))
   }
 
   function exportVetPdf() {
@@ -509,35 +476,6 @@ export default function App() {
       </main>
     )
   }
-  if (view === 'relax') {
-    return (
-      <main className="app-shell">
-        <RelaxPage onBack={() => setView('care')} />
-        {nav}
-      </main>
-    )
-  }
-  if (view === 'community') {
-    return (
-      <main className="app-shell">
-        <CommunityHome onBack={() => setView('care')} />
-        {nav}
-      </main>
-    )
-  }
-  if (view === 'senior') {
-    return (
-      <main className="app-shell">
-        <SeniorCareView
-          pet={pet}
-          todayMedication={todayMedication}
-          recordOccurrence={recordOccurrence}
-          onBack={() => setView('care')}
-        />
-        {nav}
-      </main>
-    )
-  }
   if (view === 'event') {
     return (
       <main className="app-shell">
@@ -549,18 +487,6 @@ export default function App() {
       </main>
     )
   }
-  if (view === 'visual-comparison') {
-    return (
-      <main className="app-shell">
-        <VisualComparisonView
-          pet={pet}
-          onBack={() => setView('care')}
-        />
-        {nav}
-      </main>
-    )
-  }
-
   return (
     <>
       <CareHomeView
@@ -601,7 +527,7 @@ export default function App() {
       {editingReminder && pet && <ReminderEditor pets={pets} initialKind={editingReminder.kind} voices={voices} editingReminder={editingReminder} onClose={() => setEditingReminder(null)} onSave={async (rem, voice) => { await addReminder(rem, voice); setEditingReminder(null); }} />}
       {openVetVisit && <VetVisitPanel reminder={openVetVisit} onClose={() => setOpenVetVisit(null)} onSave={saveVetVisit} />}
       {editingPet && <PetEditor pet={editingPet === 'new' ? undefined : editingPet} onClose={() => setEditingPet(null)} onSave={updatePet} onDelete={removePet} />}
-      {toast && <div className="toast">{toast}</div>}
+      {(toast || storageError) && <div className="toast" role="alert">{toast || t('loadFailed')}</div>}
     </>
   )
 }
