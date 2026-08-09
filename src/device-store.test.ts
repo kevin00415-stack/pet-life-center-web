@@ -10,8 +10,11 @@ import {
   restoreBackup,
   decodeBackupPayload,
   createBackup,
+  loadMemories,
+  saveMemory,
+  deleteMemory,
 } from './device-store'
-import type { Pet, CareReminder, VoiceClip } from './domain'
+import type { Pet, CareReminder, VoiceClip, MemoryEntry } from './domain'
 
 // --- In-Memory Mock of IndexedDB for Node / Vitest Environment ---
 const mockStores: Record<string, Map<any, any>> = {
@@ -357,5 +360,63 @@ describe('device backup validation', () => {
       voices: [{ id: 'voice-1', name: '提醒', blob: 'not-a-data-url', mimeType: 'audio/webm', durationMs: 1, createdAt: 1, source: 'recording' }],
     }
     expect(() => decodeBackupPayload(JSON.stringify(backup))).toThrow('invalid-backup')
+  })
+
+  it('loads legacy journal records that have no environment snapshot', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    const legacy: MemoryEntry = { id: 'memory-legacy', petId: 'pet-1', date: '2026-08-09', title: 'Legacy', note: '', mood: 'calm', photos: [], createdAt: 1 }
+    await saveMemory(legacy)
+    expect(await loadMemories()).toEqual([legacy])
+  })
+
+  it('saves, loads, backs up, and restores an immutable environment snapshot', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    const memory: MemoryEntry = {
+      id: 'memory-environment', petId: 'pet-1', date: '2026-08-09', title: 'Skin observation', note: '', mood: 'calm', photos: [], createdAt: 1,
+      environmentSnapshot: {
+        availability: 'AVAILABLE', capturedAt: '2026-08-09T10:31:00+08:00',
+        locationRef: { provider: 'fixture', id: 'TW-TNN', countryCode: 'TW', regionCode: 'TNN' }, locationLabel: 'Tainan', locationSource: 'MANUAL_LOCATION',
+        weatherConditionCode: 'CLOUDY', temperatureCelsius: 28, relativeHumidityPercent: 78,
+        weatherObservedAt: '2026-08-09T10:30:00+08:00', weatherSource: 'fixture-weather',
+      },
+    }
+    await saveMemory(memory)
+    const backup = await createBackup()
+    Object.values(mockStores).forEach((store) => store.clear())
+    await restoreBackup(backup)
+    expect((await loadMemories())[0].environmentSnapshot).toEqual(memory.environmentSnapshot)
+  })
+
+  it('rejects precise coordinates and malformed snapshots before persistence', async () => {
+    const invalid = {
+      id: 'memory-precise-location', petId: 'pet-1', date: '2026-08-09', title: 'Unsafe', note: '', mood: 'calm', photos: [], createdAt: 1,
+      environmentSnapshot: {
+        availability: 'AVAILABLE', capturedAt: '2026-08-09T10:31:00+08:00', latitude: 22.99,
+        locationRef: { provider: 'fixture', id: 'TW-TNN', countryCode: 'TW' }, locationSource: 'CURRENT_LOCATION', weatherConditionCode: 'CLOUDY',
+        temperatureCelsius: 28, relativeHumidityPercent: 78, weatherObservedAt: '2026-08-09T10:30:00+08:00', weatherSource: 'fixture-weather',
+      },
+    } as unknown as MemoryEntry
+    await expect(saveMemory(invalid)).rejects.toThrow('invalid-environment-snapshot')
+  })
+
+  it('rejects malformed snapshot backups without replacing existing data', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    await saveMemory({ id: 'memory-safe', petId: 'pet-1', date: '2026-08-09', title: 'Safe', note: '', mood: 'calm', photos: [], createdAt: 1 })
+    const malformed = JSON.stringify({ ...emptyBackup, memories: [{ id: 'memory-bad', petId: 'pet-1', date: '2026-08-09', title: 'Bad', note: '', mood: 'calm', photos: [], createdAt: 1, environmentSnapshot: { availability: 'AVAILABLE', capturedAt: 'not-a-date' } }] })
+    await expect(restoreBackup(malformed)).rejects.toThrow('invalid-backup')
+    expect(await loadMemories()).toEqual([expect.objectContaining({ id: 'memory-safe' })])
+  })
+
+  it('allows journal creation during weather failure, then updates and deletes normally', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    const memory: MemoryEntry = {
+      id: 'memory-weather-unavailable', petId: 'pet-1', date: '2026-08-09', title: 'Observation', note: 'Original', mood: 'calm', photos: [], createdAt: 1,
+      environmentSnapshot: { availability: 'UNKNOWN', capturedAt: '2026-08-09T10:31:00+08:00' },
+    }
+    await saveMemory(memory)
+    await saveMemory({ ...memory, note: 'Updated without changing the snapshot' })
+    expect(await loadMemories()).toEqual([expect.objectContaining({ id: memory.id, note: 'Updated without changing the snapshot', environmentSnapshot: memory.environmentSnapshot })])
+    await deleteMemory(memory.id)
+    expect(await loadMemories()).toEqual([])
   })
 })

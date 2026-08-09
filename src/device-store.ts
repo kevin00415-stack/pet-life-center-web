@@ -1,4 +1,4 @@
-import type { CareReminder, GrowthRecord, MemoryEntry, Pet, VoiceClip } from './domain'
+import type { CareReminder, EnvironmentSnapshot, GrowthRecord, MemoryEntry, Pet, VoiceClip, WeatherConditionCode } from './domain'
 
 const DB_NAME = 'maohai-local-care'
 const DB_VERSION = 5
@@ -209,8 +209,33 @@ export const saveReminder = (reminder: CareReminder) => put('reminders', reminde
 export const deleteReminder = (id: string) => remove('reminders', id)
 export const loadVoices = () => getAll<VoiceClip>('voices')
 export const saveVoice = (voice: VoiceClip) => put('voices', voice)
-export const loadMemories = () => getAll<MemoryEntry>('memories')
-export const saveMemory = (memory: MemoryEntry) => put('memories', memory)
+const WEATHER_CONDITION_CODES = new Set<WeatherConditionCode>(['CLEAR', 'PARTLY_CLOUDY', 'CLOUDY', 'OVERCAST', 'FOG', 'DRIZZLE', 'RAIN', 'HEAVY_RAIN', 'THUNDERSTORM', 'SNOW', 'SLEET', 'WINDY', 'UNKNOWN'])
+
+export function isValidEnvironmentSnapshot(value: unknown): value is EnvironmentSnapshot {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const snapshot = value as Record<string, unknown>
+  if ('latitude' in snapshot || 'longitude' in snapshot || 'coordinates' in snapshot) return false
+  if ((snapshot.availability !== 'AVAILABLE' && snapshot.availability !== 'UNKNOWN') || typeof snapshot.capturedAt !== 'string' || Number.isNaN(Date.parse(snapshot.capturedAt))) return false
+  if (snapshot.availability === 'UNKNOWN') return true
+  if (!snapshot.locationRef || typeof snapshot.locationRef !== 'object' || Array.isArray(snapshot.locationRef)) return false
+  const ref = snapshot.locationRef as Record<string, unknown>
+  if ('latitude' in ref || 'longitude' in ref || typeof ref.provider !== 'string' || typeof ref.id !== 'string' || typeof ref.countryCode !== 'string') return false
+  if (snapshot.locationSource !== 'CURRENT_LOCATION' && snapshot.locationSource !== 'MANUAL_LOCATION') return false
+  if (typeof snapshot.weatherConditionCode !== 'string' || !WEATHER_CONDITION_CODES.has(snapshot.weatherConditionCode as WeatherConditionCode)) return false
+  if (snapshot.temperatureCelsius !== null && (typeof snapshot.temperatureCelsius !== 'number' || !Number.isFinite(snapshot.temperatureCelsius))) return false
+  if (snapshot.relativeHumidityPercent !== null && (typeof snapshot.relativeHumidityPercent !== 'number' || !Number.isFinite(snapshot.relativeHumidityPercent) || snapshot.relativeHumidityPercent < 0 || snapshot.relativeHumidityPercent > 100)) return false
+  return typeof snapshot.weatherObservedAt === 'string' && !Number.isNaN(Date.parse(snapshot.weatherObservedAt)) && typeof snapshot.weatherSource === 'string'
+}
+
+export const loadMemories = async () => (await getAll<MemoryEntry>('memories')).map((memory) => (
+  memory.environmentSnapshot === undefined || isValidEnvironmentSnapshot(memory.environmentSnapshot)
+    ? memory
+    : { ...memory, environmentSnapshot: undefined }
+))
+export const saveMemory = (memory: MemoryEntry) => {
+  if (memory.environmentSnapshot !== undefined && !isValidEnvironmentSnapshot(memory.environmentSnapshot)) return Promise.reject(new Error('invalid-environment-snapshot'))
+  return put('memories', memory)
+}
 export const deleteMemory = (id: string) => remove('memories', id)
 export const loadGrowthRecords = () => getAll<GrowthRecord>('growth')
 export const saveGrowthRecord = (record: GrowthRecord) => put('growth', record)
@@ -380,6 +405,7 @@ export function decodeBackupPayload(text: string): RestoredBackup {
       voices: (data.voices || []).map((voice) => ({ ...voice, blob: dataUrlToBlob(voice.blob) })),
       memories: (data.memories || []).map((memory) => {
         if (!Array.isArray(memory.photos) || (memory.videos !== undefined && !Array.isArray(memory.videos))) throw new Error('invalid-backup')
+        if (memory.environmentSnapshot !== undefined && !isValidEnvironmentSnapshot(memory.environmentSnapshot)) throw new Error('invalid-backup')
         return {
           ...memory,
           photos: memory.photos.map((photo) => ({ ...photo, blob: dataUrlToBlob(photo.blob) })),

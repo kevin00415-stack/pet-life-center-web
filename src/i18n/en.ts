@@ -455,4 +455,10 @@ export const en: Record<keyof typeof zhTW, string> = {
   notificationSnoozeTitle: '{pet} · Snoozed reminder',
   notificationLowStockTitle: '{pet} · Refill medication',
   notificationLowStockBody: '{title} has {remaining} {unit} remaining. Remember to refill it.',
+  weatherEyebrow: 'CURRENT ENVIRONMENT', weatherTitle: 'Local weather', weatherCurrentLocation: 'Current location', weatherManualLocation: 'Other location', weatherReturnCurrentLocation: 'Return to current location',
+  weatherLocationPrompt: 'Allow location access for local weather, or choose a location manually.', weatherLoading: 'Getting weather data…', weatherUnavailable: 'Weather data is temporarily unavailable', weatherProviderUnavailable: 'The production weather source is awaiting approval', weatherPermissionDenied: 'Location access was not allowed. You can still choose a location manually.', weatherLocationUnavailable: 'Your location is unavailable. Choose a location manually.', weatherValueUnavailable: 'Unavailable',
+  weatherSearchLocation: 'Search locations', weatherSearchLocationPlaceholder: 'Enter a city or region', weatherSearchAction: 'Search', weatherLastUpdated: 'Observed',
+  weatherLocationLabel: 'Location', weatherConditionLabel: 'Weather', weatherTemperatureLabel: 'Temperature', weatherHumidityLabel: 'Humidity', weatherObservedAtLabel: 'Weather observed',
+  weatherSnapshotTitle: 'Environment at the time', weatherSnapshotUnavailable: 'Environment data was unavailable for this record',
+  weatherConditionClear: 'Clear', weatherConditionPartlyCloudy: 'Partly cloudy', weatherConditionCloudy: 'Cloudy', weatherConditionOvercast: 'Overcast', weatherConditionFog: 'Fog', weatherConditionDrizzle: 'Drizzle', weatherConditionRain: 'Rain', weatherConditionHeavyRain: 'Heavy rain', weatherConditionThunderstorm: 'Thunderstorm', weatherConditionSnow: 'Snow', weatherConditionSleet: 'Sleet', weatherConditionWindy: 'Windy', weatherConditionUnknown: 'Weather condition unavailable',
 }

@@ -40,6 +40,7 @@ import SeniorCareView from './components/SeniorCareView'
 import EventCenterView from './components/EventCenterView'
 import VisualComparisonView from './components/VisualComparisonView'
 import { interpolate, useTranslation } from './i18n/translations'
+import { useWeatherContext } from './weather/useWeatherContext'
 
 export default function App() {
   const { t } = useTranslation()
@@ -65,6 +66,7 @@ export default function App() {
   } = usePets()
 
   useAlarmController(voices)
+  const weatherContext = useWeatherContext()
 
   const [editorKind, setEditorKind] = useState<ReminderKind | null>(null)
   const [filter, setFilter] = useState<'today' | 'upcoming' | 'all'>('today')
@@ -395,6 +397,7 @@ export default function App() {
         <MemoriesPage
           pet={pet}
           memories={memories}
+          weatherContext={weatherContext.state}
           onBack={() => setView('care')}
           onSave={addMemory}
           onDelete={removeMemory}
@@ -592,6 +595,7 @@ export default function App() {
         growthRecords={growthRecords}
         reminders={reminders}
         nav={nav}
+        weatherContext={weatherContext}
       />
       {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
       {editingReminder && pet && <ReminderEditor pets={pets} initialKind={editingReminder.kind} voices={voices} editingReminder={editingReminder} onClose={() => setEditingReminder(null)} onSave={async (rem, voice) => { await addReminder(rem, voice); setEditingReminder(null); }} />}

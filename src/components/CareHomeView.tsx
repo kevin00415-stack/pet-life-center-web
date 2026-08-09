@@ -29,6 +29,8 @@ import dailyPassport3d from '../assets/reminder-icons/daily-passport-3d.webp'
 import { interpolate, useTranslation } from '../i18n/translations'
 import type { TranslationKeys } from '../i18n/zh-TW'
 import { formatDate, formatTime, formatWeight } from '../i18n/formatters'
+import { WeatherContextCard } from '../weather/WeatherContextCard'
+import type { WeatherContextController } from '../weather/useWeatherContext'
 
 interface CareHomeViewProps {
   pets: Pet[]
@@ -62,6 +64,7 @@ interface CareHomeViewProps {
   growthRecords: GrowthRecord[]
   reminders: CareReminder[]
   nav: React.ReactNode
+  weatherContext: WeatherContextController
 }
 
 function calculateAge(birthDateString: string | undefined, t: (key: TranslationKeys) => string) {
@@ -112,6 +115,7 @@ export function CareHomeView({
   growthRecords,
   reminders,
   nav,
+  weatherContext,
 }: CareHomeViewProps) {
   const { t, locale } = useTranslation()
   const lowStock = activeReminders
@@ -419,6 +423,8 @@ export function CareHomeView({
           </div>
         </div>
       </section>
+
+      <WeatherContextCard controller={weatherContext} />
 
       {/* 🚨 EMERGENCY SHORTCUT SHIELD CARD */}
       {healthAlertCount > 0 && (

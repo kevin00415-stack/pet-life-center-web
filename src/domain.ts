@@ -46,7 +46,29 @@ export type TimelineEvent = {
 export type MemoryMood = 'happy' | 'calm' | 'funny' | 'brave' | 'miss'
 export type MemoryPhoto = { id: string; blob: Blob; mimeType: string; name: string }
 export type MemoryVideo = { id: string; blob: Blob; mimeType: string; name: string; size: number }
-export type MemoryEntry = { id: string; petId: string; date: string; title: string; note: string; mood: MemoryMood; photos: MemoryPhoto[]; videos?: MemoryVideo[]; createdAt: number }
+export type WeatherConditionCode = 'CLEAR' | 'PARTLY_CLOUDY' | 'CLOUDY' | 'OVERCAST' | 'FOG' | 'DRIZZLE' | 'RAIN' | 'HEAVY_RAIN' | 'THUNDERSTORM' | 'SNOW' | 'SLEET' | 'WINDY' | 'UNKNOWN'
+export type EnvironmentLocationSource = 'CURRENT_LOCATION' | 'MANUAL_LOCATION'
+export type EnvironmentLocationRef = {
+  provider: string
+  id: string
+  countryCode: string
+  regionCode?: string
+  localityCode?: string
+}
+export type EnvironmentSnapshot = {
+  availability: 'AVAILABLE' | 'UNKNOWN'
+  capturedAt: string
+  locationRef?: EnvironmentLocationRef
+  locationLabel?: string
+  locationLabels?: Partial<Record<'zh-TW' | 'en-US' | 'ja-JP' | 'ko-KR', string>>
+  locationSource?: EnvironmentLocationSource
+  weatherConditionCode?: WeatherConditionCode
+  temperatureCelsius?: number | null
+  relativeHumidityPercent?: number | null
+  weatherObservedAt?: string
+  weatherSource?: string
+}
+export type MemoryEntry = { id: string; petId: string; date: string; title: string; note: string; mood: MemoryMood; photos: MemoryPhoto[]; videos?: MemoryVideo[]; environmentSnapshot?: EnvironmentSnapshot; createdAt: number }
 export type GrowthRecord = { id: string; petId: string; date: string; weightKg: number; bodyLengthCm?: number; chestCm?: number; neckCm?: number; note: string; createdAt: number }
 export type CalendarEvent = { id: string; reminder: CareReminder; occurrence: Date }
 export type CareReminder = {

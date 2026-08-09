@@ -865,4 +865,10 @@ export const ko: Record<keyof typeof zhTW, string> = {
   notificationSnoozeTitle: '{pet} · 나중에 알림',
   notificationLowStockTitle: '{pet} · 약 보충 필요',
   notificationLowStockBody: '{title}이(가) {remaining} {unit} 남았습니다. 보충해 주세요.',
+  weatherEyebrow: '현재 환경', weatherTitle: '현재 지역 날씨', weatherCurrentLocation: '현재 위치', weatherManualLocation: '다른 지역', weatherReturnCurrentLocation: '현재 위치로 돌아가기',
+  weatherLocationPrompt: '현재 지역 날씨를 보려면 위치를 허용하거나 지역을 직접 선택하세요.', weatherLoading: '날씨 데이터를 가져오는 중…', weatherUnavailable: '날씨 데이터를 일시적으로 가져올 수 없습니다', weatherProviderUnavailable: '운영 날씨 데이터 제공자는 승인 대기 중입니다', weatherPermissionDenied: '위치 권한이 허용되지 않았습니다. 지역을 직접 선택할 수 있습니다.', weatherLocationUnavailable: '현재 위치를 가져올 수 없습니다. 지역을 직접 선택하세요.', weatherValueUnavailable: '확인할 수 없음',
+  weatherSearchLocation: '지역 검색', weatherSearchLocationPlaceholder: '도시 또는 지역 입력', weatherSearchAction: '검색', weatherLastUpdated: '관측 시각',
+  weatherLocationLabel: '지역', weatherConditionLabel: '날씨', weatherTemperatureLabel: '기온', weatherHumidityLabel: '습도', weatherObservedAtLabel: '날씨 관측 시각',
+  weatherSnapshotTitle: '기록 당시 환경 조건', weatherSnapshotUnavailable: '이 기록의 환경 데이터를 가져올 수 없었습니다',
+  weatherConditionClear: '맑음', weatherConditionPartlyCloudy: '구름 조금', weatherConditionCloudy: '흐림', weatherConditionOvercast: '매우 흐림', weatherConditionFog: '안개', weatherConditionDrizzle: '이슬비', weatherConditionRain: '비', weatherConditionHeavyRain: '폭우', weatherConditionThunderstorm: '뇌우', weatherConditionSnow: '눈', weatherConditionSleet: '진눈깨비', weatherConditionWindy: '바람', weatherConditionUnknown: '날씨 상태를 확인할 수 없음',
 }

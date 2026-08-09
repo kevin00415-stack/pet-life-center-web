@@ -5,8 +5,11 @@ import { localDateKey } from './domain'
 import { prepareLocalPhoto } from './local-photo'
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatDate, formatNumber } from './i18n/formatters'
+import { createEnvironmentSnapshot } from './weather/weather-context'
+import { EnvironmentSnapshotView } from './weather/EnvironmentSnapshotView'
+import type { WeatherContextState } from './weather/weather-types'
 
-type Props = { pet?: Pet; memories: MemoryEntry[]; onBack: () => void; onSave: (memory: MemoryEntry) => Promise<void>; onDelete: (memory: MemoryEntry) => Promise<void> }
+type Props = { pet?: Pet; memories: MemoryEntry[]; weatherContext: WeatherContextState; onBack: () => void; onSave: (memory: MemoryEntry) => Promise<void>; onDelete: (memory: MemoryEntry) => Promise<void> }
 const moodKeys: Record<MemoryMood, 'moodHappy' | 'moodCalm' | 'moodFunny' | 'moodBrave' | 'moodMiss'> = { happy: 'moodHappy', calm: 'moodCalm', funny: 'moodFunny', brave: 'moodBrave', miss: 'moodMiss' }
 const moodIcons: Record<MemoryMood, string> = { happy: '☀', calm: '☁', funny: '☺', brave: '★', miss: '♡' }
 const optionKeys: Record<string, any> = {
@@ -77,7 +80,7 @@ async function optimizePhoto(file: File): Promise<MemoryPhoto> {
   return { id: crypto.randomUUID(), blob, mimeType: blob.type, name: file.name }
 }
 
-export default function MemoriesPage({ pet, memories, onBack, onSave, onDelete }: Props) {
+export default function MemoriesPage({ pet, memories, weatherContext, onBack, onSave, onDelete }: Props) {
   const { t, locale } = useTranslation()
   const moods: Array<[MemoryMood, string, string]> = (Object.keys(moodKeys) as MemoryMood[]).map((value) => [value, t(moodKeys[value]), moodIcons[value]])
   const displayOption = (value: string) => optionKeys[value] ? `${value.split(' ')[0]} ${t(optionKeys[value])}` : value
@@ -124,6 +127,7 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
         mood,
         photos,
         videos,
+        environmentSnapshot: createEnvironmentSnapshot(weatherContext),
         createdAt: Date.now()
       })
 
@@ -201,6 +205,8 @@ Appetite: ${appetite} | Water: ${water} | Exercise: ${exercise} | Sleep: ${sleep
             )}
 
             {cleanNote && <p className="clean-note-text">{cleanNote}</p>}
+
+            {memory.environmentSnapshot && <EnvironmentSnapshotView snapshot={memory.environmentSnapshot} />}
 
             <button className="delete-diary-btn" onClick={() => void onDelete(memory).catch(() => undefined)}><Trash /> {t('deleteDiary')}</button>
           </div>

@@ -865,4 +865,10 @@ export const ja: Record<keyof typeof zhTW, string> = {
   notificationSnoozeTitle: '{pet}・あとで通知',
   notificationLowStockTitle: '{pet}・薬の補充',
   notificationLowStockBody: '{title}は残り{remaining} {unit}です。補充を忘れないでください。',
+  weatherEyebrow: '現在の環境', weatherTitle: '現在地の天気', weatherCurrentLocation: '現在地', weatherManualLocation: '別の地域', weatherReturnCurrentLocation: '現在地に戻る',
+  weatherLocationPrompt: '現在地の天気を見るには位置情報を許可するか、地域を手動で選択してください。', weatherLoading: '気象データを取得しています…', weatherUnavailable: '気象データを一時的に取得できません', weatherProviderUnavailable: '本番用の気象データ提供元は承認待ちです', weatherPermissionDenied: '位置情報は許可されていません。地域を手動で選択できます。', weatherLocationUnavailable: '現在地を取得できません。地域を手動で選択してください。', weatherValueUnavailable: '取得できません',
+  weatherSearchLocation: '地域を検索', weatherSearchLocationPlaceholder: '都市または地域を入力', weatherSearchAction: '検索', weatherLastUpdated: '観測時刻',
+  weatherLocationLabel: '地域', weatherConditionLabel: '天気', weatherTemperatureLabel: '気温', weatherHumidityLabel: '湿度', weatherObservedAtLabel: '気象観測時刻',
+  weatherSnapshotTitle: '記録時の環境条件', weatherSnapshotUnavailable: 'この記録では環境データを取得できませんでした',
+  weatherConditionClear: '晴れ', weatherConditionPartlyCloudy: '晴れ時々くもり', weatherConditionCloudy: 'くもり', weatherConditionOvercast: '曇天', weatherConditionFog: '霧', weatherConditionDrizzle: '霧雨', weatherConditionRain: '雨', weatherConditionHeavyRain: '大雨', weatherConditionThunderstorm: '雷雨', weatherConditionSnow: '雪', weatherConditionSleet: 'みぞれ', weatherConditionWindy: '風が強い', weatherConditionUnknown: '天気を取得できません',
 }

@@ -4,6 +4,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { CareHomeView } from './CareHomeView'
 import type { Pet, GrowthRecord } from '../domain'
 
+const idleWeatherContext = {
+  state: { status: 'IDLE' as const },
+  manualResults: [],
+  useCurrentLocation: async () => {},
+  searchManualLocations: async () => {},
+  useManualLocation: async () => {},
+}
+
 describe('CareHomeView Guardian Daily Dashboard Tests', () => {
   const mockPetA: Pet = {
     id: 'pet-1',
@@ -55,7 +63,8 @@ describe('CareHomeView Guardian Daily Dashboard Tests', () => {
         importData: async () => {},
         growthRecords: [],
         reminders: [],
-        nav: null
+        nav: null,
+        weatherContext: idleWeatherContext
       })
     )
 
@@ -100,7 +109,8 @@ describe('CareHomeView Guardian Daily Dashboard Tests', () => {
         importData: async () => {},
         growthRecords: [],
         reminders: [],
-        nav: null
+        nav: null,
+        weatherContext: idleWeatherContext
       })
     )
 
@@ -139,7 +149,8 @@ describe('CareHomeView Guardian Daily Dashboard Tests', () => {
         importData: async () => {},
         growthRecords: [],
         reminders: [],
-        nav: null
+        nav: null,
+        weatherContext: idleWeatherContext
       })
     )
 
@@ -185,7 +196,8 @@ describe('CareHomeView Guardian Daily Dashboard Tests', () => {
         importData: async () => {},
         growthRecords: weights,
         reminders: [],
-        nav: null
+        nav: null,
+        weatherContext: idleWeatherContext
       })
     )
 
@@ -228,7 +240,8 @@ describe('CareHomeView Guardian Daily Dashboard Tests', () => {
         importData: async () => {},
         growthRecords: [],
         reminders: [],
-        nav: null
+        nav: null,
+        weatherContext: idleWeatherContext
       })
     )
 

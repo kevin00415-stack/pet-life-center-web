@@ -75,9 +75,9 @@ describe('Guardian four-language i18n contract', () => {
     expect(locales.map(alternateLocale)).toEqual(['en-US', 'ja-JP', 'ko-KR', 'zh-TW'])
   })
 
-  test('has exactly 911 populated direct keys in every locale', () => {
+  test('preserves the 911-key baseline and adds exactly 36 populated weather keys in every locale', () => {
     const canonicalKeys = Object.keys(translationDictionaries['zh-TW']).sort()
-    expect(canonicalKeys).toHaveLength(911)
+    expect(canonicalKeys).toHaveLength(947)
 
     for (const locale of locales) {
       const dictionary = translationDictionaries[locale]
@@ -118,7 +118,7 @@ describe('Guardian four-language i18n contract', () => {
 
     for (const [file, variable] of files) {
       const names = dictionaryPropertyNames(file, variable)
-      expect(names, file).toHaveLength(911)
+      expect(names, file).toHaveLength(947)
       expect(new Set(names).size, file).toBe(names.length)
     }
   })
@@ -148,5 +148,12 @@ describe('Guardian four-language i18n contract', () => {
   test('does not register non-canonical locale IDs in the locale contract', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/i18n/translations.ts'), 'utf8')
     expect(source).not.toMatch(/zh-CN|de-DE|fr-FR/)
+  })
+
+  test('keeps Weather UI source free from hardcoded CJK presentation strings', () => {
+    const files = ['src/weather/WeatherContextCard.tsx', 'src/weather/EnvironmentSnapshotView.tsx']
+    for (const file of files) {
+      expect(readFileSync(resolve(process.cwd(), file), 'utf8'), file).not.toMatch(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/)
+    }
   })
 })

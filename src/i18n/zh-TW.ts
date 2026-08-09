@@ -453,6 +453,12 @@ export const zhTW = {
   notificationSnoozeTitle: '{pet}・稍後提醒',
   notificationLowStockTitle: '{pet}・該補藥了',
   notificationLowStockBody: '{title} 只剩 {remaining} {unit}，請記得補充。',
+  weatherEyebrow: '當下環境', weatherTitle: '所在地氣象', weatherCurrentLocation: '目前位置', weatherManualLocation: '其他地區', weatherReturnCurrentLocation: '返回目前位置',
+  weatherLocationPrompt: '允許定位以查看目前所在地氣象，或手動選擇地區。', weatherLoading: '正在取得氣象資料…', weatherUnavailable: '氣象資料暫時無法取得', weatherProviderUnavailable: '正式氣象資料來源尚待核准', weatherPermissionDenied: '未允許定位，仍可手動選擇地區。', weatherLocationUnavailable: '目前無法取得位置，請手動選擇地區。', weatherValueUnavailable: '無法取得',
+  weatherSearchLocation: '搜尋地區', weatherSearchLocationPlaceholder: '輸入城市或地區', weatherSearchAction: '搜尋', weatherLastUpdated: '觀測時間',
+  weatherLocationLabel: '地區', weatherConditionLabel: '天氣', weatherTemperatureLabel: '溫度', weatherHumidityLabel: '濕度', weatherObservedAtLabel: '氣象觀測時間',
+  weatherSnapshotTitle: '當時環境條件', weatherSnapshotUnavailable: '此筆紀錄的環境資料無法取得',
+  weatherConditionClear: '晴朗', weatherConditionPartlyCloudy: '局部多雲', weatherConditionCloudy: '多雲', weatherConditionOvercast: '陰天', weatherConditionFog: '有霧', weatherConditionDrizzle: '毛毛雨', weatherConditionRain: '下雨', weatherConditionHeavyRain: '大雨', weatherConditionThunderstorm: '雷雨', weatherConditionSnow: '下雪', weatherConditionSleet: '雨雪', weatherConditionWindy: '有風', weatherConditionUnknown: '天氣狀況無法取得',
 }
 
 export type TranslationKeys = keyof typeof zhTW
