@@ -31,6 +31,7 @@ import { formatWeight } from '../../i18n/formatters'
 import { parseJournalStats } from '../journal/journal-stats'
 import type { WeatherContextController } from '../weather'
 import type { View } from '../../components/BottomNav'
+import { GuardianActionTile } from '../../components/GuardianButton'
 
 interface CareHomeViewProps {
   pets: Pet[]
@@ -99,30 +100,6 @@ function CareCard({ icon, tone, label, value, onClick }: CareCardProps) {
     <button className="album-care-card" type="button" onClick={onClick}>
       <i className={tone} aria-hidden="true">{icon}</i>
       <span><small>{label}</small><strong>{value}</strong></span>
-    </button>
-  )
-}
-
-type QuickActionProps = {
-  icon: ReactNode
-  tone: string
-  label: string
-  onClick: () => void
-  testId: string
-  description?: string
-}
-
-function QuickAction({ icon, tone, label, onClick, testId, description }: QuickActionProps) {
-  return (
-    <button
-      className="album-quick-action"
-      type="button"
-      onClick={onClick}
-      data-testid={testId}
-      aria-label={description ? `${label} — ${description}` : label}
-    >
-      <i className={tone} aria-hidden="true">{icon}</i>
-      <span>{label}</span>
     </button>
   )
 }
@@ -283,14 +260,14 @@ export function CareHomeView({
         <section className="album-section album-actions-section" aria-labelledby="album-actions-title">
           <header><h2 id="album-actions-title">{t('quickCareEntry')}</h2><span>{t('commonFeatures')}</span></header>
           <div className="album-actions-grid">
-            <QuickAction icon={<ShieldCheck size={21} />} tone="sos" label={t('homeActionSos')} onClick={() => setView('event')} testId="home-sos" description={t('eventSafetyBody')} />
-            <QuickAction icon={<FirstAid size={21} />} tone="medical" label={t('homeActionMedical')} onClick={() => setView('health')} testId="home-medical" description={t('timelineSafetyBody')} />
-            <QuickAction icon={<Scan size={21} />} tone="scan" label={t('homeActionScan')} onClick={() => setView('guardian')} testId="home-scan" description={t('iaFutureGate')} />
-            <QuickAction icon={<NotePencil size={21} />} tone="record" label={t('homeActionAddRecord')} onClick={() => setView('event')} testId="home-add-record" />
-            <QuickAction icon={<BellRinging size={21} />} tone="reminders" label={t('navReminders')} onClick={() => setView('calendar')} testId="home-reminders" />
-            <QuickAction icon={<ChatCircleDots size={21} />} tone="messages" label={t('homeActionMessages')} onClick={() => setView('messages')} testId="home-messages" description={t('privateChatPre')} />
-            <QuickAction icon={<Images size={21} />} tone="memories" label={t('badgeMemories')} onClick={() => setView('memories')} testId="home-memories" />
-            <QuickAction icon={<Translate size={21} />} tone="languages" label={t('homeActionLanguages')} onClick={() => setView('settings')} testId="home-languages" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<ShieldCheck size={21} />} tone="danger" label={t('homeActionSos')} onClick={() => setView('event')} testId="home-sos" aria-label={`${t('homeActionSos')} — ${t('eventSafetyBody')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<FirstAid size={21} />} tone="medical" label={t('homeActionMedical')} onClick={() => setView('health')} testId="home-medical" aria-label={`${t('homeActionMedical')} — ${t('timelineSafetyBody')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<Scan size={21} />} tone="active" label={t('homeActionScan')} onClick={() => setView('guardian')} testId="home-scan" aria-label={`${t('homeActionScan')} — ${t('iaFutureGate')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<NotePencil size={21} />} tone="active" label={t('homeActionAddRecord')} onClick={() => setView('event')} testId="home-add-record" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<BellRinging size={21} />} tone="medical" label={t('navReminders')} onClick={() => setView('calendar')} testId="home-reminders" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<ChatCircleDots size={21} />} tone="message" label={t('homeActionMessages')} onClick={() => setView('messages')} testId="home-messages" aria-label={`${t('homeActionMessages')} — ${t('privateChatPre')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<Images size={21} />} tone="memory" label={t('badgeMemories')} onClick={() => setView('memories')} testId="home-memories" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<Translate size={21} />} tone="medical" label={t('homeActionLanguages')} onClick={() => setView('settings')} testId="home-languages" />
           </div>
         </section>
       </div>

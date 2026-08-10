@@ -25,6 +25,7 @@ describe('BottomNav', () => {
   test('maps secondary routes to their highlighted primary destination', () => {
     const cases = [
       ['memories', 'Life'],
+      ['calendar', 'Life'],
       ['life-timeline', 'Life'],
       ['health-timeline', 'Health'],
       ['event', 'Guardian'],

@@ -44,6 +44,9 @@ export const zhTW = {
   iaPrivacy: '隱私權',
   iaTerms: '使用條款',
   iaFutureGate: '未來功能・目前尚未開放',
+  moreWebsiteDesc: '開啟獨立公開官網，查看 Guardian 介紹與 App 入口。',
+  morePrivacyDesc: '查看隱私權政策準備內容與 Local-first 資料邊界。',
+  moreTermsDesc: '查看 Guardian 使用條款的目前準備內容。',
 
   // Community headers & subtitles
   communityCenterTitle: '毛孩家長社群中心',

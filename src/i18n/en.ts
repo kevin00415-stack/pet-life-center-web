@@ -46,6 +46,9 @@ export const en: Record<keyof typeof zhTW, string> = {
   iaPrivacy: 'Privacy',
   iaTerms: 'Terms of Use',
   iaFutureGate: 'Future capability · not currently available',
+  moreWebsiteDesc: 'Open the independent public website for Guardian information and App access.',
+  morePrivacyDesc: 'Review the privacy-policy preparation and Local-first data boundaries.',
+  moreTermsDesc: 'Review the current Guardian terms-of-use preparation.',
 
   // Community headers & subtitles
   communityCenterTitle: 'Pet Community Center',

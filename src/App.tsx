@@ -6,6 +6,7 @@ import { HealthTimeline } from './features/health'
 import { MemoriesPage } from './features/journal'
 import { PetEditor } from './features/pets'
 import { CareCalendar } from './features/calendar'
+import { GuardianButton } from './components/GuardianButton'
 import SettingsPage from './SettingsPage'
 import type { CareReminder, VoiceClip, MemoryEntry, Pet, ReminderKind, GrowthRecord } from './domain'
 import { applyOccurrenceStatus, crossedLowStockThreshold, medicationStockSummary } from './domain'
@@ -407,21 +408,9 @@ export default function App() {
         {showCalendarView ? (
           <div>
             <div style={{ padding: '16px', background: '#fbf8f3' }}>
-              <button
-                onClick={() => setShowCalendarView(false)}
-                style={{
-                  padding: '10px 18px',
-                  borderRadius: '12px',
-                  background: '#173f3b',
-                  color: '#fff',
-                  border: 'none',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                }}
-              >
+              <GuardianButton variant="primary" onClick={() => setShowCalendarView(false)}>
                 ← {t('appBackReminderCenter')}
-              </button>
+              </GuardianButton>
             </div>
             <CareCalendar
               pet={pet}
@@ -433,21 +422,9 @@ export default function App() {
         ) : (
           <div>
             <div style={{ padding: '16px 16px 0 16px', background: '#fbf8f3', textAlign: 'right' }}>
-              <button
-                onClick={() => setShowCalendarView(true)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '10px',
-                  background: '#d3a665',
-                  color: '#fff',
-                  border: 'none',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                }}
-              >
+              <GuardianButton variant="primary" onClick={() => setShowCalendarView(true)}>
                 📅 {t('appSwitchCalendar')}
-              </button>
+              </GuardianButton>
             </div>
             <ReminderCenterView
               pets={pets}

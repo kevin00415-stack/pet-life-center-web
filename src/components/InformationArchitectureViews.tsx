@@ -4,7 +4,6 @@ import {
   BellRinging,
   BookOpen,
   CalendarDots,
-  Camera,
   CloudSun,
   FilePdf,
   FirstAid,
@@ -20,23 +19,9 @@ import { WeatherContextCard } from '../features/weather/WeatherContextCard'
 import type { WeatherContextController } from '../features/weather/useWeatherContext'
 import { useTranslation } from '../i18n/translations'
 import type { View } from './BottomNav'
+import { GuardianActionTile } from './GuardianButton'
 
 type Navigate = (view: View) => void
-
-type ActionProps = {
-  icon: ReactNode
-  title: string
-  detail: string
-  onClick?: () => void
-  href?: string
-  testId?: string
-}
-
-function FeatureAction({ icon, title, detail, onClick, href, testId }: ActionProps) {
-  const content = <><i aria-hidden="true">{icon}</i><span><b>{title}</b><small>{detail}</small></span><em aria-hidden="true">›</em></>
-  if (href) return <a className="ia-action" href={href} data-testid={testId}>{content}</a>
-  return <button className="ia-action" type="button" onClick={onClick} data-testid={testId}>{content}</button>
-}
 
 function Overview({ section, title, children }: { section: string; title: string; children: ReactNode }) {
   const { t } = useTranslation()
@@ -50,11 +35,11 @@ export function LifeOverviewView({ onNavigate }: { onNavigate: Navigate }) {
   const { t } = useTranslation()
   return <Overview section="life" title={t('navLife')}>
     <div className="ia-action-grid">
-      <FeatureAction icon={<BookOpen size={24} />} title={t('navJournal')} detail={t('offlinePetMemoriesDesc')} onClick={() => onNavigate('memories')} testId="life-journal" />
-      <FeatureAction icon={<Images size={24} />} title={t('settingsPhotos')} detail={t('photosMax5')} onClick={() => onNavigate('memories')} testId="life-photos" />
-      <FeatureAction icon={<VideoCamera size={24} />} title={t('memoryVideoAria')} detail={t('videosMax2')} onClick={() => onNavigate('memories')} testId="life-videos" />
-      <FeatureAction icon={<CalendarDots size={24} />} title={t('appSwitchCalendar')} detail={t('navReminders')} onClick={() => onNavigate('calendar')} testId="life-calendar" />
-      <FeatureAction icon={<BellRinging size={24} />} title={t('timelineCategoryAll')} detail={t('timelineSubtitle')} onClick={() => onNavigate('life-timeline')} testId="life-timeline" />
+      <GuardianActionTile icon={<BookOpen size={24} />} tone="memory" label={t('navJournal')} detail={t('offlinePetMemoriesDesc')} onClick={() => onNavigate('memories')} testId="life-journal" />
+      <GuardianActionTile icon={<Images size={24} />} tone="memory" label={t('settingsPhotos')} detail={t('photosMax5')} onClick={() => onNavigate('memories')} testId="life-photos" />
+      <GuardianActionTile icon={<VideoCamera size={24} />} tone="message" label={t('memoryVideoAria')} detail={t('videosMax2')} onClick={() => onNavigate('memories')} testId="life-videos" />
+      <GuardianActionTile icon={<CalendarDots size={24} />} tone="medical" label={t('appSwitchCalendar')} detail={t('navReminders')} onClick={() => onNavigate('calendar')} testId="life-calendar" />
+      <GuardianActionTile icon={<BellRinging size={24} />} tone="active" label={t('timelineCategoryAll')} detail={t('timelineSubtitle')} onClick={() => onNavigate('life-timeline')} testId="life-timeline" />
     </div>
   </Overview>
 }
@@ -70,12 +55,11 @@ export function HealthOverviewView({ onNavigate, onNewVetVisit, onExportVetRepor
   const { t } = useTranslation()
   return <Overview section="health" title={t('navHealth')}>
     <div className="ia-action-grid">
-      <FeatureAction icon={<FirstAid size={24} />} title={t('growthTitle')} detail={t('growthAddHealthHelp')} onClick={() => onNavigate('health-timeline')} testId="health-growth" />
-      <FeatureAction icon={<BellRinging size={24} />} title={t('navHealth')} detail={t('timelineSubtitle')} onClick={() => onNavigate('health-timeline')} testId="health-timeline" />
-      <FeatureAction icon={<FirstAid size={24} />} title={t('kindVet')} detail={t('vetSectionTitle')} onClick={onNewVetVisit} testId="health-vet-visit" />
-      <FeatureAction icon={<FilePdf size={24} />} title={t('btnExportPdf')} detail={t('settingsVetPdfHelp')} onClick={onExportVetReport} testId="health-vet-pdf" />
-      <FeatureAction icon={<CloudSun size={24} />} title={t('weatherTitle')} detail={t('weatherEyebrow')} onClick={() => document.querySelector('.weather-context-card')?.scrollIntoView({ behavior: 'smooth' })} testId="health-weather" />
-      <FeatureAction icon={<BookOpen size={24} />} title={t('weatherTitle')} detail={t('offlinePetMemoriesDesc')} onClick={() => onNavigate('memories')} testId="health-environment" />
+      <GuardianActionTile icon={<FirstAid size={24} />} tone="medical" label={t('growthTitle')} detail={t('growthAddHealthHelp')} onClick={() => onNavigate('health-timeline')} testId="health-growth" />
+      <GuardianActionTile icon={<BellRinging size={24} />} tone="active" label={t('navHealth')} detail={t('timelineSubtitle')} onClick={() => onNavigate('health-timeline')} testId="health-timeline" />
+      <GuardianActionTile icon={<FirstAid size={24} />} tone="medical" label={t('kindVet')} detail={t('vetSectionTitle')} onClick={onNewVetVisit} testId="health-vet-visit" />
+      <GuardianActionTile icon={<FilePdf size={24} />} tone="message" label={t('btnExportPdf')} detail={t('settingsVetPdfHelp')} onClick={onExportVetReport} testId="health-vet-pdf" />
+      <GuardianActionTile icon={<CloudSun size={24} />} tone="info" label={t('weatherTitle')} detail={t('weatherEyebrow')} onClick={() => document.querySelector('.weather-context-card')?.scrollIntoView({ behavior: 'smooth' })} testId="health-weather" />
     </div>
     <div className="ia-embedded"><WeatherContextCard controller={weatherContext} /></div>
   </Overview>
@@ -85,8 +69,7 @@ export function GuardianOverviewView({ onNavigate }: { onNavigate: Navigate }) {
   const { t } = useTranslation()
   return <Overview section="guardian" title={t('navGuardian')}>
     <div className="ia-action-grid">
-      <FeatureAction icon={<ShieldCheck size={24} />} title={t('abnormalCenter')} detail={t('abnormalCenterDesc')} onClick={() => onNavigate('event')} testId="guardian-event-center" />
-      <FeatureAction icon={<Camera size={24} />} title={t('eventRecord')} detail={t('eventSafetyBody')} onClick={() => onNavigate('event')} testId="guardian-emergency-recording" />
+      <GuardianActionTile icon={<ShieldCheck size={24} />} tone="active" label={t('abnormalCenter')} detail={t('abnormalCenterDesc')} onClick={() => onNavigate('event')} testId="guardian-event-center" />
     </div>
     <section className="ia-future" aria-label={t('iaFutureGate')}>
       <article aria-disabled="true"><WarningCircle size={22} /><div><b>Guardian Motion Scanner</b><small>{t('iaFutureGate')}</small></div><em>RESEARCH ONLY</em></article>
@@ -101,13 +84,13 @@ export function MoreOverviewView({ onNavigate }: { onNavigate: Navigate }) {
   const website = `${base}website`
   return <Overview section="more" title={t('navMore')}>
     <div className="ia-action-grid">
-      <FeatureAction icon={<GearSix size={24} />} title={t('settingsTitle')} detail={t('settingsSubtitle')} onClick={() => onNavigate('settings')} testId="more-settings" />
-      <FeatureAction icon={<Globe size={24} />} title={t('settingsLanguageRegion')} detail={t('settingsLanguageHelp')} onClick={() => onNavigate('settings')} testId="more-language" />
-      <FeatureAction icon={<Palette size={24} />} title={t('themeTitle')} detail={t('themeHelp')} onClick={() => onNavigate('settings')} testId="more-theme" />
-      <FeatureAction icon={<ShieldCheck size={24} />} title={t('settingsBackupRestore')} detail={t('settingsBackupHelp')} onClick={() => onNavigate('settings')} testId="more-backup" />
-      <FeatureAction icon={<ArrowSquareOut size={24} />} title={t('settingsWebsite')} detail={t('settingsSubtitle')} href={website} testId="more-website" />
-      <FeatureAction icon={<ArrowSquareOut size={24} />} title={t('iaPrivacy')} detail={t('settingsWebsite')} href={`${website}#privacy`} testId="more-privacy" />
-      <FeatureAction icon={<ArrowSquareOut size={24} />} title={t('iaTerms')} detail={t('settingsWebsite')} href={`${website}#terms`} testId="more-terms" />
+      <GuardianActionTile icon={<GearSix size={24} />} tone="active" label={t('settingsTitle')} detail={t('settingsSubtitle')} onClick={() => onNavigate('settings')} testId="more-settings" />
+      <GuardianActionTile icon={<Globe size={24} />} tone="info" label={t('settingsLanguageRegion')} detail={t('settingsLanguageHelp')} onClick={() => onNavigate('settings')} testId="more-language" />
+      <GuardianActionTile icon={<Palette size={24} />} tone="memory" label={t('themeTitle')} detail={t('themeHelp')} onClick={() => onNavigate('settings')} testId="more-theme" />
+      <GuardianActionTile icon={<ShieldCheck size={24} />} tone="active" label={t('settingsBackupRestore')} detail={t('settingsBackupHelp')} onClick={() => onNavigate('settings')} testId="more-backup" />
+      <GuardianActionTile icon={<ArrowSquareOut size={24} />} tone="info" label={t('settingsWebsite')} detail={t('moreWebsiteDesc')} href={website} testId="more-website" />
+      <GuardianActionTile icon={<ArrowSquareOut size={24} />} label={t('iaPrivacy')} detail={t('morePrivacyDesc')} href={`${website}#privacy`} testId="more-privacy" />
+      <GuardianActionTile icon={<ArrowSquareOut size={24} />} label={t('iaTerms')} detail={t('moreTermsDesc')} href={`${website}#terms`} testId="more-terms" />
     </div>
   </Overview>
 }

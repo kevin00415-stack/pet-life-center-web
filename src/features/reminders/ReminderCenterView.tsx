@@ -14,6 +14,7 @@ import type { Pet, CareReminder, ReminderKind, VoiceClip } from '../../domain'
 import { classifyReminderOccurrences, type ClassifiedOccurrence, type ReminderCenterTab } from './ReminderSelectorService'
 import { formatDate, formatTime } from '../../i18n/formatters'
 import { interpolate, useTranslation } from '../../i18n/translations'
+import { GuardianButton, GuardianIconButton } from '../../components/GuardianButton'
 
 interface ReminderCenterViewProps {
   pets: Pet[]
@@ -117,9 +118,9 @@ export default function ReminderCenterView({
     return (
       <div style={{ padding: '24px', textAlign: 'center', background: '#fbf8f3', minHeight: '100vh', color: '#173f3b' }}>
         <header style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-          <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer' }} aria-label={t('back')}>
+          <GuardianIconButton onClick={onBack} aria-label={t('back')}>
             <ArrowLeft size={24} color="#173f3b" />
-          </button>
+          </GuardianIconButton>
           <h1 style={{ margin: 0, fontSize: '20px' }}>{t('reminderCenterTitle')}</h1>
         </header>
         <div style={{ background: '#fff', borderRadius: '16px', padding: '32px 16px', border: '1px solid #f2e9dc' }}>
@@ -154,24 +155,15 @@ export default function ReminderCenterView({
   const renderSnoozeMenu = (occ: ClassifiedOccurrence) => {
     return (
       <div style={{ display: 'flex', gap: '6px', marginTop: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
-        <button
-          onClick={() => handleSnoozeMinutes(occ, 10)}
-          style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #dce7e4', background: '#fdf8f0', color: '#8c6020', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-        >
+        <GuardianButton variant="compact" onClick={() => handleSnoozeMinutes(occ, 10)}>
           {t('reminderSnooze10')}
-        </button>
-        <button
-          onClick={() => handleSnoozeMinutes(occ, 30)}
-          style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #dce7e4', background: '#fdf8f0', color: '#8c6020', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-        >
+        </GuardianButton>
+        <GuardianButton variant="compact" onClick={() => handleSnoozeMinutes(occ, 30)}>
           {t('reminderSnooze30')}
-        </button>
-        <button
-          onClick={() => handleSnoozeMinutes(occ, 60)}
-          style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #dce7e4', background: '#fdf8f0', color: '#8c6020', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-        >
+        </GuardianButton>
+        <GuardianButton variant="compact" onClick={() => handleSnoozeMinutes(occ, 60)}>
           {t('reminderSnooze60')}
-        </button>
+        </GuardianButton>
       </div>
     )
   }
@@ -181,9 +173,9 @@ export default function ReminderCenterView({
 
       {/* Header and Back Navigation */}
       <header style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-        <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px' }} aria-label={t('reminderBackDashboard')}>
+        <GuardianIconButton onClick={onBack} aria-label={t('reminderBackDashboard')}>
           <ArrowLeft size={24} color="#173f3b" />
-        </button>
+        </GuardianIconButton>
         <div>
           <span style={{ fontSize: '11px', color: '#d3a665', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>REMINDER CENTER</span>
           <h1 style={{ margin: 0, fontSize: '22px', color: '#173f3b', fontWeight: 'bold' }}>
@@ -202,23 +194,14 @@ export default function ReminderCenterView({
             {pets.map((p) => {
               const isActive = p.id === activePet
               return (
-                <button
+                <GuardianButton
                   key={p.id}
+                  variant="compact"
+                  selected={isActive}
                   onClick={() => setActivePet(p.id)}
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: '20px',
-                    border: isActive ? '2px solid #173f3b' : '1px solid #dce7e4',
-                    background: isActive ? '#eef5f3' : '#fff',
-                    color: '#173f3b',
-                    fontSize: '13px',
-                    fontWeight: isActive ? 'bold' : 'normal',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                  }}
                 >
                   {p.name}
-                </button>
+                </GuardianButton>
               )
             })}
           </div>
@@ -226,8 +209,9 @@ export default function ReminderCenterView({
       )}
 
       {/* Status Classification Tabs with Badges */}
-      <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '10px', marginBottom: '16px' }}>
-        {(['today', 'overdue', 'upcoming', 'completed', 'skipped', 'all'] as ReminderCenterTab[]).map((tab) => {
+      <div className="reminder-scroll-shell">
+        <div className="reminder-scroll-row">
+          {(['today', 'overdue', 'upcoming', 'completed', 'skipped', 'all'] as ReminderCenterTab[]).map((tab) => {
           const isSelected = activeTab === tab
           const count = classified[tab].length
           const tabLabel: Record<ReminderCenterTab, string> = { today: t('reminderTabToday'), overdue: t('reminderTabOverdue'), upcoming: t('reminderTabUpcoming'), completed: t('reminderTabCompleted'), skipped: t('reminderTabSkipped'), all: t('reminderTabAll') }
@@ -243,81 +227,49 @@ export default function ReminderCenterView({
           }
 
           return (
-            <button
+            <GuardianButton
               key={tab}
+              variant="compact"
+              selected={isSelected}
               onClick={() => setActiveTab(tab)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '10px 16px',
-                borderRadius: '14px',
-                border: isSelected ? '2px solid #173f3b' : '1px solid #f2e9dc',
-                background: isSelected ? '#173f3b' : '#fff',
-                color: isSelected ? '#fff' : '#173f3b',
-                fontSize: '13px',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                boxShadow: '0 4px 10px rgba(111,78,55,0.02)',
-              }}
             >
               <span>{tabLabel[tab]}</span>
               <span style={{ fontSize: '11px', background: isSelected ? 'rgba(255,255,255,0.2)' : badgeBg, color: isSelected ? '#fff' : badgeColor, padding: '2px 6px', borderRadius: '10px', fontWeight: 'bold' }}>
                 {count}
               </span>
-            </button>
+            </GuardianButton>
           )
-        })}
+          })}
+        </div>
+        <span className="reminder-scroll-hint" aria-hidden="true">↔</span>
       </div>
 
       {/* Reminder Category Filter Row */}
-      <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '10px', marginBottom: '20px' }}>
-        {kindFilters.map((f) => {
+      <div className="reminder-scroll-shell reminder-scroll-shell--kinds">
+        <div className="reminder-scroll-row">
+          {kindFilters.map((f) => {
           const isSelected = activeKind === f.key
           return (
-            <button
+            <GuardianButton
               key={f.key}
+              variant="compact"
+              selected={isSelected}
               onClick={() => setActiveKind(f.key)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '10px',
-                border: isSelected ? '1.5px solid #d3a665' : '1px solid #dce7e4',
-                background: isSelected ? '#fdf8f0' : '#fff',
-                color: isSelected ? '#8c6020' : '#5e746f',
-                fontSize: '12.5px',
-                fontWeight: isSelected ? 'bold' : 'normal',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
             >
               {f.icon} {f.label}
-            </button>
+            </GuardianButton>
           )
-        })}
+          })}
+        </div>
+        <span className="reminder-scroll-hint" aria-hidden="true">↔</span>
       </div>
 
       {/* Quick Create Link Buttons */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
         <b style={{ fontSize: '15px' }}>📋 {t('reminderScheduleList')}</b>
-        <button
-          onClick={() => onCreateNew('medication')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '8px 14px',
-            borderRadius: '10px',
-            background: '#173f3b',
-            color: '#fff',
-            fontSize: '13px',
-            fontWeight: 'bold',
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          <Plus size={14} weight="bold" /> {t('reminderAdd')}
-        </button>
+        <GuardianButton variant="primary" onClick={() => onCreateNew('medication')} icon={<Plus size={16} weight="bold" />}>
+          {t('reminderAdd')}
+        </GuardianButton>
       </div>
 
       {/* Main Reminder List / Empty States */}
@@ -388,20 +340,21 @@ export default function ReminderCenterView({
 
                   {/* Actions Button Panel */}
                   <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                    <button
+                    <GuardianIconButton
                       onClick={() => onEditExisting(occ.reminder)}
-                      style={{ padding: '6px', borderRadius: '8px', border: '1px solid #dce7e4', background: '#fff', color: '#173f3b', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       title={t('reminderEditTitle')}
+                      aria-label={t('reminderEditTitle')}
                     >
                       <PencilSimple size={16} />
-                    </button>
-                    <button
+                    </GuardianIconButton>
+                    <GuardianIconButton
+                      tone="danger"
                       onClick={() => handleDeleteReminder(occ.reminder.id)}
-                      style={{ padding: '6px', borderRadius: '8px', border: '1px solid #f9dedb', background: '#fff', color: '#e05a47', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       title={t('reminderDeleteTitle')}
+                      aria-label={t('reminderDeleteTitle')}
                     >
                       <Trash size={16} />
-                    </button>
+                    </GuardianIconButton>
                   </div>
                 </div>
 
@@ -424,25 +377,13 @@ export default function ReminderCenterView({
                       <SpeakerHigh size={16} />
                       <span>🎵 {interpolate(t('reminderCustomAudio'), { name: voiceClip.name })}</span>
                     </div>
-                    <button
+                    <GuardianButton
+                      variant="compact"
                       onClick={() => isAudioPlaying ? stopPreview() : playVoice(voiceClip)}
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        border: 'none',
-                        background: '#d3a665',
-                        color: '#fff',
-                        fontSize: '11px',
-                        fontWeight: 'bold',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
+                      icon={isAudioPlaying ? <Pause size={12} weight="fill" /> : <Play size={12} weight="fill" />}
                     >
-                      {isAudioPlaying ? <Pause size={12} weight="fill" /> : <Play size={12} weight="fill" />}
                       {isAudioPlaying ? t('reminderStop') : t('reminderPreview')}
-                    </button>
+                    </GuardianButton>
                   </div>
                 )}
 
@@ -450,42 +391,21 @@ export default function ReminderCenterView({
                 {!isCompleted && !isSkipped && (
                   <div style={{ borderTop: '1px dashed #f2e9dc', paddingTop: '10px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
+                      <GuardianButton
+                        variant="primary"
                         onClick={() => onComplete(occ.reminder, occ.occurrence)}
-                        style={{
-                          flex: 1,
-                          padding: '10px',
-                          borderRadius: '10px',
-                          border: 'none',
-                          background: '#173f3b',
-                          color: '#fff',
-                          fontSize: '13px',
-                          fontWeight: 'bold',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                        }}
+                        style={{ flex: 1 }}
+                        icon={<CheckCircle size={16} weight="fill" />}
                       >
-                        <CheckCircle size={16} weight="fill" /> {t('reminderMarkComplete')}
-                      </button>
-                      <button
+                        {t('reminderMarkComplete')}
+                      </GuardianButton>
+                      <GuardianButton
+                        variant="secondary"
                         onClick={() => onSkip(occ.reminder, occ.occurrence)}
-                        style={{
-                          flex: 1,
-                          padding: '10px',
-                          borderRadius: '10px',
-                          border: '1.5px solid #dce7e4',
-                          background: '#fff',
-                          color: '#5e746f',
-                          fontSize: '13px',
-                          fontWeight: 'bold',
-                          cursor: 'pointer',
-                        }}
+                        style={{ flex: 1 }}
                       >
                         {t('btnSkip')}
-                      </button>
+                      </GuardianButton>
                     </div>
 
                     {/* Snooze / Delay Section */}
