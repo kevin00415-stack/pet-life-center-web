@@ -1,8 +1,8 @@
-import { describe, test, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test } from 'vitest'
+import type { GrowthRecord, Pet } from '../../domain'
 import { CareHomeView } from './CareHomeView'
-import type { Pet, GrowthRecord } from '../../domain'
 
 const idleWeatherContext = {
   state: { status: 'IDLE' as const },
@@ -12,239 +12,91 @@ const idleWeatherContext = {
   useManualLocation: async () => {},
 }
 
-describe('CareHomeView Guardian Daily Dashboard Tests', () => {
-  const mockPetA: Pet = {
-    id: 'pet-1',
-    name: '嚕嚕非常長長長長的名字測試其是否會折損',
-    species: '狗狗',
-    avatar: '🐶',
-    coverPosition: { x: 45, y: 60, zoom: 1.2 }
+const pet: Pet = {
+  id: 'pet-1',
+  name: 'Momo',
+  species: 'dog',
+  avatar: '🐶',
+  birthDate: '2022-06-08',
+}
+
+function props(overrides: Record<string, unknown> = {}) {
+  return {
+    pets: [pet],
+    pet,
+    activePet: pet.id,
+    setActivePet: () => {},
+    setEditingPet: () => {},
+    customHomeCover: '',
+    nextItem: undefined,
+    complete: async () => {},
+    snooze: async () => {},
+    setView: () => {},
+    setEditorKind: () => {},
+    activeReminders: [],
+    todayItems: [],
+    medicationDone: 0,
+    medicationMissed: [],
+    todayMedication: [],
+    medicationRate: 0,
+    recordOccurrence: async () => {},
+    filter: 'today' as const,
+    setFilter: () => {},
+    shown: [],
+    remove: async () => {},
+    vetVisits: [],
+    setOpenVetVisit: () => {},
+    exportVetPdf: () => {},
+    exportData: async () => {},
+    restoreInputRef: { current: null },
+    importData: async () => {},
+    growthRecords: [],
+    reminders: [],
+    memories: [],
+    nav: null,
+    weatherContext: idleWeatherContext,
+    ...overrides,
   }
+}
 
-  const mockPetB: Pet = {
-    id: 'pet-2',
-    name: '喵喵',
-    species: '貓咪',
-    avatar: '🐱'
-  }
-
-  const mockPets = [mockPetA]
-
-  test('1. Dashboard renders for selected pet & 16. Long pet names render without breaking', () => {
-    const html = renderToStaticMarkup(
-      createElement(CareHomeView, {
-        pets: mockPets,
-        pet: mockPetA,
-        activePet: 'pet-1',
-        setActivePet: () => {},
-        setEditingPet: () => {},
-        customHomeCover: '',
-        nextItem: undefined,
-        complete: async () => {},
-        snooze: async () => {},
-        setView: () => {},
-        setEditorKind: () => {},
-        activeReminders: [],
-        todayItems: [],
-        medicationDone: 0,
-        medicationMissed: [],
-        todayMedication: [],
-        medicationRate: 0,
-        recordOccurrence: async () => {},
-        filter: 'all',
-        setFilter: () => {},
-        shown: [],
-        remove: async () => {},
-        vetVisits: [],
-        setOpenVetVisit: () => {},
-        exportVetPdf: () => {},
-        exportData: async () => {},
-        restoreInputRef: { current: null },
-        importData: async () => {},
-        growthRecords: [],
-        reminders: [],
-        nav: null,
-        weatherContext: idleWeatherContext
-      })
-    )
-
-    expect(html).toContain('嚕嚕非常長長長長的名字測試其是否會折損')
-    expect(html).toContain('今日健康摘要')
-    expect(html).toContain('今日照護提醒')
-    expect(html).toContain('日常照護快速登錄')
-    expect(html).toContain('最新活動紀錄')
+describe('Guardian Album Home v11', () => {
+  test('renders the Figma hierarchy and all eight launch entries', () => {
+    const html = renderToStaticMarkup(createElement(CareHomeView, props()))
+    expect(html).toContain('class="album-hero"')
+    expect(html).toContain('album-snapshot-section')
+    expect(html).toContain('album-care-section')
+    expect(html).toContain('album-actions-section')
+    for (const id of ['home-sos', 'home-medical', 'home-scan', 'home-add-record', 'home-reminders', 'home-messages', 'home-memories', 'home-languages']) {
+      expect(html).toContain(`data-testid="${id}"`)
+    }
   })
 
-  test('3. Multi-pet data remains isolated & 15. Single-pet mode does not show unnecessary pet switching', () => {
-    // Under 1 pet, no selector tab should be rendered
-    const htmlSingle = renderToStaticMarkup(
-      createElement(CareHomeView, {
-        pets: [mockPetA],
-        pet: mockPetA,
-        activePet: 'pet-1',
-        setActivePet: () => {},
-        setEditingPet: () => {},
-        customHomeCover: '',
-        nextItem: undefined,
-        complete: async () => {},
-        snooze: async () => {},
-        setView: () => {},
-        setEditorKind: () => {},
-        activeReminders: [],
-        todayItems: [],
-        medicationDone: 0,
-        medicationMissed: [],
-        todayMedication: [],
-        medicationRate: 0,
-        recordOccurrence: async () => {},
-        filter: 'all',
-        setFilter: () => {},
-        shown: [],
-        remove: async () => {},
-        vetVisits: [],
-        setOpenVetVisit: () => {},
-        exportVetPdf: () => {},
-        exportData: async () => {},
-        restoreInputRef: { current: null },
-        importData: async () => {},
-        growthRecords: [],
-        reminders: [],
-        nav: null,
-        weatherContext: idleWeatherContext
-      })
-    )
-
-    // No pet switching list is rendered, only the edit/add actions inside nav
-    expect(htmlSingle).not.toContain('喵喵')
-
-    const htmlMultiple = renderToStaticMarkup(
-      createElement(CareHomeView, {
-        pets: [mockPetA, mockPetB],
-        pet: mockPetA,
-        activePet: 'pet-1',
-        setActivePet: () => {},
-        setEditingPet: () => {},
-        customHomeCover: '',
-        nextItem: undefined,
-        complete: async () => {},
-        snooze: async () => {},
-        setView: () => {},
-        setEditorKind: () => {},
-        activeReminders: [],
-        todayItems: [],
-        medicationDone: 0,
-        medicationMissed: [],
-        todayMedication: [],
-        medicationRate: 0,
-        recordOccurrence: async () => {},
-        filter: 'all',
-        setFilter: () => {},
-        shown: [],
-        remove: async () => {},
-        vetVisits: [],
-        setOpenVetVisit: () => {},
-        exportVetPdf: () => {},
-        exportData: async () => {},
-        restoreInputRef: { current: null },
-        importData: async () => {},
-        growthRecords: [],
-        reminders: [],
-        nav: null,
-        weatherContext: idleWeatherContext
-      })
-    )
-
-    // Two buttons are rendered since there are > 1 pets
-    expect(htmlMultiple).toContain('喵喵')
+  test('keeps research and medical safety boundaries on launch entries', () => {
+    const html = renderToStaticMarkup(createElement(CareHomeView, props()))
+    expect(html).toMatch(/Future capability|未來功能/)
+    expect(html).toMatch(/does not provide diagnosis|不提供.*診斷/)
+    expect(html).toMatch(/E2E Encryption Testing|點對點加密技術測試中/)
   })
 
-  test('9. Latest weight is selected correctly', () => {
+  test('renders the selected pet and latest weight without changing domain data', () => {
     const weights: GrowthRecord[] = [
-      { id: 'w-1', petId: 'pet-1', date: '2026-07-20', weightKg: 6.2, note: '上次', createdAt: 1 },
-      { id: 'w-2', petId: 'pet-1', date: '2026-07-31', weightKg: 6.5, note: '最新', createdAt: 2 },
+      { id: 'old', petId: pet.id, date: '2026-07-20', weightKg: 6.2, note: '', createdAt: 1 },
+      { id: 'new', petId: pet.id, date: '2026-07-31', weightKg: 6.5, note: '', createdAt: 2 },
     ]
-
-    const html = renderToStaticMarkup(
-      createElement(CareHomeView, {
-        pets: mockPets,
-        pet: mockPetA,
-        activePet: 'pet-1',
-        setActivePet: () => {},
-        setEditingPet: () => {},
-        customHomeCover: '',
-        nextItem: undefined,
-        complete: async () => {},
-        snooze: async () => {},
-        setView: () => {},
-        setEditorKind: () => {},
-        activeReminders: [],
-        todayItems: [],
-        medicationDone: 0,
-        medicationMissed: [],
-        todayMedication: [],
-        medicationRate: 0,
-        recordOccurrence: async () => {},
-        filter: 'all',
-        setFilter: () => {},
-        shown: [],
-        remove: async () => {},
-        vetVisits: [],
-        setOpenVetVisit: () => {},
-        exportVetPdf: () => {},
-        exportData: async () => {},
-        restoreInputRef: { current: null },
-        importData: async () => {},
-        growthRecords: weights,
-        reminders: [],
-        nav: null,
-        weatherContext: idleWeatherContext
-      })
-    )
-
-    expect(html).toContain('最新體重數據')
+    const html = renderToStaticMarkup(createElement(CareHomeView, props({ growthRecords: weights })))
+    expect(html).toContain('Momo')
     expect(html).toContain('6.5')
-    expect(html).toContain('2026')
-    expect(html).toContain('7')
+    expect(html).toContain('<strong>6.5')
   })
 
-  test('8. Empty reminder state renders correctly', () => {
-    const html = renderToStaticMarkup(
-      createElement(CareHomeView, {
-        pets: mockPets,
-        pet: mockPetA,
-        activePet: 'pet-1',
-        setActivePet: () => {},
-        setEditingPet: () => {},
-        customHomeCover: '',
-        nextItem: undefined,
-        complete: async () => {},
-        snooze: async () => {},
-        setView: () => {},
-        setEditorKind: () => {},
-        activeReminders: [],
-        todayItems: [], // No reminders scheduled for today
-        medicationDone: 0,
-        medicationMissed: [],
-        todayMedication: [],
-        medicationRate: 0,
-        recordOccurrence: async () => {},
-        filter: 'all',
-        setFilter: () => {},
-        shown: [],
-        remove: async () => {},
-        vetVisits: [],
-        setOpenVetVisit: () => {},
-        exportVetPdf: () => {},
-        exportData: async () => {},
-        restoreInputRef: { current: null },
-        importData: async () => {},
-        growthRecords: [],
-        reminders: [],
-        nav: null,
-        weatherContext: idleWeatherContext
-      })
-    )
+  test('shows pet switching controls only when multiple pets exist', () => {
+    const single = renderToStaticMarkup(createElement(CareHomeView, props()))
+    expect(single).not.toContain('album-pet-arrow')
 
-    expect(html).toContain('今天太棒了！所有事情都已完成')
+    const second: Pet = { ...pet, id: 'pet-2', name: 'Nana' }
+    const multiple = renderToStaticMarkup(createElement(CareHomeView, props({ pets: [pet, second] })))
+    expect(multiple).toContain('album-pet-arrow previous')
+    expect(multiple).toContain('album-pet-arrow next')
+    expect(multiple).toContain('aria-label="Nana"')
   })
 })

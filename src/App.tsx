@@ -43,6 +43,7 @@ import {
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatMedicationUnit } from './i18n/formatters'
 import { useWeatherContext } from './features/weather/useWeatherContext'
+import { MessagesAccessView } from './components/MessagesAccessView'
 
 function viewFromHash(hash: string): View {
   const routes: Record<string, View> = {
@@ -54,6 +55,7 @@ function viewFromHash(hash: string): View {
     '#/health-timeline': 'health-timeline',
     '#/guardian': 'guardian',
     '#/event': 'event',
+    '#/messages': 'messages',
     '#/more': 'more',
     '#/settings': 'settings',
   }
@@ -522,6 +524,14 @@ export default function App() {
       </main>
     )
   }
+  if (view === 'messages') {
+    return (
+      <main className="app-shell">
+        <MessagesAccessView onBack={() => setView('care')} />
+        {nav}
+      </main>
+    )
+  }
   if (view === 'more') {
     return (
       <main className="app-shell">
@@ -563,6 +573,7 @@ export default function App() {
         importData={importData}
         growthRecords={growthRecords}
         reminders={reminders}
+        memories={memories}
         nav={nav}
         weatherContext={weatherContext}
       />

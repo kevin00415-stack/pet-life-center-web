@@ -11,6 +11,7 @@ export type View =
   | 'health-timeline'
   | 'guardian'
   | 'event'
+  | 'messages'
   | 'more'
   | 'settings'
 
@@ -20,6 +21,7 @@ function primaryViewFor(view: View): PrimaryView {
   if (view === 'memories' || view === 'calendar' || view === 'life-timeline') return 'life'
   if (view === 'health-timeline') return 'health'
   if (view === 'event') return 'guardian'
+  if (view === 'messages') return 'guardian'
   if (view === 'settings') return 'more'
   return view
 }

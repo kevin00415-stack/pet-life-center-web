@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test'
+import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
+
+const evidenceRoot = path.resolve(process.env.PLAYWRIGHT_EVIDENCE_ROOT || 'test-results/playwright/today-ui-master')
+
+async function assertNoHorizontalOverflow(page: import('@playwright/test').Page, label: string) {
+  const result = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }))
+  expect(Math.max(result.document, result.body) - result.viewport, `${label}: horizontal overflow`).toBeLessThanOrEqual(1)
+}
+
+test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-390-en-US', 'One deterministic browser run covers the required widths')
+  await page.addInitScript(() => localStorage.setItem('maohai-app-locale', 'en-US'))
+  await page.goto('/')
+
+  const create = page.locator('.first-pet-onboarding').getByRole('button')
+  if (await create.count()) {
+    await create.click()
+    await page.locator('input[name="name"]').fill('Charlie')
+    await page.locator('select[name="species"]').selectOption({ index: 0 })
+    await page.locator('.pet-editor button.save-reminder').click()
+    await expect(page.locator('.toast')).toBeHidden({ timeout: 5_000 })
+  }
+
+  await expect(page.locator('.guardian-album-home')).toBeVisible()
+  await expect(page.locator('.album-quick-action')).toHaveCount(8)
+  await mkdir(evidenceRoot, { recursive: true })
+
+  for (const viewport of [
+    { width: 390, height: 844, name: 'today-390x844' },
+    { width: 393, height: 892, name: 'today-393x892' },
+    { width: 430, height: 932, name: 'today-430x932' },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height })
+    await assertNoHorizontalOverflow(page, viewport.name)
+    await expect(page.locator('.bottom-nav')).toBeVisible()
+    await page.screenshot({ path: path.join(evidenceRoot, `${viewport.name}.png`), animations: 'disabled', fullPage: false })
+  }
+
+  await page.getByTestId('home-messages').click()
+  await expect(page.getByTestId('messages-access-page')).toBeVisible()
+  await expect(page.getByRole('note').getByText(/security testing|安全測試/i)).toBeVisible()
+  await page.locator('.messages-access-header > button').click()
+
+  await page.getByTestId('home-scan').click()
+  await expect(page.getByText('Guardian Motion Scanner')).toBeVisible()
+  await expect(page.getByText('RESEARCH ONLY')).toBeVisible()
+  await page.locator('.bottom-nav button').first().click()
+
+  await page.getByTestId('home-sos').click()
+  await expect(page.locator('.event-center-container')).toBeVisible()
+  await page.locator('.bottom-nav button').first().click()
+
+  await page.getByTestId('home-medical').click()
+  await expect(page.locator('[data-section="health"]')).toBeVisible()
+  await page.locator('.bottom-nav button').first().click()
+
+  await expect(page.locator('.guardian-album-home')).toBeVisible()
+  await assertNoHorizontalOverflow(page, 'after route round-trip')
+})
