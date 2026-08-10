@@ -39,6 +39,8 @@ export const ja: Record<keyof typeof zhTW, string> = {
   homeActionAddRecord: "記録を追加",
   homeActionMessages: "メッセージ",
   homeActionLanguages: "7言語",
+  homeHeroEdit: "編集",
+  homeHeroPhoto: "写真",
   iaOverview: "機能一覧",
   iaPrivacy: "プライバシー",
   iaTerms: "利用規約",

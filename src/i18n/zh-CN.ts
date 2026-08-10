@@ -85,6 +85,8 @@ export const zhCN: Record<keyof typeof zhTW, string> = {
   "homeActionAddRecord": '新增记录',
   "homeActionMessages": '消息',
   "homeActionLanguages": '7 种语言',
+  "homeHeroEdit": '编辑',
+  "homeHeroPhoto": '照片',
   "navPrimaryAria": '主要导航',
   "iaOverview": '功能总览',
   "iaPrivacy": '隐私',

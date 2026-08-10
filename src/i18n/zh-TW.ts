@@ -37,6 +37,8 @@ export const zhTW = {
   homeActionAddRecord: '新增紀錄',
   homeActionMessages: '訊息',
   homeActionLanguages: '7 種語言',
+  homeHeroEdit: '編輯',
+  homeHeroPhoto: '照片',
   navPrimaryAria: '主要導覽',
   iaOverview: '功能總覽',
   iaPrivacy: '隱私權',

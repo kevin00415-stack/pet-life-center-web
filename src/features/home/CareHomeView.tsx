@@ -181,8 +181,8 @@ export function CareHomeView({
   const weather = weatherContext.state.result
   const temperature = weather?.observation.temperatureCelsius
   const weatherLabel = typeof temperature === 'number'
-    ? `${Math.round(temperature)}°`
-    : t('weatherTitle')
+    ? `${Math.round(temperature)}°C`
+    : '—°C'
   const locationLabel = weather?.location.labels?.[locale]
     || weather?.location.fallbackLabel
     || t('weatherCurrentLocation')
@@ -226,15 +226,15 @@ export function CareHomeView({
         <div className="album-hero-shade" aria-hidden="true" />
 
         <time className="album-device-time">{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })}</time>
-        <button className="album-weather-pill" type="button" onClick={() => void weatherContext.useCurrentLocation()}>
-          <CloudSun size={19} weight="fill" /><span>{weatherLabel}</span>
+        <button className="album-weather-pill" type="button" aria-label={t('weatherTitle')} onClick={() => void weatherContext.useCurrentLocation()}>
+          <CloudSun size={15} weight="fill" /><span>{weatherLabel}</span>
         </button>
 
         <div className="album-hero-tools">
           <span className="album-brand-pill">GUARDIAN OS</span>
-          <button type="button" onClick={() => setEditingPet(pet)}>{t('editPet')}</button>
+          <button className="hero-edit" type="button" aria-label={t('editPet')} onClick={() => setEditingPet(pet)}>{t('homeHeroEdit')}</button>
           <button className="icon-only" type="button" aria-label={t('addPet')} onClick={() => setEditingPet('new')}><Plus size={17} /></button>
-          <button type="button" onClick={() => setEditingPet(pet)}><Camera size={15} />{t('changeCoverPhoto')}</button>
+          <button className="hero-photo" type="button" aria-label={t('changeCoverPhoto')} onClick={() => setEditingPet(pet)}><Camera size={14} />{t('homeHeroPhoto')}</button>
         </div>
 
         {pets.length > 1 && <>

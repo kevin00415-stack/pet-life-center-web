@@ -40,6 +40,8 @@ export const en: Record<keyof typeof zhTW, string> = {
   homeActionAddRecord: 'Add Record',
   homeActionMessages: 'Messages',
   homeActionLanguages: '7 Languages',
+  homeHeroEdit: 'Edit',
+  homeHeroPhoto: 'Photo',
   iaOverview: 'Feature overview',
   iaPrivacy: 'Privacy',
   iaTerms: 'Terms of Use',

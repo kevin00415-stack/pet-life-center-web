@@ -86,6 +86,8 @@ export const de: Record<keyof typeof zhTW, string> = {
   "homeActionAddRecord": 'Eintrag',
   "homeActionMessages": 'Nachrichten',
   "homeActionLanguages": '7 Sprachen',
+  "homeHeroEdit": 'Ändern',
+  "homeHeroPhoto": 'Foto',
   "iaOverview": 'Funktionsübersicht',
   "iaPrivacy": 'Datenschutz',
   "iaTerms": 'Nutzungsbedingungen',

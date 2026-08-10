@@ -39,6 +39,23 @@ test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', asy
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
     await assertNoHorizontalOverflow(page, viewport.name)
     await expect(page.locator('.bottom-nav')).toBeVisible()
+    if (viewport.width === 393) {
+      const [weather, edit, add, photo] = await Promise.all([
+        page.locator('.album-weather-pill').boundingBox(),
+        page.locator('.album-hero-tools .hero-edit').boundingBox(),
+        page.locator('.album-hero-tools .icon-only').boundingBox(),
+        page.locator('.album-hero-tools .hero-photo').boundingBox(),
+      ])
+      expect(weather).toMatchObject({ width: 82, height: 32 })
+      expect(edit).toMatchObject({ width: 58, height: 32 })
+      expect(add).toMatchObject({ width: 32, height: 32 })
+      expect(photo).toMatchObject({ width: 58, height: 32 })
+      expect(Math.round(393 - (weather!.x + weather!.width))).toBe(16)
+      expect(Math.round(393 - (photo!.x + photo!.width))).toBe(16)
+      expect(Math.round(edit!.y - (weather!.y + weather!.height))).toBe(8)
+      expect(Math.round(add!.x - (edit!.x + edit!.width))).toBe(7)
+      expect(Math.round(photo!.x - (add!.x + add!.width))).toBe(7)
+    }
     await page.screenshot({ path: path.join(evidenceRoot, `${viewport.name}.png`), animations: 'disabled', fullPage: false })
   }
 

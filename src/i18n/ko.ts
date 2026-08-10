@@ -39,6 +39,8 @@ export const ko: Record<keyof typeof zhTW, string> = {
   homeActionAddRecord: "기록 추가",
   homeActionMessages: "메시지",
   homeActionLanguages: "7개 언어",
+  homeHeroEdit: "편집",
+  homeHeroPhoto: "사진",
   iaOverview: "기능 둘러보기",
   iaPrivacy: "개인정보 보호",
   iaTerms: "이용 약관",
