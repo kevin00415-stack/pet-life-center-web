@@ -2,8 +2,8 @@ import { describe, test, expect, vi, beforeAll, afterAll } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import EventCenterView from './EventCenterView'
-import { sharedMediaService } from '../services/SharedMediaService'
-import { buildHealthTimeline, type CareReminder, type Pet } from '../domain'
+import { sharedMediaService } from '../../services/SharedMediaService'
+import { buildHealthTimeline, type CareReminder, type Pet } from '../../domain'
 
 // Mock global URL creator functions
 beforeAll(() => {

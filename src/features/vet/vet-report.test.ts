@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { CareReminder, GrowthRecord, Pet } from './domain'
+import type { CareReminder, GrowthRecord, Pet } from '../../domain'
 import { buildVetReportHtml } from './vet-report'
 
 const pet: Pet = { id: 'pet-1', name: '<豆 & 米>', avatar: '🐶', species: 'dog', birthDate: '2022-05-01' }

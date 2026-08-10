@@ -1,8 +1,8 @@
-import type { CareReminder, GrowthRecord, Pet, ReminderKind, RepeatRule } from './domain'
-import { buildHealthTimeline } from './domain'
-import { formatDate, formatTime, formatWeight } from './i18n/formatters'
-import { getLocale, interpolate, translate, type LocaleType } from './i18n/translations'
-import type { TranslationKeys } from './i18n/zh-TW'
+import type { CareReminder, GrowthRecord, Pet, ReminderKind, RepeatRule } from '../../domain'
+import { buildHealthTimeline } from '../../domain'
+import { formatDate, formatTime, formatWeight } from '../../i18n/formatters'
+import { getLocale, interpolate, translate, type LocaleType } from '../../i18n/translations'
+import type { TranslationKeys } from '../../i18n/zh-TW'
 
 type VetReportInput = { pet: Pet; reminders: CareReminder[]; growthRecords: GrowthRecord[]; generatedAt?: Date; locale?: LocaleType }
 const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character] || character))

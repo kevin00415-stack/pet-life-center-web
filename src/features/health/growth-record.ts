@@ -1,4 +1,4 @@
-import type { GrowthRecord } from './domain'
+import type { GrowthRecord } from '../../domain'
 
 export function growthRecordFromForm(
   formData: FormData,

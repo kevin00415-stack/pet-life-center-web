@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { growthRecordFromForm } from './growth-record'
 
+// Feature-owned regression coverage follows the Health module.
+
 describe('growth record create and edit', () => {
   test('creates a new record without dropping valid zero measurements', () => {
     const form = new FormData()

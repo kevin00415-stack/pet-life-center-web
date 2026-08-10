@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState, useEffect } from 'react'
 import './App.css'
 import ReminderEditor from './ReminderEditor'
-import VetVisitPanel from './VetVisitPanel'
-import HealthTimeline from './HealthTimeline'
+import { openVetReport, VetVisitPanel } from './features/vet'
+import { HealthTimeline } from './features/health'
 import MemoriesPage from './MemoriesPage'
 import PetEditor from './PetEditor'
-import CareCalendar from './CareCalendar'
+import { CareCalendar } from './features/calendar'
 import SettingsPage from './SettingsPage'
 import ReminderCenterView from './components/ReminderCenterView'
 import type { CareReminder, VoiceClip, MemoryEntry, Pet, ReminderKind, GrowthRecord } from './domain'
@@ -30,12 +30,11 @@ import {
   scheduleSnooze,
 } from './notifications'
 import { CARE_ALERT_EVENT } from './audio-coordination'
-import { openVetReport } from './vet-report'
 import { BottomNav, type View } from './components/BottomNav'
 import { usePets } from './hooks/usePets'
 import { useAlarmController } from './hooks/useAlarmController'
 import { CareHomeView } from './components/CareHomeView'
-import EventCenterView from './components/EventCenterView'
+import { EventCenterView } from './features/events'
 import {
   GuardianOverviewView,
   HealthOverviewView,

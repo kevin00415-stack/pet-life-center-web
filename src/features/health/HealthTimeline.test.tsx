@@ -1,12 +1,12 @@
 import { describe, test, expect, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import HealthTimeline from '../HealthTimeline'
-import { timelineAggregationService } from '../services/TimelineAggregationService'
-import { timelineMessageService } from '../services/TimelineMessageService'
-import type { Pet, CareReminder, GrowthRecord } from '../domain'
+import HealthTimeline from './HealthTimeline'
+import { timelineAggregationService } from '../../services/TimelineAggregationService'
+import { timelineMessageService } from '../../services/TimelineMessageService'
+import type { Pet, CareReminder, GrowthRecord } from '../../domain'
 
-vi.mock('../device-store', () => ({
+vi.mock('../../device-store', () => ({
   loadAllMedia: vi.fn().mockResolvedValue([]),
 }))
 

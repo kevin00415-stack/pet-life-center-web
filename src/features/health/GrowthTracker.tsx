@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { PencilSimple, PlusCircle } from '@phosphor-icons/react'
-import type { GrowthRecord, Pet } from './domain'
-import { localDateKey } from './domain'
-import { interpolate, useTranslation } from './i18n/translations'
-import { formatDate, formatNumber, formatWeight } from './i18n/formatters'
+import type { GrowthRecord, Pet } from '../../domain'
+import { localDateKey } from '../../domain'
+import { interpolate, useTranslation } from '../../i18n/translations'
+import { formatDate, formatNumber, formatWeight } from '../../i18n/formatters'
 import { growthRecordFromForm } from './growth-record'
 
 type Props = { pet?: Pet; records: GrowthRecord[]; onSave: (record: GrowthRecord) => Promise<void>; onDelete: (record: GrowthRecord) => Promise<void> }

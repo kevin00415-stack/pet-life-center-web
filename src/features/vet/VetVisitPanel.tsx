@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { CareReminder, ChecklistItem } from './domain'
-import { useTranslation } from './i18n/translations'
+import type { CareReminder, ChecklistItem } from '../../domain'
+import { useTranslation } from '../../i18n/translations'
 
 type Props = { reminder: CareReminder; onClose: () => void; onSave: (reminder: CareReminder) => Promise<void> }
 

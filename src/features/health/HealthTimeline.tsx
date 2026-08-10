@@ -1,12 +1,12 @@
 import { useMemo, useState, useEffect } from 'react'
-import type { CareReminder, GrowthRecord, Pet } from './domain'
-import { loadAllMedia } from './device-store'
-import { attachmentService } from './services/AttachmentService'
-import { timelineAggregationService, type UnifiedTimelineEvent } from './services/TimelineAggregationService'
-import { timelineMessageService } from './services/TimelineMessageService'
+import type { CareReminder, GrowthRecord, Pet } from '../../domain'
+import { loadAllMedia } from '../../device-store'
+import { attachmentService } from '../../services/AttachmentService'
+import { timelineAggregationService, type UnifiedTimelineEvent } from '../../services/TimelineAggregationService'
+import { timelineMessageService } from '../../services/TimelineMessageService'
 import GrowthTracker from './GrowthTracker'
-import { interpolate, useTranslation } from './i18n/translations'
-import { formatDate, formatNumber, formatTime } from './i18n/formatters'
+import { interpolate, useTranslation } from '../../i18n/translations'
+import { formatDate, formatNumber, formatTime } from '../../i18n/formatters'
 
 type Props = {
   pet?: Pet

@@ -6,16 +6,16 @@ import {
   Trash,
   Image,
 } from '@phosphor-icons/react'
-import type { Pet } from '../domain'
-import { sharedMediaService } from '../services/SharedMediaService'
+import type { Pet } from '../../domain'
+import { sharedMediaService } from '../../services/SharedMediaService'
 import {
   loadAllMedia,
   saveMediaItem,
   deleteMediaItem,
   type MediaStorageItem,
-} from '../device-store'
-import { interpolate, useTranslation } from '../i18n/translations'
-import { formatDate, formatTime } from '../i18n/formatters'
+} from '../../device-store'
+import { interpolate, useTranslation } from '../../i18n/translations'
+import { formatDate, formatTime } from '../../i18n/formatters'
 
 interface EventCenterViewProps {
   pet?: Pet

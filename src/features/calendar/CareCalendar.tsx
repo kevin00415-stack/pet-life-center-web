@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { CareReminder, Pet } from './domain'
-import { calendarEventsInRange, kindIcons, localDateKey } from './domain'
-import { formatDate, formatTime } from './i18n/formatters'
-import { interpolate, useTranslation } from './i18n/translations'
+import type { CareReminder, Pet } from '../../domain'
+import { calendarEventsInRange, kindIcons, localDateKey } from '../../domain'
+import { formatDate, formatTime } from '../../i18n/formatters'
+import { interpolate, useTranslation } from '../../i18n/translations'
 
 type Props = { pet?: Pet; reminders: CareReminder[]; onBack: () => void; onComplete: (reminder: CareReminder, occurrence: Date) => Promise<void> }
 
