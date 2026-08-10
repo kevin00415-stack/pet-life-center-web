@@ -1,5 +1,5 @@
-import type { EnvironmentSnapshot } from '../domain'
-import { useTranslation } from '../i18n/translations'
+import type { EnvironmentSnapshot } from '../../domain'
+import { useTranslation } from '../../i18n/translations'
 import {
   formatEnvironmentTimestamp,
   formatWeatherCondition,

@@ -1,7 +1,7 @@
-import type { EnvironmentSnapshot, WeatherConditionCode } from '../domain'
-import { formatDate, formatTemperature, formatTime } from '../i18n/formatters'
-import type { AppLocale, useTranslation } from '../i18n/translations'
-import type { TranslationKeys } from '../i18n/zh-TW'
+import type { EnvironmentSnapshot, WeatherConditionCode } from '../../domain'
+import { formatDate, formatTemperature, formatTime } from '../../i18n/formatters'
+import type { AppLocale, useTranslation } from '../../i18n/translations'
+import type { TranslationKeys } from '../../i18n/zh-TW'
 
 type Translate = ReturnType<typeof useTranslation>['t']
 

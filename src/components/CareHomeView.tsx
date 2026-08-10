@@ -27,8 +27,8 @@ import memoriesFeatureIcon from '../assets/feature-icons/memories-3d.webp'
 import { interpolate, useTranslation } from '../i18n/translations'
 import type { TranslationKeys } from '../i18n/zh-TW'
 import { formatDate, formatMedicationUnit, formatTime, formatWeight } from '../i18n/formatters'
-import { WeatherContextCard } from '../weather/WeatherContextCard'
-import type { WeatherContextController } from '../weather/useWeatherContext'
+import { WeatherContextCard } from '../features/weather/WeatherContextCard'
+import type { WeatherContextController } from '../features/weather/useWeatherContext'
 
 interface CareHomeViewProps {
   pets: Pet[]

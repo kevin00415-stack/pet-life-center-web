@@ -1,5 +1,5 @@
-import type { AppLocale } from '../i18n/translations'
-import type { EnvironmentLocationRef, EnvironmentLocationSource, WeatherConditionCode } from '../domain'
+import type { AppLocale } from '../../i18n/translations'
+import type { EnvironmentLocationRef, EnvironmentLocationSource, WeatherConditionCode } from '../../domain'
 
 export type TransientCoordinates = Readonly<{ latitude: number; longitude: number }>
 

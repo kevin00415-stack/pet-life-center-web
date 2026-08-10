@@ -183,7 +183,7 @@ describe('Guardian seven-language i18n contract', () => {
   })
 
   test('keeps Weather UI source free from hardcoded CJK presentation strings', () => {
-    const files = ['src/weather/WeatherContextCard.tsx', 'src/weather/EnvironmentSnapshotView.tsx']
+    const files = ['src/features/weather/WeatherContextCard.tsx', 'src/features/weather/EnvironmentSnapshotView.tsx']
     for (const file of files) {
       expect(readFileSync(resolve(process.cwd(), file), 'utf8'), file).not.toMatch(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/)
     }

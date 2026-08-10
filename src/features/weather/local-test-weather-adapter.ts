@@ -1,4 +1,4 @@
-import type { AppLocale } from '../i18n/translations'
+import type { AppLocale } from '../../i18n/translations'
 import type { TransientCoordinates, WeatherContextResult, WeatherLocation, WeatherProviderAdapter } from './weather-types'
 
 export type LocalWeatherFixture = Readonly<{

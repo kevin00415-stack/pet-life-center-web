@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import type { EnvironmentSnapshot } from '../domain'
-import { setLocale, translate, type AppLocale } from '../i18n/translations'
-import type { TranslationKeys } from '../i18n/zh-TW'
+import type { EnvironmentSnapshot } from '../../domain'
+import { setLocale, translate, type AppLocale } from '../../i18n/translations'
+import type { TranslationKeys } from '../../i18n/zh-TW'
 import { createLocalTestWeatherAdapter } from './local-test-weather-adapter'
 import {
   createEnvironmentSnapshot,

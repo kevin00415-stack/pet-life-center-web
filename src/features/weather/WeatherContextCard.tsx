@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Cloud, Drop, MapPin, NavigationArrow, Thermometer } from '@phosphor-icons/react'
-import { useTranslation } from '../i18n/translations'
+import { useTranslation } from '../../i18n/translations'
 import { resolveLocationLabel } from './weather-context'
 import {
   formatEnvironmentTimestamp,

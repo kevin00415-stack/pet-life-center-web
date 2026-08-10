@@ -1,4 +1,4 @@
-import type { AppLocale } from '../i18n/translations'
+import type { AppLocale } from '../../i18n/translations'
 import type {
   GeolocationPort,
   TransientCoordinates,

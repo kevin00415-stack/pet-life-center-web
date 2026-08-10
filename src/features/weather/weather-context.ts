@@ -1,5 +1,5 @@
-import type { EnvironmentSnapshot } from '../domain'
-import type { AppLocale } from '../i18n/translations'
+import type { EnvironmentSnapshot } from '../../domain'
+import type { AppLocale } from '../../i18n/translations'
 import type { GeolocationPort, WeatherContextResult, WeatherContextState, WeatherLocation, WeatherProviderAdapter } from './weather-types'
 
 const LAST_MANUAL_LOCATION_KEY = 'guardian.environment.last-manual-location.v1'

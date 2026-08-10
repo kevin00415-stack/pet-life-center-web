@@ -38,7 +38,7 @@ import { CareHomeView } from './components/CareHomeView'
 import EventCenterView from './components/EventCenterView'
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatMedicationUnit } from './i18n/formatters'
-import { useWeatherContext } from './weather/useWeatherContext'
+import { useWeatherContext } from './features/weather/useWeatherContext'
 
 export default function App() {
   const { t } = useTranslation()

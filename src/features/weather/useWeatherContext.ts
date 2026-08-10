@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useTranslation } from '../i18n/translations'
+import { useTranslation } from '../../i18n/translations'
 import { browserGeolocation, unavailableWeatherAdapter } from './weather-adapters'
 import {
   loadLastManualLocation,
