@@ -12,24 +12,23 @@ import {
   PhoneCall,
   Heart,
 } from '@phosphor-icons/react'
-import type { CareReminder, Pet, ReminderKind, GrowthRecord } from '../domain'
-import { photoPanPercent } from '../photo-position'
+import type { CareReminder, Pet, ReminderKind, GrowthRecord } from '../../domain'
+import { photoPanPercent } from '../../photo-position'
 import {
   occurrenceKey,
   occurrencesOnDate,
   occurrenceStatus,
-} from '../domain'
-import brandMark from '../assets/brand-mark.webp'
-import homeIsland from '../assets/home-island-v1.webp'
-import healthFeatureIcon from '../assets/feature-icons/health-3d.webp'
-import reminderFeatureIcon from '../assets/feature-icons/reminder-3d.webp'
-import memoriesFeatureIcon from '../assets/feature-icons/memories-3d.webp'
-import { interpolate, useTranslation } from '../i18n/translations'
-import type { TranslationKeys } from '../i18n/zh-TW'
-import { formatDate, formatMedicationUnit, formatTime, formatWeight } from '../i18n/formatters'
-import { WeatherContextCard } from '../features/weather/WeatherContextCard'
-import type { WeatherContextController } from '../features/weather/useWeatherContext'
-import type { View } from './BottomNav'
+} from '../../domain'
+import brandMark from '../../assets/brand-mark.webp'
+import homeIsland from '../../assets/home-island-v1.webp'
+import healthFeatureIcon from '../../assets/feature-icons/health-3d.webp'
+import reminderFeatureIcon from '../../assets/feature-icons/reminder-3d.webp'
+import memoriesFeatureIcon from '../../assets/feature-icons/memories-3d.webp'
+import { interpolate, useTranslation } from '../../i18n/translations'
+import type { TranslationKeys } from '../../i18n/zh-TW'
+import { formatDate, formatMedicationUnit, formatTime, formatWeight } from '../../i18n/formatters'
+import { WeatherContextCard, type WeatherContextController } from '../weather'
+import type { View } from '../../components/BottomNav'
 
 interface CareHomeViewProps {
   pets: Pet[]

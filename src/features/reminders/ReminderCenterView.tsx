@@ -10,10 +10,10 @@ import {
   PencilSimple,
   SpeakerHigh,
 } from '@phosphor-icons/react'
-import type { Pet, CareReminder, ReminderKind, VoiceClip } from '../domain'
-import { classifyReminderOccurrences, type ClassifiedOccurrence, type ReminderCenterTab } from '../services/ReminderSelectorService'
-import { formatDate, formatTime } from '../i18n/formatters'
-import { interpolate, useTranslation } from '../i18n/translations'
+import type { Pet, CareReminder, ReminderKind, VoiceClip } from '../../domain'
+import { classifyReminderOccurrences, type ClassifiedOccurrence, type ReminderCenterTab } from './ReminderSelectorService'
+import { formatDate, formatTime } from '../../i18n/formatters'
+import { interpolate, useTranslation } from '../../i18n/translations'
 
 interface ReminderCenterViewProps {
   pets: Pet[]

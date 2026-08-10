@@ -23,8 +23,8 @@ afterAll(() => {
 })
 
 import ReminderCenterView from './ReminderCenterView'
-import type { Pet, CareReminder, VoiceClip } from '../domain'
-import { classifyReminderOccurrences } from '../services/ReminderSelectorService'
+import type { Pet, CareReminder, VoiceClip } from '../../domain'
+import { classifyReminderOccurrences } from './ReminderSelectorService'
 
 describe('ReminderCenterView MVP Component and Selector Tests', () => {
   const mockPetA: Pet = { id: 'pet-1', name: '比比', species: '貓咪', avatar: '🐱' }

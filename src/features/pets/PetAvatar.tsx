@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Pet } from './domain'
-import { photoPanPercent } from './photo-position'
+import type { Pet } from '../../domain'
+import { photoPanPercent } from '../../photo-position'
 
 export default function PetAvatar({ pet, className = '' }: { pet: Pet; className?: string }) {
   const [url, setUrl] = useState('')

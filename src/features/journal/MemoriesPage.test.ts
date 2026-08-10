@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { parseJournalStats, serializeJournalStats } from './journal-stats'
 
+// Feature-owned regression coverage follows the Journal module.
+
 describe('Life Journal locale-neutral stats', () => {
   test('stores canonical observation codes instead of translated labels', () => {
     const stats = {

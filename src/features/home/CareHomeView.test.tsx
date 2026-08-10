@@ -2,7 +2,7 @@ import { describe, test, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { CareHomeView } from './CareHomeView'
-import type { Pet, GrowthRecord } from '../domain'
+import type { Pet, GrowthRecord } from '../../domain'
 
 const idleWeatherContext = {
   state: { status: 'IDLE' as const },

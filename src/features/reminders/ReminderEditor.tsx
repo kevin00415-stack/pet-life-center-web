@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileAudio, Microphone, Pause, Play } from '@phosphor-icons/react'
-import type { CareReminder, Pet, ReminderKind, RepeatRule, VoiceClip } from './domain'
-import { localDateKey } from './domain'
+import type { CareReminder, Pet, ReminderKind, RepeatRule, VoiceClip } from '../../domain'
+import { localDateKey } from '../../domain'
 import { kindIconAssets } from './reminder-kind-assets'
-import { interpolate, useTranslation } from './i18n/translations'
-import { normalizeMedicationUnit } from './i18n/formatters'
+import { interpolate, useTranslation } from '../../i18n/translations'
+import { normalizeMedicationUnit } from '../../i18n/formatters'
 
 type Props = {
   pets: Pet[]

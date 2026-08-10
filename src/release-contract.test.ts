@@ -52,7 +52,7 @@ describe('P0 release packaging contract', () => {
 
   test('keeps deferred source while excluding it from strict P0 runtime routes and navigation', () => {
     const app = read('src/App.tsx')
-    const home = read('src/components/CareHomeView.tsx')
+    const home = read('src/features/home/CareHomeView.tsx')
     const nav = read('src/components/BottomNav.tsx')
     expect(app).not.toMatch(/#\/(?:relax|senior|visual-comparison|community)/)
     expect(home).not.toMatch(/setView\('(?:relax|senior|visual-comparison)'\)/)

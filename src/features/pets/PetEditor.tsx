@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { Image, Trash } from '@phosphor-icons/react'
-import type { Pet } from './domain'
-import { prepareLocalPhoto } from './local-photo'
-import { centerPhotoTransform, movePhotoPosition, nudgePhotoPosition, photoPanPercent } from './photo-position'
-import { useTranslation } from './i18n/translations'
+import type { Pet } from '../../domain'
+import { prepareLocalPhoto } from '../../local-photo'
+import { centerPhotoTransform, movePhotoPosition, nudgePhotoPosition, photoPanPercent } from '../../photo-position'
+import { useTranslation } from '../../i18n/translations'
 
 type Props = { pet?: Pet; onClose: () => void; onSave: (pet: Pet) => Promise<void>; onDelete?: (pet: Pet) => Promise<void> }
 type CropTarget = 'avatar' | 'cover'

@@ -1,9 +1,9 @@
-import { observationService } from './ObservationService'
+import { observationService } from '../../services/ObservationService'
 import { GuardianTodayModel } from './GuardianTodayModel'
 import type { GuardianTodaySummary, TodayStatus, TodayCard, TodayAction } from './GuardianTodayTypes'
-import type { PetObservation } from './ObservationTypes'
-import type { CareReminder, GrowthRecord, Pet } from '../domain'
-import { occurrencesOnDate, occurrenceStatus } from '../domain'
+import type { PetObservation } from '../../services/ObservationTypes'
+import type { CareReminder, GrowthRecord, Pet } from '../../domain'
+import { occurrencesOnDate, occurrenceStatus } from '../../domain'
 
 export class GuardianTodayService {
   /**

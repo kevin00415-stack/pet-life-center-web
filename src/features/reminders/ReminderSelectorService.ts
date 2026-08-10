@@ -1,5 +1,5 @@
-import type { CareReminder } from '../domain'
-import { occurrencesOnDate, occurrenceStatus } from '../domain'
+import type { CareReminder } from '../../domain'
+import { occurrencesOnDate, occurrenceStatus } from '../../domain'
 
 export type ReminderCenterTab = 'today' | 'overdue' | 'upcoming' | 'completed' | 'skipped' | 'all'
 
