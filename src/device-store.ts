@@ -2,8 +2,25 @@ import type { CareReminder, EnvironmentSnapshot, GrowthRecord, MemoryEntry, Pet,
 
 const DB_NAME = 'maohai-local-care'
 const DB_VERSION = 5
+const BACKUP_VERSION = 6
 const STORE_NAMES = ['pets', 'reminders', 'voices', 'memories', 'growth', 'media'] as const
 type StoreName = typeof STORE_NAMES[number]
+const ABNORMAL_EVENT_STORAGE_PREFIX = 'maohai-abnormal-events-'
+
+export interface BackupAbnormalEvent {
+  id: string
+  petId: string
+  category: 'seizure' | 'vomiting' | 'diarrhea' | 'injury' | 'walking' | 'breathing' | 'appetite' | 'other'
+  notes: string
+  hasPhoto: boolean
+  hasVideo: boolean
+  timestamp: number
+  mediaIds?: string[]
+}
+
+const ABNORMAL_EVENT_CATEGORIES = new Set<BackupAbnormalEvent['category']>([
+  'seizure', 'vomiting', 'diarrhea', 'injury', 'walking', 'breathing', 'appetite', 'other',
+])
 
 function storageError(error?: DOMException | null) {
   return error || new Error('device-storage-error')
@@ -228,6 +245,69 @@ export const loadAllMedia = () => getAll<MediaStorageItem>('media')
 export const saveMediaItem = (item: MediaStorageItem) => put('media', item)
 export const deleteMediaItem = (id: string) => remove('media', id)
 
+function isBackupAbnormalEvent(value: unknown, petId: string): value is BackupAbnormalEvent {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const event = value as Record<string, unknown>
+  return typeof event.id === 'string' && event.id.length > 0 &&
+    event.petId === petId &&
+    typeof event.category === 'string' && ABNORMAL_EVENT_CATEGORIES.has(event.category as BackupAbnormalEvent['category']) &&
+    typeof event.notes === 'string' &&
+    typeof event.hasPhoto === 'boolean' &&
+    typeof event.hasVideo === 'boolean' &&
+    typeof event.timestamp === 'number' && Number.isFinite(event.timestamp) &&
+    (event.mediaIds === undefined || (Array.isArray(event.mediaIds) && event.mediaIds.every((id) => typeof id === 'string')))
+}
+
+function readAbnormalEventsForPets(pets: Pet[]) {
+  if (typeof localStorage === 'undefined') throw new Error('device-storage-unavailable')
+  const result: Record<string, BackupAbnormalEvent[]> = {}
+  for (const pet of pets) {
+    const raw = localStorage.getItem(`${ABNORMAL_EVENT_STORAGE_PREFIX}${pet.id}`)
+    if (raw === null) {
+      result[pet.id] = []
+      continue
+    }
+    let events: unknown
+    try {
+      events = JSON.parse(raw)
+    } catch {
+      throw new Error('invalid-active-user-data')
+    }
+    if (!Array.isArray(events) || !events.every((event) => isBackupAbnormalEvent(event, pet.id))) {
+      throw new Error('invalid-active-user-data')
+    }
+    result[pet.id] = events
+  }
+  return result
+}
+
+function abnormalEventStorageSnapshot() {
+  if (typeof localStorage === 'undefined') throw new Error('device-storage-unavailable')
+  const snapshot: Record<string, string> = {}
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index)
+    if (key?.startsWith(ABNORMAL_EVENT_STORAGE_PREFIX)) {
+      const value = localStorage.getItem(key)
+      if (value !== null) snapshot[key] = value
+    }
+  }
+  return snapshot
+}
+
+function replaceAbnormalEventStorage(eventsByPet: Record<string, BackupAbnormalEvent[]>) {
+  const existingKeys = Object.keys(abnormalEventStorageSnapshot())
+  existingKeys.forEach((key) => localStorage.removeItem(key))
+  Object.entries(eventsByPet).forEach(([petId, events]) => {
+    if (events.length > 0) localStorage.setItem(`${ABNORMAL_EVENT_STORAGE_PREFIX}${petId}`, JSON.stringify(events))
+  })
+}
+
+function restoreAbnormalEventStorageSnapshot(snapshot: Record<string, string>) {
+  const existingKeys = Object.keys(abnormalEventStorageSnapshot())
+  existingKeys.forEach((key) => localStorage.removeItem(key))
+  Object.entries(snapshot).forEach(([key, value]) => localStorage.setItem(key, value))
+}
+
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -258,7 +338,7 @@ export async function createBackup() {
   ])
   return JSON.stringify({
     format: 'maohai-care-backup',
-    version: 5,
+    version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     pets: await Promise.all(pets.map(async (pet) => ({
       ...pet,
@@ -278,6 +358,7 @@ export async function createBackup() {
       metadata: item.metadata,
       blob: await blobToDataUrl(item.blob),
     }))),
+    abnormalEvents: readAbnormalEventsForPets(pets),
   }, null, 2)
 }
 
@@ -342,6 +423,7 @@ type RestoredBackup = {
   memories: MemoryEntry[]
   growth: GrowthRecord[]
   media: MediaStorageItem[]
+  abnormalEvents?: Record<string, BackupAbnormalEvent[]>
 }
 
 export function decodeBackupPayload(text: string): RestoredBackup {
@@ -357,6 +439,7 @@ export function decodeBackupPayload(text: string): RestoredBackup {
     memories?: Array<Omit<MemoryEntry, 'photos' | 'videos'> & { photos: SerializedPhoto[]; videos?: SerializedVideo[] }>
     growth?: GrowthRecord[]
     media?: Array<{ id: string; metadata: MediaStorageItem['metadata']; blob: string }>
+    abnormalEvents?: Record<string, unknown>
   }
   try {
     data = JSON.parse(text) as typeof data
@@ -370,8 +453,26 @@ export function decodeBackupPayload(text: string): RestoredBackup {
     (data.voices !== undefined && !Array.isArray(data.voices)) ||
     (data.memories !== undefined && !Array.isArray(data.memories)) ||
     (data.growth !== undefined && !Array.isArray(data.growth)) ||
-    (data.media !== undefined && !Array.isArray(data.media))
+    (data.media !== undefined && !Array.isArray(data.media)) ||
+    (data.version !== undefined && (!Number.isInteger(data.version) || data.version < 1 || data.version > BACKUP_VERSION)) ||
+    (data.version === BACKUP_VERSION && (
+      !Array.isArray(data.pets) || !Array.isArray(data.voices) || !Array.isArray(data.memories) ||
+      !Array.isArray(data.growth) || !Array.isArray(data.media) || data.abnormalEvents === undefined
+    )) ||
+    (data.abnormalEvents !== undefined && (!data.abnormalEvents || typeof data.abnormalEvents !== 'object' || Array.isArray(data.abnormalEvents)))
   ) throw new Error('invalid-backup')
+
+  if (data.version === BACKUP_VERSION) {
+    const petIds = (data.pets || []).map((pet) => pet.id)
+    const uniquePetIds = new Set(petIds)
+    const abnormalEventPetIds = Object.keys(data.abnormalEvents || {})
+    if (
+      petIds.some((petId) => typeof petId !== 'string' || petId.length === 0) ||
+      uniquePetIds.size !== petIds.length ||
+      abnormalEventPetIds.length !== uniquePetIds.size ||
+      abnormalEventPetIds.some((petId) => !uniquePetIds.has(petId))
+    ) throw new Error('invalid-backup')
+  }
 
   try {
     return {
@@ -396,6 +497,12 @@ export function decodeBackupPayload(text: string): RestoredBackup {
       }),
       growth: data.growth || [],
       media: (data.media || []).map((item) => ({ ...item, blob: dataUrlToBlob(item.blob) })),
+      abnormalEvents: data.abnormalEvents === undefined ? undefined : Object.fromEntries(
+        Object.entries(data.abnormalEvents).map(([petId, events]) => {
+          if (!Array.isArray(events) || !events.every((event) => isBackupAbnormalEvent(event, petId))) throw new Error('invalid-backup')
+          return [petId, events]
+        }),
+      ),
     }
   } catch {
     throw new Error('invalid-backup')
@@ -406,6 +513,7 @@ export async function restoreBackup(text: string) {
   const data = decodeBackupPayload(text)
 
   const snapshot = await snapshotDatabase()
+  const abnormalEventsSnapshot = data.abnormalEvents === undefined ? undefined : abnormalEventStorageSnapshot()
 
   try {
     await clearAllStores()
@@ -425,8 +533,10 @@ export async function restoreBackup(text: string) {
     } finally {
       database.close()
     }
+    if (data.abnormalEvents !== undefined) replaceAbnormalEventStorage(data.abnormalEvents)
   } catch (error) {
     await restoreFromSnapshot(snapshot)
+    if (abnormalEventsSnapshot !== undefined) restoreAbnormalEventStorageSnapshot(abnormalEventsSnapshot)
     throw error
   }
 }

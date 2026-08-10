@@ -85,7 +85,10 @@ export class TimelineAggregationService {
 
     // 2. Memory / Diary Records
     const petMemories = params.memories.filter((m) => m.petId === petId)
+    const seenMemoryIds = new Set<string>()
     petMemories.forEach((mem) => {
+      if (seenMemoryIds.has(mem.id)) return
+      seenMemoryIds.add(mem.id)
       // Clean structure for note
       let cleanNote = mem.note || ''
       if (cleanNote.includes('--- DAILY JOURNAL STATS ---')) {

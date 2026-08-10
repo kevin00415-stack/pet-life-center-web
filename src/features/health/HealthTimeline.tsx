@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react'
-import type { CareReminder, GrowthRecord, Pet } from '../../domain'
+import type { CareReminder, GrowthRecord, MemoryEntry, Pet } from '../../domain'
 import { loadAllMedia } from '../../device-store'
 import { attachmentService } from '../../services/AttachmentService'
 import { timelineAggregationService, type UnifiedTimelineEvent } from '../../services/TimelineAggregationService'
@@ -12,6 +12,7 @@ type Props = {
   pet?: Pet
   reminders: CareReminder[]
   growthRecords: GrowthRecord[]
+  memories: MemoryEntry[]
   onBack: () => void
   onSaveGrowth: (record: GrowthRecord) => Promise<void>
   onDeleteGrowth: (record: GrowthRecord) => Promise<void>
@@ -34,6 +35,7 @@ export default function HealthTimeline({
   pet,
   reminders,
   growthRecords,
+  memories,
   onBack,
   onSaveGrowth,
   onDeleteGrowth,
@@ -92,10 +94,10 @@ export default function HealthTimeline({
       pet,
       reminders,
       growthRecords,
-      memories: [],
+      memories,
       abnormalEvents,
     })
-  }, [pet, reminders, growthRecords, abnormalEvents])
+  }, [pet, reminders, growthRecords, memories, abnormalEvents])
 
   // Helper: "On This Day" (當年的今日) moments aggregator
   const onThisDayEvents = useMemo(() => {

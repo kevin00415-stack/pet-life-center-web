@@ -13,6 +13,10 @@ import {
   loadMemories,
   saveMemory,
   deleteMemory,
+  loadGrowthRecords,
+  saveGrowthRecord,
+  loadAllMedia,
+  saveMediaItem,
 } from './device-store'
 import type { Pet, CareReminder, VoiceClip, MemoryEntry } from './domain'
 
@@ -97,6 +101,38 @@ globalThis.indexedDB = {
     return req as any
   },
 } as any
+
+const localStorageValues = new Map<string, string>()
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (key: string) => localStorageValues.get(key) ?? null,
+    setItem: (key: string, value: string) => { localStorageValues.set(key, value) },
+    removeItem: (key: string) => { localStorageValues.delete(key) },
+    clear: () => { localStorageValues.clear() },
+    key: (index: number) => Array.from(localStorageValues.keys())[index] ?? null,
+    get length() { return localStorageValues.size },
+  },
+})
+
+class TestFileReader {
+  result: string | ArrayBuffer | null = null
+  error: DOMException | null = null
+  onload: null | (() => void) = null
+  onerror: null | (() => void) = null
+
+  readAsDataURL(blob: Blob) {
+    blob.arrayBuffer().then((buffer) => {
+      const binary = Array.from(new Uint8Array(buffer), (byte) => String.fromCharCode(byte)).join('')
+      this.result = `data:${blob.type};base64,${btoa(binary)}`
+      this.onload?.()
+    }).catch(() => {
+      this.error = new DOMException('read-failed')
+      this.onerror?.()
+    })
+  }
+}
+Object.defineProperty(globalThis, 'FileReader', { configurable: true, value: TestFileReader })
 
 describe('Phase 0 Core Robustness Tests', () => {
   beforeAll(() => {
@@ -196,13 +232,55 @@ describe('Phase 0 Core Robustness Tests', () => {
 
   it('exports the current backup shape and round-trips it through restore', async () => {
     Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
     await savePet({ id: 'pet-backup-roundtrip', name: 'Backup Pet', avatar: 'pet', species: 'cat' })
     const backup = await createBackup()
+
+    expect(JSON.parse(backup)).toMatchObject({ version: 6, abnormalEvents: { 'pet-backup-roundtrip': [] } })
 
     Object.values(mockStores).forEach((store) => store.clear())
     await restoreBackup(backup)
 
     expect(await loadPets()).toContainEqual(expect.objectContaining({ id: 'pet-backup-roundtrip', name: 'Backup Pet' }))
+  })
+
+  it('backs up and restores every authorized V1 user dataset with the same contents', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
+    const pet: Pet = { id: 'pet-complete-backup', name: 'Complete', avatar: 'pet', species: 'dog' }
+    const reminder: CareReminder = {
+      id: 'reminder-complete', petId: pet.id, kind: 'feeding', title: 'Meal', details: '', startDate: '2026-08-10',
+      time: '08:00', dailyTimes: ['08:00'], repeat: 'daily', advanceMinutes: [0], sound: 'system', enabled: true,
+      completedOccurrences: [], createdAt: 1,
+    }
+    const voice: VoiceClip = { id: 'voice-complete', name: 'Voice', blob: new Blob(['voice'], { type: 'audio/webm' }), mimeType: 'audio/webm', durationMs: 1, createdAt: 1 }
+    const memory: MemoryEntry = { id: 'memory-complete', petId: pet.id, date: '2026-08-10', title: 'Journal', note: 'Safe', mood: 'calm', photos: [], createdAt: 1 }
+    const abnormalEvent = { id: 'event-complete', petId: pet.id, category: 'vomiting', notes: 'Observation only', hasPhoto: false, hasVideo: false, timestamp: 1 }
+
+    await savePet(pet)
+    await saveReminder(reminder)
+    await saveVoice(voice)
+    await saveMemory(memory)
+    await saveGrowthRecord({ id: 'growth-complete', petId: pet.id, date: '2026-08-10', weightKg: 6.2, note: '', createdAt: 1 })
+    await saveMediaItem({
+      id: 'media-complete',
+      metadata: { id: 'media-complete', petId: pet.id, createdAt: 1, type: 'photo', mimeType: 'image/png', fileName: 'safe.png', fileSize: 1, source: 'camera', context: 'event', entityType: 'abnormal-event', entityId: abnormalEvent.id },
+      blob: new Blob(['media'], { type: 'image/png' }),
+    })
+    localStorage.setItem(`maohai-abnormal-events-${pet.id}`, JSON.stringify([abnormalEvent]))
+
+    const backup = await createBackup()
+    Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
+    await restoreBackup(backup)
+
+    expect((await loadPets()).map((item) => item.id)).toEqual([pet.id])
+    expect((await loadReminders()).map((item) => item.id)).toEqual([reminder.id])
+    expect((await loadVoices()).map((item) => item.id)).toEqual([voice.id])
+    expect((await loadMemories()).map((item) => item.id)).toEqual([memory.id])
+    expect((await loadGrowthRecords()).map((item) => item.id)).toEqual(['growth-complete'])
+    expect((await loadAllMedia()).map((item) => item.id)).toEqual(['media-complete'])
+    expect(JSON.parse(localStorage.getItem(`maohai-abnormal-events-${pet.id}`) || '[]')).toEqual([abnormalEvent])
   })
 
   it('restoring a backup clears existing data', async () => {
@@ -268,19 +346,24 @@ describe('Phase 0 Core Robustness Tests', () => {
 
   it('rolls back the previous snapshot when a restore write fails after stores are cleared', async () => {
     Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
     await savePet({ id: 'pet-before-failed-restore', name: 'Safe Pet', avatar: 'pet', species: 'dog' })
+    const safeEvent = { id: 'event-before-failed-restore', petId: 'pet-before-failed-restore', category: 'other', notes: 'Safe', hasPhoto: false, hasVideo: false, timestamp: 1 }
+    localStorage.setItem('maohai-abnormal-events-pet-before-failed-restore', JSON.stringify([safeEvent]))
     failNextPutForId = 'pet-trigger-write-failure'
 
     await expect(restoreBackup(JSON.stringify({
       format: 'maohai-care-backup',
-      version: 5,
+      version: 6,
       pets: [{ id: 'pet-trigger-write-failure', name: 'Unsafe Partial Pet', avatar: 'pet', species: 'cat' }],
       reminders: [], voices: [], memories: [], growth: [], media: [],
+      abnormalEvents: { 'pet-trigger-write-failure': [] },
     }))).rejects.toThrow('injected-write-failure')
 
     const pets = await loadPets()
     expect(pets).toContainEqual(expect.objectContaining({ id: 'pet-before-failed-restore', name: 'Safe Pet' }))
     expect(pets.some((pet) => pet.id === 'pet-trigger-write-failure')).toBe(false)
+    expect(JSON.parse(localStorage.getItem('maohai-abnormal-events-pet-before-failed-restore') || '[]')).toEqual([safeEvent])
   })
 
   it('handles foreground loops and manual stops as expected', () => {
@@ -379,6 +462,41 @@ describe('device backup validation', () => {
     expect(decodeBackupPayload(JSON.stringify({ format: 'maohai-care-backup', reminders: [] }))).toMatchObject({
       format: 'maohai-care-backup', pets: [], reminders: [], voices: [], memories: [], growth: [],
     })
+  })
+
+  it('restores an old backup without erasing abnormal events the old format could not represent', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
+    const existingEvent = { id: 'legacy-preserved', petId: 'pet-legacy', category: 'other', notes: 'Preserve', hasPhoto: false, hasVideo: false, timestamp: 1 }
+    localStorage.setItem('maohai-abnormal-events-pet-legacy', JSON.stringify([existingEvent]))
+
+    await restoreBackup(JSON.stringify({ format: 'maohai-care-backup', version: 5, reminders: [] }))
+
+    expect(JSON.parse(localStorage.getItem('maohai-abnormal-events-pet-legacy') || '[]')).toEqual([existingEvent])
+  })
+
+  it('rejects a corrupted v6 abnormal-event collection before replacing any data', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
+    await savePet({ id: 'pet-safe-corrupt', name: 'Safe', avatar: 'pet', species: 'dog' })
+    const existingEvent = { id: 'event-safe-corrupt', petId: 'pet-safe-corrupt', category: 'other', notes: 'Safe', hasPhoto: false, hasVideo: false, timestamp: 1 }
+    localStorage.setItem('maohai-abnormal-events-pet-safe-corrupt', JSON.stringify([existingEvent]))
+    const corrupted = JSON.stringify({
+      format: 'maohai-care-backup', version: 6, pets: [], reminders: [], voices: [], memories: [], growth: [], media: [],
+      abnormalEvents: { 'pet-bad': [{ id: 'bad', petId: 'different-pet', category: 'medical-diagnosis' }] },
+    })
+
+    await expect(restoreBackup(corrupted)).rejects.toThrow('invalid-backup')
+    expect(await loadPets()).toContainEqual(expect.objectContaining({ id: 'pet-safe-corrupt' }))
+    expect(JSON.parse(localStorage.getItem('maohai-abnormal-events-pet-safe-corrupt') || '[]')).toEqual([existingEvent])
+  })
+
+  it('rejects an incomplete v6 payload that omits an active pet event collection', () => {
+    expect(() => decodeBackupPayload(JSON.stringify({
+      format: 'maohai-care-backup', version: 6,
+      pets: [{ id: 'pet-missing-coverage', name: 'Missing', avatar: 'pet', species: 'dog' }],
+      reminders: [], voices: [], memories: [], growth: [], media: [], abnormalEvents: {},
+    }))).toThrow('invalid-backup')
   })
 
   it('rejects a backup whose required reminders collection is malformed', () => {

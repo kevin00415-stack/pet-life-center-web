@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import HealthTimeline from './HealthTimeline'
 import { timelineAggregationService } from '../../services/TimelineAggregationService'
 import { timelineMessageService } from '../../services/TimelineMessageService'
-import type { Pet, CareReminder, GrowthRecord } from '../../domain'
+import type { Pet, CareReminder, GrowthRecord, MemoryEntry } from '../../domain'
 
 vi.mock('../../device-store', () => ({
   loadAllMedia: vi.fn().mockResolvedValue([]),
@@ -50,6 +50,17 @@ const mockGrowthRecords: GrowthRecord[] = [
     createdAt: 1775097600000,
   },
 ]
+
+const mockMemory: MemoryEntry = {
+  id: 'memory-journal-1',
+  petId: 'test-coco',
+  date: '2026-05-04',
+  title: 'Journal trust record',
+  note: 'An ordinary life observation',
+  mood: 'calm',
+  photos: [],
+  createdAt: 1777872000000,
+}
 
 describe('TimelineMessageService - Emotion Layer tests', () => {
   test('correctly maps emotional templates with pet name replacements', () => {
@@ -105,6 +116,29 @@ describe('TimelineAggregationService - Dynamic aggregation engine tests', () => 
     const hasTestCoco = invalidEvents.some((ev) => ev.petId === 'test-coco')
     expect(hasTestCoco).toBe(false)
   })
+
+  test('includes each journal record once without changing existing health events', () => {
+    const baseline = timelineAggregationService.aggregateEvents({
+      pet: mockPet,
+      reminders: mockReminders,
+      growthRecords: mockGrowthRecords,
+      memories: [],
+    })
+    const withJournal = timelineAggregationService.aggregateEvents({
+      pet: mockPet,
+      reminders: mockReminders,
+      growthRecords: mockGrowthRecords,
+      memories: [mockMemory, mockMemory],
+    })
+
+    expect(withJournal.filter((event) => event.sourceType === 'memory' && event.sourceId === mockMemory.id)).toHaveLength(1)
+    expect(withJournal.find((event) => event.sourceId === mockMemory.id)).toMatchObject({
+      category: 'Diary',
+      sourceType: 'memory',
+      title: mockMemory.title,
+    })
+    expect(withJournal.filter((event) => event.sourceType !== 'memory')).toEqual(baseline)
+  })
 })
 
 describe('HealthTimeline Component - Integration & Story Mode rendering tests', () => {
@@ -134,6 +168,7 @@ describe('HealthTimeline Component - Integration & Story Mode rendering tests', 
           pet: mockPet,
           reminders: mockReminders,
           growthRecords: mockGrowthRecords,
+          memories: [mockMemory],
           onBack: () => {},
           onSaveGrowth: async () => {},
           onDeleteGrowth: async () => {},
@@ -144,6 +179,7 @@ describe('HealthTimeline Component - Integration & Story Mode rendering tests', 
       expect(html).toContain('可可的生命故事相簿')
       expect(html).toContain('全部生命故事')
       expect(html).toContain('吃藥紀錄 💊')
+      expect(html.match(/Journal trust record/g)).toHaveLength(1)
     } finally {
       global.localStorage = originalLocalStorage
     }
@@ -182,6 +218,7 @@ describe('HealthTimeline Component - Integration & Story Mode rendering tests', 
         pet: mockPet,
         reminders: pastReminders,
         growthRecords: [],
+        memories: [],
         onBack: () => {},
         onSaveGrowth: async () => {},
         onDeleteGrowth: async () => {},
@@ -201,6 +238,7 @@ describe('HealthTimeline Component - Integration & Story Mode rendering tests', 
         pet: mockPet,
         reminders: mockReminders, // contains medication event which defaults to high importance / high curation
         growthRecords: [],
+        memories: [],
         onBack: () => {},
         onSaveGrowth: async () => {},
         onDeleteGrowth: async () => {},

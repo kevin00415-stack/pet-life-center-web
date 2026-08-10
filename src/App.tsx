@@ -374,6 +374,7 @@ export default function App() {
           pet={pet}
           reminders={reminders}
           growthRecords={growthRecords}
+          memories={memories}
           onBack={() => setView(view === 'life-timeline' ? 'life' : 'health')}
           onSaveGrowth={addGrowth}
           onDeleteGrowth={removeGrowth}
