@@ -24,11 +24,18 @@ export const en: Record<keyof typeof zhTW, string> = {
   communityGroupEyebrow: 'Group discussion', communityNewPostEyebrow: 'New discussion post', seniorPassportEyebrow: 'Life passport', reminderCenterEyebrow: 'Reminder center', communityCenterEyebrow: 'Community center', vetVisitsEyebrow: 'Veterinary visits', petProfileEyebrow: 'Local pet profile', memoriesEyebrow: 'Offline pet memories', memoriesNewEyebrow: 'New local journal',
   // Global Navigation & BottomNav
   navToday: 'Today',
+  navLife: 'Life',
+  navGuardian: 'Guardian',
+  navMore: 'More',
   navPrimaryAria: 'Primary navigation',
   navJournal: 'Journal',
   navCommunity: 'Community',
   navHealth: 'Health',
   navReminders: 'Reminders',
+  iaOverview: 'Feature overview',
+  iaPrivacy: 'Privacy',
+  iaTerms: 'Terms of Use',
+  iaFutureGate: 'Future capability · not currently available',
 
   // Community headers & subtitles
   communityCenterTitle: 'Pet Community Center',

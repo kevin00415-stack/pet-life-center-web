@@ -22,11 +22,18 @@ export const zhTW = {
   communityGroupEyebrow: '群組討論', communityNewPostEyebrow: '新增討論貼文', seniorPassportEyebrow: '生命護照', reminderCenterEyebrow: '提醒中心', communityCenterEyebrow: '社群中心', vetVisitsEyebrow: '看診紀錄', petProfileEyebrow: '本機毛孩資料', memoriesEyebrow: '離線毛孩回憶', memoriesNewEyebrow: '新增本機日記',
   // Global Navigation & BottomNav
   navToday: '今日',
+  navLife: '生活',
+  navGuardian: '守護',
+  navMore: '更多',
   navJournal: '紀錄',
   navCommunity: '社群',
   navHealth: '健康',
   navReminders: '提醒',
   navPrimaryAria: '主要導覽',
+  iaOverview: '功能總覽',
+  iaPrivacy: '隱私權',
+  iaTerms: '使用條款',
+  iaFutureGate: '未來功能・目前尚未開放',
 
   // Community headers & subtitles
   communityCenterTitle: '毛孩家長社群中心',

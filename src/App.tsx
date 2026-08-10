@@ -36,9 +36,35 @@ import { usePets } from './hooks/usePets'
 import { useAlarmController } from './hooks/useAlarmController'
 import { CareHomeView } from './components/CareHomeView'
 import EventCenterView from './components/EventCenterView'
+import {
+  GuardianOverviewView,
+  HealthOverviewView,
+  LifeOverviewView,
+  MoreOverviewView,
+} from './components/InformationArchitectureViews'
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatMedicationUnit } from './i18n/formatters'
 import { useWeatherContext } from './features/weather/useWeatherContext'
+
+function viewFromHash(hash: string): View {
+  const routes: Record<string, View> = {
+    '#/life': 'life',
+    '#/memories': 'memories',
+    '#/calendar': 'calendar',
+    '#/life-timeline': 'life-timeline',
+    '#/health': 'health',
+    '#/health-timeline': 'health-timeline',
+    '#/guardian': 'guardian',
+    '#/event': 'event',
+    '#/more': 'more',
+    '#/settings': 'settings',
+  }
+  return routes[hash] ?? 'care'
+}
+
+function hashForView(view: View) {
+  return view === 'care' ? '#/' : `#/${view}`
+}
 
 export default function App() {
   const { t } = useTranslation()
@@ -79,21 +105,12 @@ export default function App() {
     if (toastTimer.current) window.clearTimeout(toastTimer.current)
   }, [])
 
-  const [view, setView] = useState<View>(() => {
-    const hash = window.location.hash
-    if (hash === '#/health') return 'health'
-    if (hash === '#/memories') return 'memories'
-    if (hash === '#/calendar') return 'calendar'
-    if (hash === '#/settings') return 'settings'
-    if (hash === '#/event') return 'event'
-    return 'care'
-  })
+  const [view, setView] = useState<View>(() => viewFromHash(window.location.hash))
 
   // Synchronize view changes to hash
   useEffect(() => {
     const hash = window.location.hash
-    let targetHash = '#/' + view
-    if (view === 'care') targetHash = '#/'
+    const targetHash = hashForView(view)
     if (hash !== targetHash) {
       window.location.hash = targetHash
     }
@@ -102,20 +119,7 @@ export default function App() {
   // Synchronize hash changes back to view state
   useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash
-      if (hash === '#/health') {
-        setView('health')
-      } else if (hash === '#/memories') {
-        setView('memories')
-      } else if (hash === '#/calendar') {
-        setView('calendar')
-      } else if (hash === '#/settings') {
-        setView('settings')
-      } else if (hash === '#/event') {
-        setView('event')
-      } else {
-        setView('care')
-      }
+      setView(viewFromHash(window.location.hash))
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -342,14 +346,37 @@ export default function App() {
     />
   )
 
+  if (view === 'life') {
+    return (
+      <main className="app-shell">
+        <LifeOverviewView onNavigate={setView} />
+        {nav}
+      </main>
+    )
+  }
   if (view === 'health') {
+    return (
+      <main className="app-shell">
+        <HealthOverviewView
+          onNavigate={setView}
+          onNewVetVisit={() => setEditorKind('vet')}
+          onExportVetReport={exportVetPdf}
+          weatherContext={weatherContext}
+        />
+        {nav}
+        {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
+        {toast && <div className="toast" role="alert">{toast}</div>}
+      </main>
+    )
+  }
+  if (view === 'health-timeline' || view === 'life-timeline') {
     return (
       <main className="app-shell">
         <HealthTimeline
           pet={pet}
           reminders={reminders}
           growthRecords={growthRecords}
-          onBack={() => setView('care')}
+          onBack={() => setView(view === 'life-timeline' ? 'life' : 'health')}
           onSaveGrowth={addGrowth}
           onDeleteGrowth={removeGrowth}
           onExportVetReport={exportVetPdf}
@@ -365,7 +392,7 @@ export default function App() {
           pet={pet}
           memories={memories}
           weatherContext={weatherContext.state}
-          onBack={() => setView('care')}
+          onBack={() => setView('life')}
           onSave={addMemory}
           onDelete={removeMemory}
         />
@@ -428,7 +455,7 @@ export default function App() {
               setActivePet={setActivePet}
               reminders={reminders}
               voices={voices}
-              onBack={() => setView('care')}
+              onBack={() => setView('life')}
               onComplete={async (reminder, occurrence) => {
                 await recordOccurrence(reminder, occurrence, 'completed')
                 await refresh()
@@ -466,13 +493,22 @@ export default function App() {
           memories={memories}
           growthRecords={growthRecords}
           voices={voices}
-          onBack={() => setView('care')}
+          onBack={() => setView('more')}
           onExport={exportData}
           onExportVetReport={exportVetPdf}
           onImport={importData}
           notify={notify}
         />
         {toast && <div className="toast">{toast}</div>}
+        {nav}
+      </main>
+    )
+  }
+  if (view === 'guardian') {
+    return (
+      <main className="app-shell">
+        <GuardianOverviewView onNavigate={setView} />
+        {nav}
       </main>
     )
   }
@@ -481,8 +517,16 @@ export default function App() {
       <main className="app-shell">
         <EventCenterView
           pet={pet}
-          onBack={() => setView('care')}
+          onBack={() => setView('guardian')}
         />
+        {nav}
+      </main>
+    )
+  }
+  if (view === 'more') {
+    return (
+      <main className="app-shell">
+        <MoreOverviewView onNavigate={setView} />
         {nav}
       </main>
     )

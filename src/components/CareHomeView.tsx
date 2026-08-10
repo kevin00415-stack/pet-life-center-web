@@ -29,6 +29,7 @@ import type { TranslationKeys } from '../i18n/zh-TW'
 import { formatDate, formatMedicationUnit, formatTime, formatWeight } from '../i18n/formatters'
 import { WeatherContextCard } from '../features/weather/WeatherContextCard'
 import type { WeatherContextController } from '../features/weather/useWeatherContext'
+import type { View } from './BottomNav'
 
 interface CareHomeViewProps {
   pets: Pet[]
@@ -40,7 +41,7 @@ interface CareHomeViewProps {
   nextItem: { reminder: CareReminder; next?: Date } | undefined
   complete: (item: { reminder: CareReminder; next?: Date }) => Promise<void>
   snooze: (reminder: CareReminder) => Promise<void>
-  setView: (view: 'care' | 'health' | 'memories' | 'calendar' | 'settings' | 'event') => void
+  setView: (view: View) => void
   setEditorKind: (kind: ReminderKind | null) => void
   activeReminders: { reminder: CareReminder; next?: Date }[]
   todayItems: { reminder: CareReminder; next?: Date }[]

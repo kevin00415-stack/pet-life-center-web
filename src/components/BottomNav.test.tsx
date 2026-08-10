@@ -1,71 +1,50 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { BottomNav } from './BottomNav'
 
-// Mock useTranslation hook to prevent standard React state hooks from being invoked when testing the component directly as a function
 vi.mock('../i18n/translations', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const labels: Record<string, string> = {
-        navToday: '今日',
-        navJournal: '紀錄',
-        navCommunity: '社群',
-        navHealth: '健康',
-        navReminders: '提醒',
-      }
-      return labels[key] || key
-    },
-    locale: 'zh-TW',
-    changeLocale: () => {},
+    t: (key: string) => ({
+      navPrimaryAria: 'Primary navigation',
+      navToday: 'Today',
+      navLife: 'Life',
+      navHealth: 'Health',
+      navGuardian: 'Guardian',
+      navMore: 'More',
+    })[key] ?? key,
   }),
 }))
 
-describe('BottomNav Component (Server-side Markup & Interaction Verification)', () => {
-  test('renders the four P0 navigation items without the deferred community surface', () => {
-    const html = renderToStaticMarkup(
-      createElement(BottomNav, { active: 'care', onChange: () => {} })
-    )
-
-    expect(html).toContain('今日')
-    expect(html).toContain('紀錄')
-    expect(html).not.toContain('社群')
-    expect(html).toContain('健康')
-    expect(html).toContain('提醒')
+describe('BottomNav', () => {
+  test('renders the five Guardian OS primary destinations', () => {
+    const html = renderToStaticMarkup(createElement(BottomNav, { active: 'care', onChange: () => {} }))
+    for (const label of ['Today', 'Life', 'Health', 'Guardian', 'More']) expect(html).toContain(label)
   })
 
-  test('applies the active CSS class correctly on the active tab', () => {
-    const htmlCare = renderToStaticMarkup(
-      createElement(BottomNav, { active: 'care', onChange: () => {} })
-    )
-    expect(htmlCare).toContain('class="active"')
-
+  test('maps secondary routes to their highlighted primary destination', () => {
+    const cases = [
+      ['memories', 'Life'],
+      ['life-timeline', 'Life'],
+      ['health-timeline', 'Health'],
+      ['event', 'Guardian'],
+      ['settings', 'More'],
+    ] as const
+    for (const [active, label] of cases) {
+      const html = renderToStaticMarkup(createElement(BottomNav, { active, onChange: () => {} }))
+      expect(html).toContain(`class="active"`)
+      expect(html).toMatch(new RegExp(`class="active"[^>]*>[\\s\\S]*?${label}`))
+    }
   })
 
-  test('invokes onChange with correct view type when mock click events are triggered', () => {
-    const mockOnChange = vi.fn()
-    const nav = BottomNav({ active: 'care', onChange: mockOnChange })
-
-    // BottomNav returns only the four release navigation entries.
-    expect(nav.props.children).toHaveLength(4)
-
-    // Trigger simulate click callbacks
-    const buttons = nav.props.children
-
-    // Index 0: care ("今日")
-    buttons[0].props.onClick()
-    expect(mockOnChange).toHaveBeenLastCalledWith('care')
-
-    // Index 1: memories ("紀錄")
-    buttons[1].props.onClick()
-    expect(mockOnChange).toHaveBeenLastCalledWith('memories')
-
-    // Index 2: health ("健康")
-    buttons[2].props.onClick()
-    expect(mockOnChange).toHaveBeenLastCalledWith('health')
-
-    // Index 3: calendar/relax ("提醒")
-    buttons[3].props.onClick()
-    expect(mockOnChange).toHaveBeenLastCalledWith('calendar')
+  test('dispatches all five primary destinations', () => {
+    const onChange = vi.fn()
+    const nav = BottomNav({ active: 'care', onChange })
+    expect(nav.props.children).toHaveLength(5)
+    const expected = ['care', 'life', 'health', 'guardian', 'more']
+    nav.props.children.forEach((button: { props: { onClick: () => void } }, index: number) => {
+      button.props.onClick()
+      expect(onChange).toHaveBeenLastCalledWith(expected[index])
+    })
   })
 })
