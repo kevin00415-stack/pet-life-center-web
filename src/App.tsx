@@ -43,7 +43,7 @@ import {
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatMedicationUnit } from './i18n/formatters'
 import { useWeatherContext } from './features/weather/useWeatherContext'
-import { MessagesAccessView } from './components/MessagesAccessView'
+import { MessagesView } from './features/messages'
 
 function viewFromHash(hash: string): View {
   const routes: Record<string, View> = {
@@ -526,9 +526,8 @@ export default function App() {
   }
   if (view === 'messages') {
     return (
-      <main className="app-shell">
-        <MessagesAccessView onBack={() => setView('care')} />
-        {nav}
+      <main className="app-shell messages-app-shell">
+        <MessagesView onExit={() => setView('care')} />
       </main>
     )
   }

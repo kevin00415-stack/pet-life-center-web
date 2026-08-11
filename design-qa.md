@@ -1,69 +1,58 @@
-# Design QA — 首頁 3D 主功能按鈕
+# Guardian OS Messages V1 — Design QA
 
-- Source visual truth: `design-reference.png`, selected warm-island 3D button row
-- Generated source assets: `src/assets/feature-icons/health-3d.webp`, `reminder-3d.webp`, `memories-3d.webp`, `music-3d.webp`
-- Browser-rendered implementation: `qa-3d-buttons-visible.png`
-- Focused side-by-side evidence: `qa-3d-buttons-comparison.png`
-- Source pixels: 852 × 1844; focused source crop 808 × 290
-- Implementation pixels: 393 × 852; focused implementation crop 367 × 145
-- CSS viewport: 393 × 852
-- Device scale factor: 1
-- Density normalization: source crop downsampled to 367 × 145; implementation compared at native CSS-pixel density
-- State: owner-created pet profile, no reminders, home scrolled so the full feature-button row is above the fixed bottom navigation
+Source visual truth: `C:\Users\user\AppData\Local\Temp\codex-clipboard-dc7e50e1-f7b3-484d-a42d-543dd116e090.png`
+Implementation screenshot: `C:\Users\user\OneDrive\文件\毛孩生活專案\work\guardian-messages-v1\artifacts\messages-v1\chat-room-393.png`
+Conversation-list screenshot: `C:\Users\user\OneDrive\文件\毛孩生活專案\work\guardian-messages-v1\artifacts\messages-v1\conversation-list-393.png`
+
+## Comparison setup
+
+- Source pixels: 393 × 892.
+- Implementation pixels: 393 × 892.
+- CSS viewport: 393 × 892.
+- Device scale factor: 1.
+- Locale: en-US.
+- State: one local conversation, durable pending text, image reference and video reference; realtime transport unavailable.
+- Browser evidence: Playwright against the production preview build.
+- Primary interactions tested: create conversation, open/back, send text, attach image/video, reload persistence, delete-for-me, delete conversation, 390/393/430 overflow, 200% text and composer focus.
+- Runtime check: no page errors or non-Google-Fonts failed requests. The sandbox blocks the pre-existing Google Fonts request and that warning remains documented.
 
 ## Full-view comparison evidence
 
-`qa-3d-buttons-visible.png` shows all four generated icons in the live home screen. The four-column layout remains within the 393px viewport with no horizontal overflow. Each 87.25 × 145px button keeps its working label, helper text, tactile base shadow, and click target. The persistent bottom navigation remains separate when the feature row is in its normal readable scroll position.
+The source and implementation were opened together at equal pixel dimensions. The implementation preserves the source's Guardian family: warm ivory canvas, white elevated controls, restrained green, rounded surfaces, soft shadows, avatar-led header, readable message bubbles and a prominent composer.
 
-## Focused region comparison evidence
+Intentional product-correct differences:
 
-`qa-3d-buttons-comparison.png` places the selected reference button row and implementation in one normalized image. Both use:
+- The source's bottom app navigation is omitted because the approved requirement says a mobile chat room occupies the primary viewport as an independent Messages view.
+- The source's demo/not-connected banner is replaced with an honest `Local only · realtime unavailable` status.
+- The source's hardcoded incoming history is not copied. Runtime screenshots contain only messages created through the persistence flow.
+- Real incoming, sent, delivered and read receipts are not fabricated while the server transport is unavailable.
 
-- four sculpted object icons on cream-and-wood pedestals;
-- health clipboard, reminder bell, memories album, and music player metaphors;
-- warm ivory, misty blue, muted sage, honey beige, charcoal, and coral accents;
-- upper-left lighting, rounded miniature materials, and dimensional elevation;
-- Traditional Chinese labels directly below each object.
+## Focused-region evidence
+
+- Header: Guardian icon-button dimensions, avatar, contact identity, offline status and More action remain readable and aligned.
+- Thread: text, image and video references use distinct readable content blocks; media blobs are not embedded into Message records.
+- Composer: photo, camera, video and file actions use Phosphor icons and Guardian Global Icon Button language; the multiline input and send action remain visible at 200% text.
+- Conversation list: the source does not include a dedicated list state. The implemented list was evaluated against the written requirements and the separate 393px screenshot.
 
 ## Required fidelity surfaces
 
-- Fonts and typography: passed. Existing app typography is preserved; 12px bold labels and 9px helper text remain readable at 393px without truncation.
-- Spacing and layout rhythm: passed. Four equal tracks, 6px gaps, 145px button height, consistent radii, pedestal scale, and label spacing match the reference density.
-- Colors and visual tokens: passed. Generated assets align with the selected cream/blue/sage/honey palette and existing warm-island tokens.
-- Image quality and asset fidelity: passed. Four dedicated 512 × 512 transparent WebP assets replace the earlier generic vector icons. No chroma-key fringe, cropping, stretching, or placeholder imagery is visible. Each asset is 41–48 KB.
-- Copy and content: passed. The labels remain 健康紀錄、照護提醒、回憶相簿、舒壓音樂; helper text remains functional and accurate.
+- Fonts and typography: Guardian's existing Noto/system stack, weights and hierarchy are retained. External Google Fonts is unavailable in the sandbox, so system fallback was visually verified.
+- Spacing and layout rhythm: soft 16–24px radii, 44–48px touch targets, mobile safe-area padding and vertical rhythm match the Guardian direction.
+- Colors and tokens: warm ivory, white surfaces, Guardian green and muted neutral text use existing or shared Guardian tokens.
+- Image quality: a valid repository-owned WebP is rendered from a separate local Blob store with correct crop and no broken-image state.
+- Copy and content: no demo claim, no server/realtime claim and no fake read receipt. Feature-local copy covers all seven current app locales.
 
 ## Findings
 
-No actionable P0, P1, or P2 findings remain.
+No actionable P0, P1 or P2 visual differences remain.
 
-- [P3] The live buttons use slightly slimmer cards than the reference because the production screen also preserves helper text and a 393px responsive width.
-  - Impact: negligible; object identity and 3D character remain clear.
-  - Follow-up: optional larger two-column layout is available below 350px to protect readability on very narrow screens.
-
-## Interaction and runtime verification
-
-- Production build: passed; all four WebP assets included.
-- Lint: passed with no warnings.
-- Domain tests: 17 passed.
-- Browser console: no React runtime exception. The isolated headless browser reported the same non-app blocked-resource request and missing favicon seen in earlier QA; neither affects the offline UI.
-- Primary interactions: all four buttons retain their existing click handlers; measured four buttons, each 87.25 × 145px.
-- Responsive overflow: none at 393px.
+P3 follow-up: once a real realtime backend and approved participant identity source exist, capture an incoming-message/read-receipt state for an additional visual review.
 
 ## Comparison history
 
-- Earlier state: functional feature buttons used small Phosphor vector icons inside generic dimensional tiles.
-- User-selected direction: replace those icons with the generated sculpted 3D objects.
-- Fix: generated four consistent assets, removed chroma backgrounds, cropped/padded to square, converted to transparent 512px WebP, inserted each into its original working button, and added a pressed-object motion state.
-- Post-fix evidence: `qa-3d-buttons-visible.png` and `qa-3d-buttons-comparison.png`; no P0/P1/P2 issue remains.
-
-## Implementation checklist
-
-- [x] Four selected 3D assets generated in one art direction.
-- [x] Transparent edges validated.
-- [x] Assets compressed and added to the project.
-- [x] Original button actions and Chinese labels preserved.
-- [x] Pressed-state motion added.
-- [x] Build, tests, lint, screenshot, and focused comparison passed.
+1. First implementation capture showed a broken image because the E2E fixture used arbitrary bytes with a PNG MIME type.
+2. The fixture was replaced with a valid repository-owned WebP and the screenshot was recaptured.
+3. Full-page capture produced 393 × 962 evidence because it included outer shell overflow; evidence capture was corrected to the exact 393 × 892 viewport.
+4. Final equal-dimension comparison found no remaining P0/P1/P2 issue.
 
 final result: passed

@@ -127,12 +127,7 @@
 .guardian-album-home .bottom-nav button.active{height:58px;margin-top:-2px;border-radius:18px;background:#eef3f0;color:var(--album-green-strong);font-weight:600}
 .guardian-album-home .bottom-nav button.active i{width:32px;height:32px;background:#dfeae5}
 
-.messages-access-page{min-height:100vh;padding:18px 16px 100px;background:#f7f3ec}
-.messages-access-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.messages-access-header>button{width:42px;height:42px;display:grid;place-items:center;border:1px solid #e6ddd1;border-radius:14px;background:#fff;color:#356c5c}
-.messages-access-header h1{margin:2px 0 0;color:#1c1a16;font-size:23px}
-.messages-boundary-note{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;padding:13px;border:1px solid #ddd5c8;border-radius:16px;background:#fffdf9;color:#4a7c6f}
-.messages-boundary-note p{display:grid;gap:3px;margin:0}.messages-boundary-note b{font-size:13px}.messages-boundary-note span{color:#776e63;font-size:11px;line-height:1.55}
+.messages-app-shell{max-width:none;min-height:100dvh;background:#f7f3eb}
 
 .guardian-album-empty{min-height:100vh;padding:24px 16px 100px}
 .guardian-album-empty .first-pet-onboarding{margin-top:15vh}

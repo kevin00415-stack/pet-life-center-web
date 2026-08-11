@@ -4,7 +4,7 @@ import { communityService } from './community-service'
 import { TopicCard } from './components/TopicCard'
 import { BroadcastCard } from './components/BroadcastCard'
 import { EventCard } from './components/EventCard'
-import { PrivateChatView } from './components/PrivateChatView'
+import { MessagesLaunchCard } from '../features/messages'
 import { CommunityTabs } from './components/CommunityTabs'
 import { alternateLocale, useTranslation } from '../i18n/translations'
 import { mockUnreadChat, mockTopics, mockBroadcasts, mockEvents } from './community-data'
@@ -192,7 +192,7 @@ export default function CommunityHome({ onBack }: CommunityHomeProps) {
             )}
 
             {activeTab === 'chat' && (
-              <PrivateChatView isMock={true} />
+              <MessagesLaunchCard />
             )}
           </>
         )}

@@ -60,9 +60,9 @@ test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', asy
   }
 
   await page.getByTestId('home-messages').click()
-  await expect(page.getByTestId('messages-access-page')).toBeVisible()
-  await expect(page.getByRole('note').getByText(/security testing|安全測試/i)).toBeVisible()
-  await page.locator('.messages-access-header > button').click()
+  await expect(page.getByTestId('messages-conversation-list')).toBeVisible()
+  await expect(page.getByText(/local only|僅本機/i)).toBeVisible()
+  await page.locator('.messages-topbar > button').first().click()
 
   await page.getByTestId('home-scan').click()
   await expect(page.getByText('Guardian Motion Scanner')).toBeVisible()
