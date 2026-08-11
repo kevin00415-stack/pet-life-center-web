@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   ArrowSquareOut,
   BellRinging,
@@ -81,15 +81,24 @@ export function HealthOverviewView({ onNavigate, onNewVetVisit, onExportVetRepor
   </Overview>
 }
 
-export function GuardianOverviewView({ onNavigate }: { onNavigate: Navigate }) {
+export function GuardianOverviewView({ onOpenEvent, focus }: { onNavigate?: Navigate; onOpenEvent?: (mode: 'record' | 'media') => void; focus?: 'scanner' }) {
   const { t } = useTranslation()
+  const scannerGate = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (focus !== 'scanner') return
+    const frame = window.requestAnimationFrame(() => {
+      scannerGate.current?.focus({ preventScroll: true })
+      scannerGate.current?.scrollIntoView({ block: 'center' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [focus])
   return <Overview section="guardian" title={t('navGuardian')}>
     <div className="ia-action-grid">
-      <FeatureAction icon={<ShieldCheck size={24} />} title={t('abnormalCenter')} detail={t('abnormalCenterDesc')} onClick={() => onNavigate('event')} testId="guardian-event-center" />
-      <FeatureAction icon={<Camera size={24} />} title={t('eventRecord')} detail={t('eventSafetyBody')} onClick={() => onNavigate('event')} testId="guardian-emergency-recording" />
+      <FeatureAction icon={<ShieldCheck size={24} />} title={t('eventRecord')} detail={t('abnormalCenterDesc')} onClick={() => onOpenEvent?.('record')} testId="guardian-event-center" />
+      <FeatureAction icon={<Camera size={24} />} title={t('eventEvidence')} detail={t('eventSafetyBody')} onClick={() => onOpenEvent?.('media')} testId="guardian-emergency-recording" />
     </div>
     <section className="ia-future" aria-label={t('iaFutureGate')}>
-      <article aria-disabled="true"><WarningCircle size={22} /><div><b>Guardian Motion Scanner</b><small>{t('iaFutureGate')}</small></div><em>RESEARCH ONLY</em></article>
+      <article ref={scannerGate} tabIndex={-1} data-testid="guardian-scanner-research-gate" aria-disabled="true"><WarningCircle size={22} /><div><b>Guardian Motion Scanner</b><small>{t('iaFutureGate')}</small></div><em>RESEARCH ONLY</em></article>
       <article aria-disabled="true"><WarningCircle size={22} /><div><b>Lost Pet / BLE / GPS</b><small>{t('iaFutureGate')}</small></div><em>PLANNED</em></article>
     </section>
   </Overview>

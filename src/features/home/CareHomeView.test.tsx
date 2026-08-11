@@ -27,11 +27,10 @@ function props(overrides: Record<string, unknown> = {}) {
     activePet: pet.id,
     setActivePet: () => {},
     setEditingPet: () => {},
-    customHomeCover: '',
     nextItem: undefined,
     complete: async () => {},
     snooze: async () => {},
-    setView: () => {},
+    navigateHomeEntry: () => {},
     setEditorKind: () => {},
     activeReminders: [],
     todayItems: [],
@@ -53,6 +52,8 @@ function props(overrides: Record<string, unknown> = {}) {
     growthRecords: [],
     reminders: [],
     memories: [],
+    media: [],
+    onAddAlbumFiles: async () => {},
     nav: null,
     weatherContext: idleWeatherContext,
     ...overrides,
@@ -60,7 +61,7 @@ function props(overrides: Record<string, unknown> = {}) {
 }
 
 describe('Guardian Album Home v11', () => {
-  test('renders the Figma hierarchy and all eight launch entries', () => {
+  test('renders the Guardian hierarchy and all eight launch entries', () => {
     const html = renderToStaticMarkup(createElement(CareHomeView, props()))
     expect(html).toContain('class="album-hero"')
     expect(html).toContain('album-snapshot-section')
@@ -89,14 +90,22 @@ describe('Guardian Album Home v11', () => {
     expect(html).toContain('<strong>6.5')
   })
 
-  test('shows pet switching controls only when multiple pets exist', () => {
+  test('uses arrows for album media and keeps pet switching on named dots', () => {
     const single = renderToStaticMarkup(createElement(CareHomeView, props()))
     expect(single).not.toContain('album-pet-arrow')
 
     const second: Pet = { ...pet, id: 'pet-2', name: 'Nana' }
     const multiple = renderToStaticMarkup(createElement(CareHomeView, props({ pets: [pet, second] })))
-    expect(multiple).toContain('album-pet-arrow previous')
-    expect(multiple).toContain('album-pet-arrow next')
+    expect(multiple).not.toContain('album-pet-arrow')
     expect(multiple).toContain('aria-label="Nana"')
+
+    const media = [
+      { id: 'one', metadata: { id: 'one', petId: pet.id, createdAt: 2, type: 'photo' as const, mimeType: 'image/png', fileName: 'one.png', fileSize: 1, source: 'gallery' as const, context: 'album', entityType: 'pet-album', entityId: pet.id }, blob: new Blob(['1'], { type: 'image/png' }) },
+      { id: 'two', metadata: { id: 'two', petId: pet.id, createdAt: 1, type: 'photo' as const, mimeType: 'image/png', fileName: 'two.png', fileSize: 1, source: 'gallery' as const, context: 'album', entityType: 'pet-album', entityId: pet.id }, blob: new Blob(['2'], { type: 'image/png' }) },
+    ]
+    const album = renderToStaticMarkup(createElement(CareHomeView, props({ media })))
+    expect(album).toContain('album-pet-arrow previous')
+    expect(album).toContain('album-pet-arrow next')
+    expect(album).toContain('1 / 2')
   })
 })

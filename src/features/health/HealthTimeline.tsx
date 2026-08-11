@@ -13,6 +13,7 @@ type Props = {
   reminders: CareReminder[]
   growthRecords: GrowthRecord[]
   memories: MemoryEntry[]
+  initialGrowthMode?: 'new'
   onBack: () => void
   onSaveGrowth: (record: GrowthRecord) => Promise<void>
   onDeleteGrowth: (record: GrowthRecord) => Promise<void>
@@ -36,6 +37,7 @@ export default function HealthTimeline({
   reminders,
   growthRecords,
   memories,
+  initialGrowthMode,
   onBack,
   onSaveGrowth,
   onDeleteGrowth,
@@ -270,7 +272,7 @@ export default function HealthTimeline({
 
       {/* Embedded Weight tracker form */}
       <div style={{ marginBottom: '24px' }}>
-        <GrowthTracker pet={pet} records={growthRecords} onSave={onSaveGrowth} onDelete={onDeleteGrowth} />
+        <GrowthTracker pet={pet} records={growthRecords} initialMode={initialGrowthMode} onSave={onSaveGrowth} onDelete={onDeleteGrowth} />
       </div>
 
       {/* Timeline Dynamic category filters */}

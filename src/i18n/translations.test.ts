@@ -83,9 +83,9 @@ describe('Guardian seven-language i18n contract', () => {
     expect(locales.map(alternateLocale)).toEqual(['zh-CN', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR', 'zh-TW'])
   })
 
-  test('preserves the 947-key release baseline and adds navigation IA and Today UI keys in every locale', () => {
+  test('preserves the release baseline and includes navigation, Today UI, Weather, and Album keys in every locale', () => {
     const canonicalKeys = Object.keys(translationDictionaries['zh-TW']).sort()
-    expect(canonicalKeys).toHaveLength(964)
+    expect(canonicalKeys).toHaveLength(982)
 
     for (const locale of locales) {
       const dictionary = translationDictionaries[locale]
@@ -129,7 +129,7 @@ describe('Guardian seven-language i18n contract', () => {
 
     for (const [file, variable] of files) {
       const names = dictionaryPropertyNames(file, variable)
-      expect(names, file).toHaveLength(964)
+      expect(names, file).toHaveLength(982)
       expect(new Set(names).size, file).toBe(names.length)
     }
   })

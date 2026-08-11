@@ -1,5 +1,6 @@
 export { EnvironmentSnapshotView } from './EnvironmentSnapshotView'
 export { WeatherContextCard } from './WeatherContextCard'
+export { WeatherContextPage } from './WeatherContextPage'
 export { createEnvironmentSnapshot } from './weather-context'
 export type { WeatherContextState } from './weather-types'
 export type { WeatherContextController } from './useWeatherContext'

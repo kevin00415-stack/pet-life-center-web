@@ -74,7 +74,8 @@ test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', asy
   await page.locator('.bottom-nav button').first().click()
 
   await page.getByTestId('home-medical').click()
-  await expect(page.locator('[data-section="health"]')).toBeVisible()
+  await expect(page).toHaveURL(/#\/medical$/)
+  await expect(page.getByTestId('medical-unavailable-view')).toBeVisible()
   await page.locator('.bottom-nav button').first().click()
 
   await expect(page.locator('.guardian-album-home')).toBeVisible()

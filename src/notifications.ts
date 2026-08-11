@@ -12,6 +12,7 @@ const kindTranslationKeys: Record<CareReminder['kind'], TranslationKeys> = {
   vet: 'kindVet',
   vaccine: 'kindVaccine',
   care: 'kindCare',
+  other: 'speciesOther',
 }
 
 function getSafeNotificationSound(sound: CareReminder['sound']): string | undefined {

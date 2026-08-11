@@ -1,4 +1,4 @@
-export type ReminderKind = 'medication' | 'feeding' | 'vet' | 'vaccine' | 'care'
+export type ReminderKind = 'medication' | 'feeding' | 'vet' | 'vaccine' | 'care' | 'other'
 export type RepeatRule = 'once' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'
 
 export type Pet = {
@@ -13,6 +13,7 @@ export type Pet = {
   coverPhoto?: Blob
   coverMimeType?: string
   coverPosition?: { x: number; y: number; zoom: number }
+  coverMediaId?: string
   microchipNumber?: string
   microchipStatus?: string
   lastScanDate?: string
@@ -94,8 +95,8 @@ export type CareReminder = {
   createdAt: number
 }
 
-export const kindLabels: Record<ReminderKind, string> = { medication: '吃藥', feeding: '吃飯', vet: '看醫生', vaccine: '疫苗', care: '日常護照' }
-export const kindIcons: Record<ReminderKind, string> = { medication: '＋', feeding: '♨', vet: '✚', vaccine: '◇', care: '♡' }
+export const kindLabels: Record<ReminderKind, string> = { medication: '吃藥', feeding: '吃飯', vet: '看醫生', vaccine: '疫苗', care: '日常護照', other: '其他' }
+export const kindIcons: Record<ReminderKind, string> = { medication: '＋', feeding: '♨', vet: '✚', vaccine: '◇', care: '♡', other: '•' }
 export const repeatLabels: Record<RepeatRule, string> = { once: '單次', daily: '每天', weekly: '每週', monthly: '每月', quarterly: '每季', yearly: '每年' }
 
 export function localDateKey(date = new Date()) {
