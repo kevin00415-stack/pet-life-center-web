@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from 'react'
 import './App.css'
+import './guardian-color-system.css'
 import { ReminderCenterView, ReminderEditor } from './features/reminders'
 import { openVetReport, VetVisitPanel } from './features/vet'
 import { HealthTimeline } from './features/health'

@@ -1,0 +1,178 @@
+/* Guardian OS global color layer. Today / Guardian Album Home is the palette source. */
+:root{
+  --ink:var(--guardian-color-ink);
+  --muted:var(--guardian-color-muted);
+  --brand:var(--guardian-color-brand);
+  --brand-dark:var(--guardian-color-brand-strong);
+  --line:var(--guardian-color-line);
+  --white:var(--guardian-color-surface);
+  --cream:var(--guardian-color-surface-muted);
+}
+
+html,body,#root{background:var(--guardian-color-canvas);color:var(--guardian-color-ink)}
+.app-shell{background:var(--guardian-color-canvas);color:var(--guardian-color-ink)}
+
+/* Shared type hierarchy */
+.ia-header h1,.timeline-header h1,.messages-access-header h1,
+.section-title h2,.settings-title h2,.timeline-month h2,
+.event-center-container h1,.event-center-container h2,
+.reminder-center-container h1,.senior-care-container h1,
+.visual-comparison-container h1,.relax-page h1,.relax-page h2,
+.community-home-page h1,.community-home-page h2,.group-detail-view h1,.group-detail-view h2{
+  color:var(--guardian-color-ink)!important;
+}
+.ia-header p,.timeline-header p,.messages-boundary-note span,
+.g-action-tile__copy small,.backup-explain,.settings-footer,
+.reminder-center-container p,.event-center-container p{
+  color:var(--guardian-color-muted)!important;
+}
+.eyebrow,.ia-header .eyebrow,.timeline-header .eyebrow,
+.event-center-container header span,.reminder-center-container header span{
+  color:var(--guardian-color-medical)!important;
+}
+
+/* Page canvases */
+.messages-access-page,.timeline-page,.reminder-center-container,
+.event-center-container,.senior-care-container,.visual-comparison-container,
+.calendar-page,.memories-page,.settings-page,.ia-page,.relax-page,
+.community-home-page,.group-detail-view{
+  background:var(--guardian-color-canvas)!important;
+  color:var(--guardian-color-ink)!important;
+}
+
+/* Main product surfaces */
+.ia-action,.ia-future article,.messages-boundary-note,.settings-block,
+.calendar-card,.selected-schedule,.memory-card,.upgraded-diary-card,
+.visual-logger-container,.journal-fieldset,.timeline-empty,
+.reminder-center-container article,.event-center-container article,
+.senior-care-container article,.visual-comparison-container article{
+  border-color:var(--guardian-color-line)!important;
+  background-color:var(--guardian-color-surface)!important;
+  color:var(--guardian-color-ink)!important;
+}
+.relax-controls,.track-section,.track-list>button,
+.community-home-page .cozy-editor-card,.group-detail-view .cozy-editor-card,
+.private-chat-placeholder-card,.senior-care-container section,
+.visual-comparison-container section,.timeline-card{
+  border-color:var(--guardian-color-line)!important;
+  background-color:var(--guardian-color-surface)!important;
+  color:var(--guardian-color-ink)!important;
+}
+.relax-note,.track-list small,.community-home-page p,
+.group-detail-view p,.private-chat-placeholder-card{
+  color:var(--guardian-color-muted)!important;
+}
+.ia-future article,.journal-fieldset,.data-counts>div,.privacy-note,
+.calendar-empty,.visit-empty{
+  background-color:var(--guardian-color-surface-muted)!important;
+}
+
+/* Shared controls and selected states */
+.bottom-nav{
+  background:color-mix(in srgb,var(--guardian-color-surface) 95%,transparent)!important;
+  border-color:var(--guardian-color-line)!important;
+  box-shadow:0 -10px 30px rgba(85,69,50,.10)!important;
+}
+.bottom-nav button{color:var(--guardian-color-muted)!important}
+.bottom-nav button.active{
+  background:var(--guardian-color-brand-soft)!important;
+  color:var(--guardian-color-brand-strong)!important;
+}
+.bottom-nav button.active i{background:color-mix(in srgb,var(--guardian-color-brand-soft) 72%,var(--guardian-color-brand) 28%)!important}
+.bottom-nav .primary-add i{background:var(--guardian-color-brand)!important;color:#fff!important}
+
+button.active,[aria-selected='true'],.selected{
+  border-color:color-mix(in srgb,var(--guardian-color-brand) 42%,var(--guardian-color-line))!important;
+}
+.filters button.active,.segmented button.active,.kind-picker button.active,
+.sound-options button.active,.mood-picker button.active,.logger-options button.active,
+.timer-options button.active,.track-list>button.active,.timeline-filters button.active{
+  background:var(--guardian-color-brand-soft)!important;
+  color:var(--guardian-color-brand-strong)!important;
+}
+
+/* Semantic icon tile mapping */
+.ia-action>i,.g-tone--active .g-action-tile__icon,
+.g-action-tile.is-selected .g-action-tile__icon{
+  background:var(--guardian-color-brand-soft)!important;
+  color:var(--guardian-color-brand-strong)!important;
+}
+.g-tone--medical .g-action-tile__icon,.quick-grid i.medication,
+.quick-grid i.vet,.quick-grid i.vaccine,.kind-icon,
+.album-snapshot-card .medication,.album-care-card .medication,
+.visit-date>i,.stock-list article>div:first-child>i{
+  background-color:var(--guardian-color-medical-soft)!important;
+  color:var(--guardian-color-medical)!important;
+}
+.g-tone--danger .g-action-tile__icon,.g-icon-button.g-tone--danger,
+.danger-pill,.field-error{
+  background-color:var(--guardian-color-danger-soft)!important;
+  color:var(--guardian-color-danger)!important;
+}
+.g-tone--message .g-action-tile__icon,.g-tone--info .g-action-tile__icon{
+  background:var(--guardian-color-message-soft)!important;
+  color:var(--guardian-color-message)!important;
+}
+.g-tone--memory .g-action-tile__icon{
+  background:var(--guardian-color-memory-soft)!important;
+  color:var(--guardian-color-memory)!important;
+}
+.album-snapshot-card .water,.album-care-card .water,
+.quick-grid i.water,.weather-context-icon,.environment-context-heading svg{
+  background-color:var(--guardian-color-water-soft)!important;
+  color:var(--guardian-color-water)!important;
+}
+
+/* Forms and compact surfaces */
+.editor-sheet,.editor-sheet input,.editor-sheet select,.editor-sheet textarea,
+.settings-page select,.messages-access-header>button,
+.environment-context-card,.environment-location-search input{
+  border-color:var(--guardian-color-line)!important;
+  background-color:var(--guardian-color-surface)!important;
+  color:var(--guardian-color-ink)!important;
+}
+.editor-sheet .close{background:var(--guardian-color-surface-muted)!important;color:var(--guardian-color-muted)!important}
+.local-status{background:linear-gradient(145deg,var(--guardian-color-brand-strong),var(--guardian-color-brand))!important}
+.test-notification,.settings-backup button+button{
+  border-color:var(--guardian-color-line)!important;
+  background:var(--guardian-color-brand-soft)!important;
+  color:var(--guardian-color-brand-strong)!important;
+}
+.settings-backup button,.save-reminder,.timeline-export{
+  background:var(--guardian-color-brand)!important;
+  color:#fff!important;
+}
+.subpage-header>button,.timeline-header>button,.back-btn,
+.timer-options button,.track-list>button,.community-home-page button,
+.group-detail-view button{
+  border-color:var(--guardian-color-line)!important;
+}
+.offline-pill,.moderator-badge-placeholder{
+  background:var(--guardian-color-brand-soft)!important;
+  color:var(--guardian-color-brand-strong)!important;
+}
+.unread-badge-placeholder{
+  background:var(--guardian-color-danger)!important;
+  color:#fff!important;
+}
+
+/* Disabled / planned / research states keep their status and only share palette. */
+[aria-disabled='true'],button:disabled,.is-disabled{
+  color:var(--guardian-color-disabled)!important;
+}
+.ia-future article,.research-only,.planned{
+  border-color:var(--guardian-color-line)!important;
+  background:var(--guardian-color-surface-muted)!important;
+  color:var(--guardian-color-muted)!important;
+}
+
+/* Hero/media overlays intentionally retain translucent dark surfaces and white text. */
+.guardian-album-home{
+  --album-canvas:var(--guardian-color-canvas);
+  --album-surface:var(--guardian-color-canvas);
+  --album-card:var(--guardian-color-surface);
+  --album-ink:var(--guardian-color-ink);
+  --album-muted:var(--guardian-color-muted);
+  --album-green:var(--guardian-color-brand);
+  --album-green-strong:var(--guardian-color-brand-strong);
+}
