@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   deletePetData,
   savePet,
@@ -19,6 +19,28 @@ import {
   saveMediaItem,
 } from './device-store'
 import type { Pet, CareReminder, VoiceClip, MemoryEntry } from './domain'
+
+const messageStoreState = vi.hoisted(() => ({
+  backup: { format: 'guardian-messages-backup', version: 1, exportedAt: '2026-08-11T00:00:00.000Z', conversations: [], messages: [], media: [] } as any,
+  failNextRestore: false,
+}))
+
+vi.mock('./features/messages/storage/IndexedDbMessageStorage', () => ({
+  IndexedDbMessageStorage: class {
+    async exportBackup() { return messageStoreState.backup }
+    async restoreBackup(backup: any) {
+      if (messageStoreState.failNextRestore) {
+        messageStoreState.failNextRestore = false
+        throw new Error('injected-messages-restore-failure')
+      }
+      messageStoreState.backup = backup
+    }
+  },
+}))
+
+function emptyMessagesBackup() {
+  return { format: 'guardian-messages-backup', version: 1, exportedAt: '2026-08-11T00:00:00.000Z', conversations: [], messages: [], media: [] }
+}
 
 // --- In-Memory Mock of IndexedDB for Node / Vitest Environment ---
 const mockStores: Record<string, Map<any, any>> = {
@@ -140,6 +162,11 @@ describe('Phase 0 Core Robustness Tests', () => {
     Object.values(mockStores).forEach((store) => store.clear())
   })
 
+  beforeEach(() => {
+    messageStoreState.backup = emptyMessagesBackup()
+    messageStoreState.failNextRestore = false
+  })
+
   it('deleting a pet removes its associated voice clips from the voices store', async () => {
     // Setup Pet, Reminder, and its Voice Clip
     const pet: Pet = { id: 'pet-test-1', name: '哈吉', avatar: '🐶', species: 'dog' }
@@ -236,7 +263,7 @@ describe('Phase 0 Core Robustness Tests', () => {
     await savePet({ id: 'pet-backup-roundtrip', name: 'Backup Pet', avatar: 'pet', species: 'cat' })
     const backup = await createBackup()
 
-    expect(JSON.parse(backup)).toMatchObject({ version: 6, abnormalEvents: { 'pet-backup-roundtrip': [] } })
+    expect(JSON.parse(backup)).toMatchObject({ version: 7, abnormalEvents: { 'pet-backup-roundtrip': [] }, messages: { format: 'guardian-messages-backup', version: 1 } })
 
     Object.values(mockStores).forEach((store) => store.clear())
     await restoreBackup(backup)
@@ -281,6 +308,62 @@ describe('Phase 0 Core Robustness Tests', () => {
     expect((await loadGrowthRecords()).map((item) => item.id)).toEqual(['growth-complete'])
     expect((await loadAllMedia()).map((item) => item.id)).toEqual(['media-complete'])
     expect(JSON.parse(localStorage.getItem(`maohai-abnormal-events-${pet.id}`) || '[]')).toEqual([abnormalEvent])
+  })
+
+  it('backs up and restores conversations, participant metadata, message state and attachment binary through the main contract', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
+    const conversation = {
+      id: 'conversation-backup', participantIds: ['owner', 'contact:vet'], displayName: 'Dr. Lee', avatarLabel: 'DL', contactStatus: 'offline',
+      createdAt: 10, updatedAt: 30, lastMessageId: 'message-image', unreadCount: 1, muted: true, pinned: false,
+    }
+    const messages = [
+      { id: 'message-pending', conversationId: conversation.id, senderId: 'owner', type: 'text', text: 'Pending care note', createdAt: 20, status: 'pending' },
+      { id: 'message-image', conversationId: conversation.id, senderId: 'contact:vet', type: 'image', mediaRefId: 'message-media', createdAt: 30, sentAt: 31, deliveredAt: 32, readAt: 33, status: 'read' },
+      { id: 'message-deleted', conversationId: conversation.id, senderId: 'owner', type: 'text', text: 'Deleted locally', createdAt: 15, status: 'failed', deletedAt: 40 },
+    ]
+    const blob = new Blob(['image'], { type: 'image/png' })
+    messageStoreState.backup = {
+      format: 'guardian-messages-backup', version: 1, exportedAt: '2026-08-11T01:00:00.000Z', conversations: [conversation], messages,
+      media: [{ reference: { id: 'message-media', conversationId: conversation.id, kind: 'image', fileName: 'care.png', mimeType: 'image/png', size: blob.size, transferStatus: 'local', createdAt: 30 }, blob }],
+    }
+
+    const backup = await createBackup()
+    const serialized = JSON.parse(backup)
+    expect(serialized).toMatchObject({ version: 7, messages: { conversations: [conversation], messages } })
+    expect(serialized.messages.media[0].blob).toMatch(/^data:image\/png;base64,/)
+
+    messageStoreState.backup = emptyMessagesBackup()
+    await restoreBackup(backup)
+
+    expect(messageStoreState.backup.conversations).toEqual([conversation])
+    expect(messageStoreState.backup.messages).toEqual(messages)
+    expect(messageStoreState.backup.media[0].reference).toMatchObject({ id: 'message-media', transferStatus: 'local' })
+    expect(await messageStoreState.backup.media[0].blob.text()).toBe('image')
+  })
+
+  it('preserves Messages when restoring a v6 backup that cannot represent them', async () => {
+    messageStoreState.backup = { ...emptyMessagesBackup(), conversations: [{ id: 'legacy-preserved' }] }
+    await restoreBackup(JSON.stringify({ format: 'maohai-care-backup', version: 6, pets: [], reminders: [], voices: [], memories: [], growth: [], media: [], abnormalEvents: {} }))
+    expect(messageStoreState.backup.conversations).toEqual([{ id: 'legacy-preserved' }])
+  })
+
+  it('rolls back main and Messages snapshots when the Messages restore write fails', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    localStorage.clear()
+    await savePet({ id: 'pet-before-messages-failure', name: 'Safe', avatar: 'pet', species: 'dog' })
+    const safeConversation = { id: 'safe-message-state', participantIds: ['owner', 'contact:safe'], displayName: 'Safe', avatarLabel: 'S', createdAt: 1, updatedAt: 1, unreadCount: 0, muted: false, pinned: false }
+    messageStoreState.backup = { ...emptyMessagesBackup(), conversations: [safeConversation] }
+    const target = JSON.parse(await createBackup())
+    target.pets = [{ id: 'pet-after-messages-failure', name: 'Unsafe', avatar: 'pet', species: 'cat' }]
+    target.abnormalEvents = { 'pet-after-messages-failure': [] }
+    target.messages = emptyMessagesBackup()
+    messageStoreState.failNextRestore = true
+
+    await expect(restoreBackup(JSON.stringify(target))).rejects.toThrow('injected-messages-restore-failure')
+    expect(await loadPets()).toContainEqual(expect.objectContaining({ id: 'pet-before-messages-failure' }))
+    expect((await loadPets()).some((pet) => pet.id === 'pet-after-messages-failure')).toBe(false)
+    expect(messageStoreState.backup.conversations).toEqual([safeConversation])
   })
 
   it('restoring a backup clears existing data', async () => {
@@ -497,6 +580,28 @@ describe('device backup validation', () => {
       pets: [{ id: 'pet-missing-coverage', name: 'Missing', avatar: 'pet', species: 'dog' }],
       reminders: [], voices: [], memories: [], growth: [], media: [], abnormalEvents: {},
     }))).toThrow('invalid-backup')
+  })
+
+  it('rejects an incomplete v7 payload that omits Messages coverage', () => {
+    expect(() => decodeBackupPayload(JSON.stringify({
+      format: 'maohai-care-backup', version: 7, pets: [], reminders: [], voices: [], memories: [], growth: [], media: [], abnormalEvents: {},
+    }))).toThrow('invalid-backup')
+  })
+
+  it('rejects malformed Messages references before replacing active data', async () => {
+    Object.values(mockStores).forEach((store) => store.clear())
+    await savePet({ id: 'pet-safe-messages-corrupt', name: 'Safe', avatar: 'pet', species: 'dog' })
+    const malformed = {
+      format: 'maohai-care-backup', version: 7, pets: [], reminders: [], voices: [], memories: [], growth: [], media: [], abnormalEvents: {},
+      messages: {
+        format: 'guardian-messages-backup', version: 1, exportedAt: '2026-08-11T00:00:00.000Z',
+        conversations: [{ id: 'conversation-bad', participantIds: ['owner', 'contact'], displayName: 'Bad', avatarLabel: 'B', createdAt: 1, updatedAt: 1, unreadCount: 0, muted: false, pinned: false }],
+        messages: [{ id: 'message-bad', conversationId: 'conversation-bad', senderId: 'owner', type: 'image', mediaRefId: 'missing-media', createdAt: 1, status: 'pending' }],
+        media: [],
+      },
+    }
+    await expect(restoreBackup(JSON.stringify(malformed))).rejects.toThrow('invalid-backup')
+    expect(await loadPets()).toContainEqual(expect.objectContaining({ id: 'pet-safe-messages-corrupt' }))
   })
 
   it('rejects a backup whose required reminders collection is malformed', () => {

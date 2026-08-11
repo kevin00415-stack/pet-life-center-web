@@ -15,10 +15,10 @@ describe('Guardian OS information architecture hubs', () => {
     }
   })
 
-  test('Guardian keeps Scanner and Tracking informational and disabled', () => {
-    const html = renderToStaticMarkup(createElement(GuardianOverviewView, { onNavigate: vi.fn() }))
+  test('Guardian exposes record and evidence routes while keeping Scanner and Tracking disabled', () => {
+    const html = renderToStaticMarkup(createElement(GuardianOverviewView, { onOpenEvent: vi.fn() }))
     expect(html).toContain('data-testid="guardian-event-center"')
-    expect(html).not.toContain('data-testid="guardian-emergency-recording"')
+    expect(html).toContain('data-testid="guardian-emergency-recording"')
     expect(html).toContain('Guardian Motion Scanner')
     expect(html).toContain('Lost Pet / BLE / GPS')
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(2)

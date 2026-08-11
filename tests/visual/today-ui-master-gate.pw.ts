@@ -16,7 +16,7 @@ async function assertNoHorizontalOverflow(page: import('@playwright/test').Page,
 test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-390-en-US', 'One deterministic browser run covers the required widths')
   await page.addInitScript(() => localStorage.setItem('maohai-app-locale', 'en-US'))
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
 
   const create = page.locator('.first-pet-onboarding').getByRole('button')
   if (await create.count()) {
@@ -60,9 +60,9 @@ test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', asy
   }
 
   await page.getByTestId('home-messages').click()
-  await expect(page.getByTestId('messages-access-page')).toBeVisible()
-  await expect(page.getByRole('note').getByText(/security testing|安全測試/i)).toBeVisible()
-  await page.locator('.messages-access-header > button').click()
+  await expect(page.getByTestId('messages-conversation-list')).toBeVisible()
+  await expect(page.getByRole('status')).toContainText(/local only|僅本機/i)
+  await page.locator('.messages-topbar > button').first().click()
 
   await page.getByTestId('home-scan').click()
   await expect(page.getByText('Guardian Motion Scanner')).toBeVisible()
@@ -74,7 +74,8 @@ test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', asy
   await page.locator('.bottom-nav button').first().click()
 
   await page.getByTestId('home-medical').click()
-  await expect(page.locator('[data-section="health"]')).toBeVisible()
+  await expect(page).toHaveURL(/#\/medical$/)
+  await expect(page.getByTestId('medical-unavailable-view')).toBeVisible()
   await page.locator('.bottom-nav button').first().click()
 
   await expect(page.locator('.guardian-album-home')).toBeVisible()

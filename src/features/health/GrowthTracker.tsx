@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PencilSimple, PlusCircle } from '@phosphor-icons/react'
 import type { GrowthRecord, Pet } from '../../domain'
 import { localDateKey } from '../../domain'
@@ -6,12 +6,15 @@ import { interpolate, useTranslation } from '../../i18n/translations'
 import { formatDate, formatNumber, formatWeight } from '../../i18n/formatters'
 import { growthRecordFromForm } from './growth-record'
 
-type Props = { pet?: Pet; records: GrowthRecord[]; onSave: (record: GrowthRecord) => Promise<void>; onDelete: (record: GrowthRecord) => Promise<void> }
+type Props = { pet?: Pet; records: GrowthRecord[]; initialMode?: 'new'; onSave: (record: GrowthRecord) => Promise<void>; onDelete: (record: GrowthRecord) => Promise<void> }
 
-export default function GrowthTracker({ pet, records, onSave, onDelete }: Props) {
+export default function GrowthTracker({ pet, records, initialMode, onSave, onDelete }: Props) {
   const { t, locale } = useTranslation()
   const [editing, setEditing] = useState<GrowthRecord | 'new' | null>(null)
   const [saving, setSaving] = useState(false)
+  useEffect(() => {
+    if (initialMode === 'new') setEditing('new')
+  }, [initialMode])
   const sorted = useMemo(() => records.filter((record) => record.petId === pet?.id).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt), [records, pet?.id])
   const recent = sorted.slice(-12)
   const latest = sorted.at(-1)

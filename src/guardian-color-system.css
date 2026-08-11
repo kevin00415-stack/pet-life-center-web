@@ -13,7 +13,7 @@ html,body,#root{background:var(--guardian-color-canvas);color:var(--guardian-col
 .app-shell{background:var(--guardian-color-canvas);color:var(--guardian-color-ink)}
 
 /* Shared type hierarchy */
-.ia-header h1,.timeline-header h1,.messages-access-header h1,
+.ia-header h1,.timeline-header h1,.messages-topbar h1,.chat-topbar h1,
 .section-title h2,.settings-title h2,.timeline-month h2,
 .event-center-container h1,.event-center-container h2,
 .reminder-center-container h1,.senior-care-container h1,
@@ -32,7 +32,7 @@ html,body,#root{background:var(--guardian-color-canvas);color:var(--guardian-col
 }
 
 /* Page canvases */
-.messages-access-page,.timeline-page,.reminder-center-container,
+.messages-page,.timeline-page,.reminder-center-container,
 .event-center-container,.senior-care-container,.visual-comparison-container,
 .calendar-page,.memories-page,.settings-page,.ia-page,.relax-page,
 .community-home-page,.group-detail-view{
@@ -125,7 +125,7 @@ button.active,[aria-selected='true'],.selected{
 
 /* Forms and compact surfaces */
 .editor-sheet,.editor-sheet input,.editor-sheet select,.editor-sheet textarea,
-.settings-page select,.messages-access-header>button,
+.settings-page select,.messages-topbar>button,.chat-topbar>button,
 .environment-context-card,.environment-location-search input{
   border-color:var(--guardian-color-line)!important;
   background-color:var(--guardian-color-surface)!important;

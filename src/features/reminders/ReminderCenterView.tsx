@@ -23,6 +23,7 @@ interface ReminderCenterViewProps {
   setActivePet: (id: string) => void
   reminders: CareReminder[]
   voices: VoiceClip[]
+  initialKind?: ReminderKind
   onBack: () => void
   onComplete: (reminder: CareReminder, occurrence: Date) => Promise<void>
   onSkip: (reminder: CareReminder, occurrence: Date) => Promise<void>
@@ -39,6 +40,7 @@ export default function ReminderCenterView({
   setActivePet,
   reminders,
   voices,
+  initialKind,
   onBack,
   onComplete,
   onSkip,
@@ -48,13 +50,17 @@ export default function ReminderCenterView({
   onEditExisting,
 }: ReminderCenterViewProps) {
   const { t, locale } = useTranslation()
-  const kindLabels = { medication: t('kindMedication'), feeding: t('kindFeeding'), vet: t('kindVet'), vaccine: t('kindVaccine'), care: t('kindCare') }
+  const kindLabels = { medication: t('kindMedication'), feeding: t('kindFeeding'), vet: t('kindVet'), vaccine: t('kindVaccine'), care: t('kindCare'), other: t('speciesOther') }
   const repeatLabels = { once: t('repeatOnce'), daily: t('repeatDaily'), weekly: t('repeatWeekly'), monthly: t('repeatMonthly'), quarterly: t('repeatQuarterly'), yearly: t('repeatYearly') }
   const kindFilters: { key: ReminderKind | 'all'; label: string; icon: string }[] = [
-    { key: 'all', label: t('reminderAllKinds'), icon: '📋' }, { key: 'medication', label: kindLabels.medication, icon: '💊' }, { key: 'feeding', label: kindLabels.feeding, icon: '🥣' }, { key: 'vet', label: kindLabels.vet, icon: '🏥' }, { key: 'vaccine', label: kindLabels.vaccine, icon: '💉' }, { key: 'care', label: kindLabels.care, icon: '♡' },
+    { key: 'all', label: t('reminderAllKinds'), icon: '📋' }, { key: 'medication', label: kindLabels.medication, icon: '💊' }, { key: 'feeding', label: kindLabels.feeding, icon: '🥣' }, { key: 'vet', label: kindLabels.vet, icon: '🏥' }, { key: 'vaccine', label: kindLabels.vaccine, icon: '💉' }, { key: 'care', label: kindLabels.care, icon: '♡' }, { key: 'other', label: kindLabels.other, icon: '•' },
   ]
   const [activeTab, setActiveTab] = useState<ReminderCenterTab>('today')
-  const [activeKind, setActiveKind] = useState<ReminderKind | 'all'>('all')
+  const [activeKind, setActiveKind] = useState<ReminderKind | 'all'>(initialKind ?? 'all')
+
+  useEffect(() => {
+    setActiveKind(initialKind ?? 'all')
+  }, [initialKind])
 
   // Audio preview lifecycle states
   const [playingClipId, setPlayingClipId] = useState<string | null>(null)
@@ -231,6 +237,7 @@ export default function ReminderCenterView({
               key={tab}
               variant="compact"
               selected={isSelected}
+              data-reminder-tab={tab}
               onClick={() => setActiveTab(tab)}
             >
               <span>{tabLabel[tab]}</span>
@@ -267,7 +274,7 @@ export default function ReminderCenterView({
       {/* Quick Create Link Buttons */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
         <b style={{ fontSize: '15px' }}>📋 {t('reminderScheduleList')}</b>
-        <GuardianButton variant="primary" onClick={() => onCreateNew('medication')} icon={<Plus size={16} weight="bold" />}>
+        <GuardianButton data-testid="reminder-add" variant="primary" onClick={() => onCreateNew('medication')} icon={<Plus size={16} weight="bold" />}>
           {t('reminderAdd')}
         </GuardianButton>
       </div>

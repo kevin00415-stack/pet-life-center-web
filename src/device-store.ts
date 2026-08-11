@@ -1,8 +1,10 @@
 import type { CareReminder, EnvironmentSnapshot, GrowthRecord, MemoryEntry, Pet, VoiceClip, WeatherConditionCode } from './domain'
+import { IndexedDbMessageStorage } from './features/messages/storage/IndexedDbMessageStorage'
+import type { Conversation, Message, MessagesBackup, StoredMediaAsset } from './features/messages/models/messages'
 
 const DB_NAME = 'maohai-local-care'
 const DB_VERSION = 5
-const BACKUP_VERSION = 6
+const BACKUP_VERSION = 7
 const STORE_NAMES = ['pets', 'reminders', 'voices', 'memories', 'growth', 'media'] as const
 type StoreName = typeof STORE_NAMES[number]
 const ABNORMAL_EVENT_STORAGE_PREFIX = 'maohai-abnormal-events-'
@@ -327,15 +329,116 @@ function dataUrlToBlob(dataUrl: string) {
   }
 }
 
+type SerializedMessagesBackup = Omit<MessagesBackup, 'media'> & {
+  media: Array<{ reference: StoredMediaAsset['reference']; blob: string }>
+}
+
+const MESSAGE_TYPES = new Set(['text', 'image', 'video', 'file'])
+const MESSAGE_STATUSES = new Set(['pending', 'sent', 'delivered', 'read', 'failed'])
+const MEDIA_TRANSFER_STATUSES = new Set(['local', 'uploading', 'uploaded', 'failed'])
+
+function isOptionalFiniteNumber(value: unknown) {
+  return value === undefined || (typeof value === 'number' && Number.isFinite(value))
+}
+
+function decodeMessagesBackup(value: unknown): MessagesBackup {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid-backup')
+  const backup = value as Record<string, unknown>
+  if (
+    backup.format !== 'guardian-messages-backup' || backup.version !== 1 ||
+    typeof backup.exportedAt !== 'string' || Number.isNaN(Date.parse(backup.exportedAt)) ||
+    !Array.isArray(backup.conversations) || !Array.isArray(backup.messages) || !Array.isArray(backup.media)
+  ) throw new Error('invalid-backup')
+
+  const conversations = backup.conversations as Array<Record<string, unknown>>
+  const messages = backup.messages as Array<Record<string, unknown>>
+  const media = backup.media as Array<Record<string, unknown>>
+  const conversationIds = new Set<string>()
+  const messageIds = new Set<string>()
+  const mediaIds = new Set<string>()
+
+  for (const conversation of conversations) {
+    if (
+      !conversation || typeof conversation !== 'object' ||
+      typeof conversation.id !== 'string' || !conversation.id || conversationIds.has(conversation.id) ||
+      !Array.isArray(conversation.participantIds) || conversation.participantIds.length < 2 || conversation.participantIds.some((id) => typeof id !== 'string' || !id) ||
+      typeof conversation.displayName !== 'string' || !conversation.displayName || typeof conversation.avatarLabel !== 'string' ||
+      typeof conversation.createdAt !== 'number' || !Number.isFinite(conversation.createdAt) ||
+      typeof conversation.updatedAt !== 'number' || !Number.isFinite(conversation.updatedAt) ||
+      typeof conversation.unreadCount !== 'number' || !Number.isInteger(conversation.unreadCount) || conversation.unreadCount < 0 ||
+      typeof conversation.muted !== 'boolean' || typeof conversation.pinned !== 'boolean' ||
+      (conversation.contactStatus !== undefined && typeof conversation.contactStatus !== 'string') ||
+      (conversation.lastMessageId !== undefined && typeof conversation.lastMessageId !== 'string') ||
+      !isOptionalFiniteNumber(conversation.deletedAt)
+    ) throw new Error('invalid-backup')
+    conversationIds.add(conversation.id)
+  }
+
+  for (const message of messages) {
+    if (
+      !message || typeof message !== 'object' ||
+      typeof message.id !== 'string' || !message.id || messageIds.has(message.id) ||
+      typeof message.conversationId !== 'string' || !conversationIds.has(message.conversationId) ||
+      typeof message.senderId !== 'string' || !message.senderId ||
+      typeof message.type !== 'string' || !MESSAGE_TYPES.has(message.type) ||
+      typeof message.createdAt !== 'number' || !Number.isFinite(message.createdAt) ||
+      typeof message.status !== 'string' || !MESSAGE_STATUSES.has(message.status) ||
+      (message.text !== undefined && typeof message.text !== 'string') ||
+      (message.mediaRefId !== undefined && typeof message.mediaRefId !== 'string') ||
+      !isOptionalFiniteNumber(message.sentAt) || !isOptionalFiniteNumber(message.deliveredAt) ||
+      !isOptionalFiniteNumber(message.readAt) || !isOptionalFiniteNumber(message.deletedAt) ||
+      (message.type === 'text' ? typeof message.text !== 'string' || !message.text : typeof message.mediaRefId !== 'string' || !message.mediaRefId)
+    ) throw new Error('invalid-backup')
+    messageIds.add(message.id)
+  }
+
+  const restoredMedia: StoredMediaAsset[] = media.map((item) => {
+    if (!item || typeof item !== 'object' || !item.reference || typeof item.reference !== 'object' || Array.isArray(item.reference) || typeof item.blob !== 'string') throw new Error('invalid-backup')
+    const reference = item.reference as Record<string, unknown>
+    if (
+      typeof reference.id !== 'string' || !reference.id || mediaIds.has(reference.id) ||
+      typeof reference.conversationId !== 'string' || !conversationIds.has(reference.conversationId) ||
+      typeof reference.kind !== 'string' || reference.kind === 'text' || !MESSAGE_TYPES.has(reference.kind) ||
+      typeof reference.fileName !== 'string' || !reference.fileName || typeof reference.mimeType !== 'string' || !reference.mimeType ||
+      typeof reference.size !== 'number' || !Number.isFinite(reference.size) || reference.size < 0 ||
+      typeof reference.transferStatus !== 'string' || !MEDIA_TRANSFER_STATUSES.has(reference.transferStatus) ||
+      typeof reference.createdAt !== 'number' || !Number.isFinite(reference.createdAt) ||
+      (reference.remoteUrl !== undefined && typeof reference.remoteUrl !== 'string')
+    ) throw new Error('invalid-backup')
+    mediaIds.add(reference.id)
+    const blob = dataUrlToBlob(item.blob)
+    if (blob.type !== reference.mimeType || blob.size !== reference.size) throw new Error('invalid-backup')
+    return { reference: reference as StoredMediaAsset['reference'], blob }
+  })
+
+  for (const message of messages) {
+    if (message.mediaRefId !== undefined && !mediaIds.has(message.mediaRefId as string)) throw new Error('invalid-backup')
+  }
+  for (const conversation of conversations) {
+    if (conversation.lastMessageId !== undefined && !messageIds.has(conversation.lastMessageId as string)) throw new Error('invalid-backup')
+  }
+
+  return {
+    format: 'guardian-messages-backup', version: 1, exportedAt: backup.exportedAt as string,
+    conversations: conversations as Conversation[], messages: messages as Message[], media: restoredMedia,
+  }
+}
+
 export async function createBackup() {
-  const [pets, reminders, voices, memories, growth, media] = await Promise.all([
+  const [pets, reminders, voices, memories, growth, media, messages] = await Promise.all([
     loadPets(),
     loadReminders(),
     loadVoices(),
     loadMemories(),
     loadGrowthRecords(),
     loadAllMedia(),
+    new IndexedDbMessageStorage().exportBackup(),
   ])
+  const serializedMessages: SerializedMessagesBackup = {
+    ...messages,
+    media: await Promise.all(messages.media.map(async (item) => ({ reference: item.reference, blob: await blobToDataUrl(item.blob) }))),
+  }
+  decodeMessagesBackup(serializedMessages)
   return JSON.stringify({
     format: 'maohai-care-backup',
     version: BACKUP_VERSION,
@@ -359,6 +462,7 @@ export async function createBackup() {
       blob: await blobToDataUrl(item.blob),
     }))),
     abnormalEvents: readAbnormalEventsForPets(pets),
+    messages: serializedMessages,
   }, null, 2)
 }
 
@@ -424,6 +528,7 @@ type RestoredBackup = {
   growth: GrowthRecord[]
   media: MediaStorageItem[]
   abnormalEvents?: Record<string, BackupAbnormalEvent[]>
+  messages?: MessagesBackup
 }
 
 export function decodeBackupPayload(text: string): RestoredBackup {
@@ -440,6 +545,7 @@ export function decodeBackupPayload(text: string): RestoredBackup {
     growth?: GrowthRecord[]
     media?: Array<{ id: string; metadata: MediaStorageItem['metadata']; blob: string }>
     abnormalEvents?: Record<string, unknown>
+    messages?: unknown
   }
   try {
     data = JSON.parse(text) as typeof data
@@ -455,14 +561,15 @@ export function decodeBackupPayload(text: string): RestoredBackup {
     (data.growth !== undefined && !Array.isArray(data.growth)) ||
     (data.media !== undefined && !Array.isArray(data.media)) ||
     (data.version !== undefined && (!Number.isInteger(data.version) || data.version < 1 || data.version > BACKUP_VERSION)) ||
-    (data.version === BACKUP_VERSION && (
+    (data.version !== undefined && data.version >= 6 && (
       !Array.isArray(data.pets) || !Array.isArray(data.voices) || !Array.isArray(data.memories) ||
       !Array.isArray(data.growth) || !Array.isArray(data.media) || data.abnormalEvents === undefined
     )) ||
+    (data.version === BACKUP_VERSION && data.messages === undefined) ||
     (data.abnormalEvents !== undefined && (!data.abnormalEvents || typeof data.abnormalEvents !== 'object' || Array.isArray(data.abnormalEvents)))
   ) throw new Error('invalid-backup')
 
-  if (data.version === BACKUP_VERSION) {
+  if (data.version !== undefined && data.version >= 6) {
     const petIds = (data.pets || []).map((pet) => pet.id)
     const uniquePetIds = new Set(petIds)
     const abnormalEventPetIds = Object.keys(data.abnormalEvents || {})
@@ -503,6 +610,7 @@ export function decodeBackupPayload(text: string): RestoredBackup {
           return [petId, events]
         }),
       ),
+      messages: data.messages === undefined ? undefined : decodeMessagesBackup(data.messages),
     }
   } catch {
     throw new Error('invalid-backup')
@@ -514,6 +622,8 @@ export async function restoreBackup(text: string) {
 
   const snapshot = await snapshotDatabase()
   const abnormalEventsSnapshot = data.abnormalEvents === undefined ? undefined : abnormalEventStorageSnapshot()
+  const messageStorage = new IndexedDbMessageStorage()
+  const messagesSnapshot = data.messages === undefined ? undefined : await messageStorage.exportBackup()
 
   try {
     await clearAllStores()
@@ -533,9 +643,11 @@ export async function restoreBackup(text: string) {
     } finally {
       database.close()
     }
+    if (data.messages !== undefined) await messageStorage.restoreBackup(data.messages)
     if (data.abnormalEvents !== undefined) replaceAbnormalEventStorage(data.abnormalEvents)
   } catch (error) {
     await restoreFromSnapshot(snapshot)
+    if (messagesSnapshot !== undefined) await messageStorage.restoreBackup(messagesSnapshot)
     if (abnormalEventsSnapshot !== undefined) restoreAbnormalEventStorageSnapshot(abnormalEventsSnapshot)
     throw error
   }

@@ -6,7 +6,7 @@ import type { TranslationKeys } from '../../i18n/zh-TW'
 
 type VetReportInput = { pet: Pet; reminders: CareReminder[]; growthRecords: GrowthRecord[]; generatedAt?: Date; locale?: LocaleType }
 const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character] || character))
-const kindKeys: Record<ReminderKind, TranslationKeys> = { medication: 'kindMedication', feeding: 'kindFeeding', vet: 'kindVet', vaccine: 'kindVaccine', care: 'kindCare' }
+const kindKeys: Record<ReminderKind, TranslationKeys> = { medication: 'kindMedication', feeding: 'kindFeeding', vet: 'kindVet', vaccine: 'kindVaccine', care: 'kindCare', other: 'speciesOther' }
 const repeatKeys: Record<RepeatRule, TranslationKeys> = { once: 'repeatOnce', daily: 'repeatDaily', weekly: 'repeatWeekly', monthly: 'repeatMonthly', quarterly: 'repeatQuarterly', yearly: 'repeatYearly' }
 const statusKeys = { completed: 'reminderStatusCompleted', late: 'activityCompleted', skipped: 'activitySkipped', scheduled: 'statusTodo', recorded: 'recorded' } as const satisfies Record<string, TranslationKeys>
 

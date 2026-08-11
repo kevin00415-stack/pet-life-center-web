@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 const preview = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4318'
 
 export default defineConfig({
+  globalSetup: process.env.PLAYWRIGHT_BASE_URL ? undefined : './scripts/playwright-global-setup.ts',
   testDir: './tests/visual',
   testMatch: '**/*.pw.ts',
   outputDir: './test-results/playwright',
@@ -11,12 +12,6 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
-  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4318',
-    url: 'http://127.0.0.1:4318',
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
   use: {
     ...devices['Desktop Chrome'],
     baseURL: preview,

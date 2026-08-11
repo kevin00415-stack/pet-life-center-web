@@ -45,28 +45,12 @@ import {
 import { interpolate, useTranslation } from './i18n/translations'
 import { formatMedicationUnit } from './i18n/formatters'
 import { useWeatherContext } from './features/weather/useWeatherContext'
-import { MessagesAccessView } from './components/MessagesAccessView'
-
-function viewFromHash(hash: string): View {
-  const routes: Record<string, View> = {
-    '#/life': 'life',
-    '#/memories': 'memories',
-    '#/calendar': 'calendar',
-    '#/life-timeline': 'life-timeline',
-    '#/health': 'health',
-    '#/health-timeline': 'health-timeline',
-    '#/guardian': 'guardian',
-    '#/event': 'event',
-    '#/messages': 'messages',
-    '#/more': 'more',
-    '#/settings': 'settings',
-  }
-  return routes[hash] ?? 'care'
-}
-
-function hashForView(view: View) {
-  return view === 'care' ? '#/' : `#/${view}`
-}
+import { MessagesView } from './features/messages'
+import { addPetAlbumFiles, AlbumManagerView } from './features/album'
+import { WeatherContextPage } from './features/weather'
+import { MedicalUnavailableView } from './features/medical/MedicalUnavailableView'
+import { hashForView, resolveAppHash } from './app-routes'
+import { routeForHomeIntent, type HomeEntryIntent } from './features/home/home-entry-contract'
 
 export default function App() {
   const { t } = useTranslation()
@@ -75,6 +59,7 @@ export default function App() {
     reminders,
     voices,
     memories,
+    media,
     growthRecords,
     activePet,
     setActivePet,
@@ -82,7 +67,6 @@ export default function App() {
     nextItem,
     todayItems,
     pet,
-    customHomeCover,
     todayMedication,
     medicationDone,
     medicationMissed,
@@ -107,21 +91,32 @@ export default function App() {
     if (toastTimer.current) window.clearTimeout(toastTimer.current)
   }, [])
 
-  const [view, setView] = useState<View>(() => viewFromHash(window.location.hash))
+  const [route, setRoute] = useState(() => resolveAppHash(window.location.hash))
+  const view = route.view
 
-  // Synchronize view changes to hash
+  const navigateHash = useCallback((targetHash: string) => {
+    const nextRoute = resolveAppHash(targetHash)
+    setRoute(nextRoute)
+    if (window.location.hash !== targetHash) window.location.hash = targetHash
+  }, [])
+
+  const setView = useCallback((nextView: View) => {
+    navigateHash(hashForView(nextView))
+  }, [navigateHash])
+
+  const navigateHomeEntry = useCallback((intent: HomeEntryIntent) => {
+    const targetHash = routeForHomeIntent(intent)
+    if (targetHash) navigateHash(targetHash)
+  }, [navigateHash])
+
   useEffect(() => {
-    const hash = window.location.hash
-    const targetHash = hashForView(view)
-    if (hash !== targetHash) {
-      window.location.hash = targetHash
-    }
-  }, [view])
+    if (!window.location.hash || window.location.hash === '#') navigateHash('#/')
+  }, [navigateHash])
 
-  // Synchronize hash changes back to view state
+  // Legacy aliases remain valid; internal navigation always emits canonical hashes.
   useEffect(() => {
     const handleHashChange = () => {
-      setView(viewFromHash(window.location.hash))
+      setRoute(resolveAppHash(window.location.hash))
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -366,7 +361,7 @@ export default function App() {
           weatherContext={weatherContext}
         />
         {nav}
-        {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
+        {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} initialPetId={activePet} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
         {toast && <div className="toast" role="alert">{toast}</div>}
       </main>
     )
@@ -379,6 +374,7 @@ export default function App() {
           reminders={reminders}
           growthRecords={growthRecords}
           memories={memories}
+          initialGrowthMode={view === 'health-timeline' ? route.context.healthMode : undefined}
           onBack={() => setView(view === 'life-timeline' ? 'life' : 'health')}
           onSaveGrowth={addGrowth}
           onDeleteGrowth={removeGrowth}
@@ -388,16 +384,48 @@ export default function App() {
       </main>
     )
   }
-  if (view === 'memories') {
+  if (view === 'memories' || view === 'records-new') {
     return (
       <main className="app-shell">
         <MemoriesPage
           pet={pet}
           memories={memories}
           weatherContext={weatherContext.state}
+          initialMode={view === 'records-new' ? 'new' : 'list'}
+          initialContext={route.context.journalContext}
           onBack={() => setView('life')}
           onSave={addMemory}
           onDelete={removeMemory}
+        />
+        {nav}
+      </main>
+    )
+  }
+  if (view === 'weather') {
+    return (
+      <main className="app-shell">
+        <WeatherContextPage controller={weatherContext} onBack={() => setView('care')} />
+        {nav}
+      </main>
+    )
+  }
+
+  async function addHomeAlbumFiles(files: File[]) {
+    if (!pet) return
+    return withFailureNotice(async () => {
+      await addPetAlbumFiles(pet, files)
+      await refresh()
+    }, t('albumUploadFailed'))
+  }
+  if (view === 'album') {
+    return (
+      <main className="app-shell">
+        <AlbumManagerView
+          pet={pet}
+          memories={memories}
+          media={media}
+          onBack={() => setView('care')}
+          onChanged={refresh}
         />
         {nav}
       </main>
@@ -434,6 +462,7 @@ export default function App() {
               setActivePet={setActivePet}
               reminders={reminders}
               voices={voices}
+              initialKind={route.context.reminderKind}
               onBack={() => setView('life')}
               onComplete={async (reminder, occurrence) => {
                 await recordOccurrence(reminder, occurrence, 'completed')
@@ -459,6 +488,8 @@ export default function App() {
             />
           </div>
         )}
+        {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} initialPetId={activePet} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
+        {editingReminder && pet && <ReminderEditor pets={pets} initialKind={editingReminder.kind} initialPetId={activePet} voices={voices} editingReminder={editingReminder} onClose={() => setEditingReminder(null)} onSave={async (reminder, voice) => { await addReminder(reminder, voice); setEditingReminder(null) }} />}
         {nav}
       </main>
     )
@@ -477,6 +508,7 @@ export default function App() {
           onExportVetReport={exportVetPdf}
           onImport={importData}
           notify={notify}
+          focusSection={route.context.settingsSection}
         />
         {toast && <div className="toast">{toast}</div>}
         {nav}
@@ -486,7 +518,15 @@ export default function App() {
   if (view === 'guardian') {
     return (
       <main className="app-shell">
-        <GuardianOverviewView onNavigate={setView} />
+        <GuardianOverviewView onOpenEvent={(mode) => navigateHash(`#/event/${mode}`)} focus={route.context.guardianGate} />
+        {nav}
+      </main>
+    )
+  }
+  if (view === 'medical') {
+    return (
+      <main className="app-shell">
+        <MedicalUnavailableView onBack={() => setView('care')} />
         {nav}
       </main>
     )
@@ -496,6 +536,7 @@ export default function App() {
       <main className="app-shell">
         <EventCenterView
           pet={pet}
+          initialMode={route.context.eventMode ?? 'record'}
           onBack={() => setView('guardian')}
         />
         {nav}
@@ -504,9 +545,8 @@ export default function App() {
   }
   if (view === 'messages') {
     return (
-      <main className="app-shell">
-        <MessagesAccessView onBack={() => setView('care')} />
-        {nav}
+      <main className="app-shell messages-app-shell">
+        <MessagesView onExit={() => setView('care')} />
       </main>
     )
   }
@@ -526,11 +566,10 @@ export default function App() {
         activePet={activePet}
         setActivePet={setActivePet}
         setEditingPet={setEditingPet}
-        customHomeCover={customHomeCover}
         nextItem={nextItem}
         complete={complete}
         snooze={snooze}
-        setView={setView}
+        navigateHomeEntry={navigateHomeEntry}
         setEditorKind={setEditorKind}
         activeReminders={activeReminders}
         todayItems={todayItems}
@@ -552,13 +591,15 @@ export default function App() {
         growthRecords={growthRecords}
         reminders={reminders}
         memories={memories}
+        media={media}
+        onAddAlbumFiles={addHomeAlbumFiles}
         nav={nav}
         weatherContext={weatherContext}
       />
-      {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
-      {editingReminder && pet && <ReminderEditor pets={pets} initialKind={editingReminder.kind} voices={voices} editingReminder={editingReminder} onClose={() => setEditingReminder(null)} onSave={async (rem, voice) => { await addReminder(rem, voice); setEditingReminder(null); }} />}
+      {editorKind && pet && <ReminderEditor pets={pets} initialKind={editorKind} initialPetId={activePet} voices={voices} onClose={() => setEditorKind(null)} onSave={addReminder} />}
+      {editingReminder && pet && <ReminderEditor pets={pets} initialKind={editingReminder.kind} initialPetId={activePet} voices={voices} editingReminder={editingReminder} onClose={() => setEditingReminder(null)} onSave={async (rem, voice) => { await addReminder(rem, voice); setEditingReminder(null); }} />}
       {openVetVisit && <VetVisitPanel reminder={openVetVisit} onClose={() => setOpenVetVisit(null)} onSave={saveVetVisit} />}
-      {editingPet && <PetEditor pet={editingPet === 'new' ? undefined : editingPet} onClose={() => setEditingPet(null)} onSave={updatePet} onDelete={removePet} />}
+      {editingPet && <PetEditor pet={editingPet === 'new' ? undefined : editingPet} onClose={() => setEditingPet(null)} onSave={updatePet} onDelete={removePet} onCreateNew={() => setEditingPet('new')} />}
       {(toast || storageError) && <div className="toast" role="alert">{toast || t('loadFailed')}</div>}
     </>
   )

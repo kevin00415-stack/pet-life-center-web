@@ -938,4 +938,5 @@ export const zhCN: Record<keyof typeof zhTW, string> = {
   weatherLocationLabel: '地点', weatherConditionLabel: '天气状况', weatherTemperatureLabel: '温度', weatherHumidityLabel: '湿度', weatherObservedAtLabel: '天气更新时间',
   weatherSnapshotTitle: '记录时的环境快照', weatherSnapshotUnavailable: '此笔记录没有可用的环境资料',
   weatherConditionClear: '晴朗', weatherConditionPartlyCloudy: '局部多云', weatherConditionCloudy: '多云', weatherConditionOvercast: '阴天', weatherConditionFog: '有雾', weatherConditionDrizzle: '毛毛雨', weatherConditionRain: '下雨', weatherConditionHeavyRain: '大雨', weatherConditionThunderstorm: '雷雨', weatherConditionSnow: '下雪', weatherConditionSleet: '雨夹雪', weatherConditionWindy: '有风', weatherConditionUnknown: '天气状况无法辨识',
+  albumTitle: '宠物相册', albumSubtitle: '管理首页照片、视频与封面。', albumAddMedia: '添加照片／视频', albumManage: '管理相册', albumEmpty: '相册中还没有照片', albumEmptyHelp: '添加照片或视频后，可在首页左右切换。', albumSetCover: '设为封面', albumCover: '当前封面', albumDeleteMedia: '删除媒体', albumDeleteConfirm: '确定从相册删除此照片或视频？', albumSort: '排序', albumNewest: '最新优先', albumOldest: '最早优先', albumPreviousMedia: '上一张', albumNextMedia: '下一张', albumOpenFullscreen: '全屏预览', albumClosePreview: '关闭预览', albumUploadFailed: '无法保存此照片或视频。',
 }

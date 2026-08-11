@@ -37,7 +37,7 @@ test('Guardian global colors stay consistent across primary and feature pages', 
   test.skip(testInfo.project.name !== 'mobile-390-en-US', 'One deterministic Chromium project covers the responsive matrix')
   await mkdir(evidenceRoot, { recursive: true })
   await page.addInitScript(() => localStorage.setItem('maohai-app-locale', 'en-US'))
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
   await ensurePet(page)
 
   const activeStyles: Array<{ color: string; background: string }> = []
@@ -79,9 +79,9 @@ test('Guardian global colors stay consistent across primary and feature pages', 
 
   await primary(page, 0)
   await page.getByTestId('home-messages').click()
-  await expect(page.locator('.messages-access-page')).toBeVisible()
+  await expect(page.getByTestId('messages-conversation-list')).toBeVisible()
   await capture(page, 'messages-393x892')
-  await page.locator('.messages-access-header button').click()
+  await page.locator('.messages-topbar > button').first().click()
 
   await primary(page, 1)
   await page.getByTestId('life-journal').click()

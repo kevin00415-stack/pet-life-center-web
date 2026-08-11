@@ -19,6 +19,7 @@ import { formatDate, formatTime } from '../../i18n/formatters'
 
 interface EventCenterViewProps {
   pet?: Pet
+  initialMode?: 'record' | 'media'
   onBack: () => void
 }
 
@@ -40,7 +41,7 @@ interface PendingMedia {
   previewUrl: string
 }
 
-export default function EventCenterView({ pet, onBack }: EventCenterViewProps) {
+export default function EventCenterView({ pet, initialMode = 'record', onBack }: EventCenterViewProps) {
   const { t, locale } = useTranslation()
   const categories = [
     { key: 'seizure', label: t('abnormalSeizure'), icon: '🧠' }, { key: 'vomiting', label: t('abnormalVomiting'), icon: '🤮' }, { key: 'diarrhea', label: t('abnormalDiarrhea'), icon: '🚽' }, { key: 'injury', label: t('abnormalInjury'), icon: '🩹' }, { key: 'walking', label: t('abnormalWalking'), icon: '🐕' }, { key: 'breathing', label: t('abnormalBreathing'), icon: '🫁' }, { key: 'appetite', label: t('abnormalAppetite'), icon: '🥣' }, { key: 'other', label: t('abnormalOther'), icon: '⚠️' },
@@ -55,8 +56,19 @@ export default function EventCenterView({ pet, onBack }: EventCenterViewProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
+  const eventTypeRef = useRef<HTMLElement>(null)
+  const eventMediaRef = useRef<HTMLElement>(null)
 
   const storageKey = pet ? `maohai-abnormal-events-${pet.id}` : ''
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const target = initialMode === 'media' ? eventMediaRef.current : eventTypeRef.current
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [initialMode, pet?.id])
 
   // Load history of abnormal events for the active pet
   useEffect(() => {
@@ -233,7 +245,7 @@ export default function EventCenterView({ pet, onBack }: EventCenterViewProps) {
   }
 
   return (
-    <div className="event-center-container" style={{ padding: '16px', paddingBottom: '90px', background: '#fbf8f3', minHeight: '100vh', textAlign: 'left' }}>
+    <div className="event-center-container" data-event-mode={initialMode} style={{ padding: '16px', paddingBottom: '90px', background: '#fbf8f3', minHeight: '100vh', textAlign: 'left' }}>
       {/* Hidden native HTML5 file inputs for zero-overhead direct media capture */}
       <input
         type="file"
@@ -277,7 +289,7 @@ export default function EventCenterView({ pet, onBack }: EventCenterViewProps) {
       </div>
 
       {/* Select Event Type Category Grid */}
-      <section style={{ marginBottom: '24px' }}>
+      <section ref={eventTypeRef} tabIndex={-1} data-testid="event-record-section" style={{ marginBottom: '24px' }}>
         <h2 style={{ fontSize: '17px', color: '#173f3b', marginBottom: '14px', borderLeft: '4px solid #e05a47', paddingLeft: '8px', fontWeight: 'bold' }}>
           {t('eventChooseType')}
         </h2>
@@ -316,7 +328,7 @@ export default function EventCenterView({ pet, onBack }: EventCenterViewProps) {
       </section>
 
       {/* Media Capture Section */}
-      <section style={{ marginBottom: '24px' }}>
+      <section ref={eventMediaRef} tabIndex={-1} data-testid="event-media-section" style={{ marginBottom: '24px' }}>
         <h2 style={{ fontSize: '17px', color: '#173f3b', marginBottom: '14px', borderLeft: '4px solid #e05a47', paddingLeft: '8px', fontWeight: 'bold' }}>
           {t('eventEvidence')}
         </h2>

@@ -11,4 +11,5 @@ export const kindIconAssets: Record<ReminderKind, string> = {
   vet: vetIcon,
   vaccine: vaccineIcon,
   care: careIcon,
+  other: careIcon,
 }

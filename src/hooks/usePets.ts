@@ -6,22 +6,10 @@ import {
   loadVoices,
   loadMemories,
   loadGrowthRecords,
+  loadAllMedia,
 } from '../device-store'
+import type { MediaStorageItem } from '../device-store'
 import { nextOccurrence, occurrencesOnDate, occurrenceStatus, medicationStockSummary } from '../domain'
-
-export function useBlobUrl(blob?: Blob) {
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    if (!blob) {
-      setUrl('')
-      return
-    }
-    const next = URL.createObjectURL(blob)
-    setUrl(next)
-    return () => URL.revokeObjectURL(next)
-  }, [blob])
-  return url
-}
 
 export function usePets() {
   const [pets, setPets] = useState<Pet[]>([])
@@ -29,23 +17,26 @@ export function usePets() {
   const [voices, setVoices] = useState<VoiceClip[]>([])
   const [memories, setMemories] = useState<MemoryEntry[]>([])
   const [growthRecords, setGrowthRecords] = useState<GrowthRecord[]>([])
+  const [media, setMedia] = useState<MediaStorageItem[]>([])
   const [activePet, setActivePet] = useState('')
   const [storageError, setStorageError] = useState<unknown>(null)
 
   const refresh = async () => {
     try {
-      const [petData, reminderData, voiceData, memoryData, growthData] = await Promise.all([
+      const [petData, reminderData, voiceData, memoryData, growthData, mediaData] = await Promise.all([
         loadPets(),
         loadReminders(),
         loadVoices(),
         loadMemories(),
         loadGrowthRecords(),
+        loadAllMedia(),
       ])
       setPets(petData)
       setReminders(reminderData)
       setVoices(voiceData)
       setMemories(memoryData)
       setGrowthRecords(growthData)
+      setMedia(mediaData)
       setActivePet((current) => petData.some((item) => item.id === current) ? current : petData[0]?.id || '')
       setStorageError(null)
     } catch (error) {
@@ -73,8 +64,6 @@ export function usePets() {
   const todayItems = activeReminders.filter(({ next }) => next?.toDateString() === todayKey).slice(0, 5)
 
   const pet = pets.find((item) => item.id === activePet)
-  const customHomeCover = useBlobUrl(pet?.coverPhoto)
-
   const todayMedication = useMemo(
     () =>
       reminders
@@ -129,13 +118,13 @@ export function usePets() {
     setMemories,
     growthRecords,
     setGrowthRecords,
+    media,
     activePet,
     setActivePet,
     activeReminders,
     nextItem,
     todayItems,
     pet,
-    customHomeCover,
     todayMedication,
     medicationDone,
     medicationMissed,

@@ -1,9 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   BellRinging,
   BowlFood,
   Camera,
-  CaretLeft,
   CaretRight,
   ChatCircleDots,
   CloudSun,
@@ -20,18 +19,19 @@ import {
   Scales,
   ShieldCheck,
   Translate,
+  VideoCamera,
 } from '@phosphor-icons/react'
 import type { CareReminder, GrowthRecord, MemoryEntry, Pet, ReminderKind } from '../../domain'
 import { localDateKey, occurrencesOnDate, occurrenceStatus } from '../../domain'
-import { photoPanPercent } from '../../photo-position'
-import homeIsland from '../../assets/home-island-v1.webp'
 import { interpolate, useTranslation } from '../../i18n/translations'
 import type { TranslationKeys } from '../../i18n/zh-TW'
 import { formatWeight } from '../../i18n/formatters'
 import { parseJournalStats } from '../journal/journal-stats'
 import type { WeatherContextController } from '../weather'
-import type { View } from '../../components/BottomNav'
 import { GuardianActionTile } from '../../components/GuardianButton'
+import type { MediaStorageItem } from '../../device-store'
+import { buildPetAlbumMedia, HeroAlbumCarousel } from '../album'
+import type { HomeEntryIntent } from './home-entry-contract'
 
 interface CareHomeViewProps {
   pets: Pet[]
@@ -39,11 +39,10 @@ interface CareHomeViewProps {
   activePet: string
   setActivePet: (id: string) => void
   setEditingPet: (pet: Pet | 'new' | null) => void
-  customHomeCover: string
   nextItem: { reminder: CareReminder; next?: Date } | undefined
   complete: (item: { reminder: CareReminder; next?: Date }) => Promise<void>
   snooze: (reminder: CareReminder) => Promise<void>
-  setView: (view: View) => void
+  navigateHomeEntry: (intent: HomeEntryIntent) => void
   setEditorKind: (kind: ReminderKind | null) => void
   activeReminders: { reminder: CareReminder; next?: Date }[]
   todayItems: { reminder: CareReminder; next?: Date }[]
@@ -65,6 +64,8 @@ interface CareHomeViewProps {
   growthRecords: GrowthRecord[]
   reminders: CareReminder[]
   memories?: MemoryEntry[]
+  media: MediaStorageItem[]
+  onAddAlbumFiles: (files: File[]) => Promise<void>
   nav: React.ReactNode
   weatherContext: WeatherContextController
 }
@@ -126,14 +127,15 @@ export function CareHomeView({
   activePet,
   setActivePet,
   setEditingPet,
-  customHomeCover,
-  setView,
+  navigateHomeEntry,
   setEditorKind,
   todayItems,
   todayMedication,
   growthRecords,
   reminders,
   memories = [],
+  media,
+  onAddAlbumFiles,
   nav,
   weatherContext,
 }: CareHomeViewProps) {
@@ -141,7 +143,10 @@ export function CareHomeView({
   const now = new Date()
   const todayKey = localDateKey(now)
   const petAge = calculateAge(pet?.birthDate, t)
-  const activePetIndex = Math.max(0, pets.findIndex((item) => item.id === activePet))
+  const albumMedia = useMemo(() => buildPetAlbumMedia(pet, memories, media), [pet, memories, media])
+  const albumPhotoInput = useRef<HTMLInputElement>(null)
+  const albumVideoInput = useRef<HTMLInputElement>(null)
+  const [quickAddOpen, setQuickAddOpen] = useState(false)
   const latestWeight = [...growthRecords]
     .filter((record) => record.petId === activePet)
     .sort((a, b) => b.date.localeCompare(a.date))[0]
@@ -164,12 +169,6 @@ export function CareHomeView({
     || weather?.location.fallbackLabel
     || t('weatherCurrentLocation')
 
-  const switchPet = (direction: -1 | 1) => {
-    if (pets.length < 2) return
-    const nextIndex = (activePetIndex + direction + pets.length) % pets.length
-    setActivePet(pets[nextIndex].id)
-  }
-
   if (!pet) {
     return (
       <main className="app-shell guardian-album-home guardian-album-empty">
@@ -185,41 +184,27 @@ export function CareHomeView({
     )
   }
 
-  const heroPosition = pet.coverPosition ?? { x: 50, y: 50, zoom: 1 }
-  const heroPan = photoPanPercent(heroPosition, heroPosition.zoom)
-
   return (
     <main className="app-shell guardian-album-home">
       <section className="album-hero" aria-label={interpolate(t('homeCoverAria'), { pet: pet.name })}>
-        <img
-          className="album-hero-image"
-          src={customHomeCover || homeIsland}
-          alt={customHomeCover ? interpolate(t('homePhotoAlt'), { pet: pet.name }) : t('defaultHomePhotoAlt')}
-          style={customHomeCover ? {
-            objectPosition: `${heroPosition.x}% ${heroPosition.y}%`,
-            transform: `translate3d(${heroPan.x}%, ${heroPan.y}%, 0) scale(${heroPosition.zoom})`,
-          } : undefined}
-        />
+        <HeroAlbumCarousel items={albumMedia} petName={pet.name} />
         <div className="album-hero-shade" aria-hidden="true" />
 
         <time className="album-device-time">{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })}</time>
-        <button className="album-weather-pill" type="button" aria-label={t('weatherTitle')} onClick={() => void weatherContext.useCurrentLocation()}>
+        <button className="album-weather-pill" type="button" aria-label={t('weatherTitle')} data-home-intent="weather-detail" onClick={() => navigateHomeEntry('weather-detail')}>
           <CloudSun size={15} weight="fill" /><span>{weatherLabel}</span>
         </button>
 
         <div className="album-hero-tools">
           <span className="album-brand-pill">GUARDIAN OS</span>
-          <button className="hero-edit" type="button" aria-label={t('editPet')} onClick={() => setEditingPet(pet)}>{t('homeHeroEdit')}</button>
-          <button className="icon-only" type="button" aria-label={t('addPet')} onClick={() => setEditingPet('new')}><Plus size={17} /></button>
-          <button className="hero-photo" type="button" aria-label={t('changeCoverPhoto')} onClick={() => setEditingPet(pet)}><Camera size={14} />{t('homeHeroPhoto')}</button>
+          <button className="hero-edit" type="button" aria-label={t('editPet')} data-home-intent="pet-profile-edit" onClick={() => setEditingPet(pet)}>{t('homeHeroEdit')}</button>
+          <button className="icon-only" type="button" aria-label={t('albumAddMedia')} data-home-intent="pet-album-add" onClick={() => setQuickAddOpen(true)}><Plus size={17} /></button>
+          <button className="hero-photo" type="button" aria-label={t('albumManage')} data-home-intent="pet-album-manage" onClick={() => navigateHomeEntry('pet-album-manage')}><Camera size={14} />{t('homeHeroPhoto')}</button>
+          <input ref={albumPhotoInput} className="visually-hidden" type="file" accept="image/*" multiple onChange={(event) => { const files = Array.from(event.target.files || []); event.target.value = ''; if (files.length) void onAddAlbumFiles(files) }} />
+          <input ref={albumVideoInput} className="visually-hidden" type="file" accept="video/*" multiple onChange={(event) => { const files = Array.from(event.target.files || []); event.target.value = ''; if (files.length) void onAddAlbumFiles(files) }} />
         </div>
 
-        {pets.length > 1 && <>
-          <button className="album-pet-arrow previous" type="button" aria-label={t('calendarAriaPreviousMonth')} onClick={() => switchPet(-1)}><CaretLeft size={21} /></button>
-          <button className="album-pet-arrow next" type="button" aria-label={t('calendarAriaNextMonth')} onClick={() => switchPet(1)}><CaretRight size={21} /></button>
-        </>}
-
-        <button className="album-location-pill" type="button" onClick={() => void weatherContext.useCurrentLocation()}>
+        <button className="album-location-pill" type="button" data-home-intent="weather-current-location" onClick={() => void weatherContext.useCurrentLocation()}>
           <MapPin size={14} weight="fill" /><span>{locationLabel}</span>
         </button>
 
@@ -239,38 +224,50 @@ export function CareHomeView({
         <section className="album-section album-snapshot-section" aria-labelledby="album-snapshot-title">
           <header><h2 id="album-snapshot-title">{t('dashboardSummary')}</h2><span>{t('navToday')}</span></header>
           <div className="album-snapshot-grid">
-            <SnapshotCard icon={<Scales size={20} />} tone="weight" label={t('latestWeight')} value={latestWeight ? formatWeight(latestWeight.weightKg, locale) : '—'} onClick={() => setView('health-timeline')} />
-            <SnapshotCard icon={<BellRinging size={20} />} tone="reminders" label={t('navReminders')} value={String(todayItems.length)} onClick={() => setView('calendar')} />
-            <SnapshotCard icon={<Pill size={20} />} tone="medication" label={t('kindMedication')} value={hasMedicationToday ? t('recorded') : '—'} onClick={() => setView('calendar')} />
-            <SnapshotCard icon={<Drop size={20} />} tone="water" label={t('waterLabel').replace(/^\S+\s*/, '')} value={journalStats.water ? t('recorded') : '—'} onClick={() => setView('memories')} />
-            <SnapshotCard icon={<Heartbeat size={20} />} tone="health" label={t('navHealth')} value={alertCount ? String(alertCount) : '✓'} onClick={() => setView('health')} />
+            <SnapshotCard icon={<Scales size={20} />} tone="weight" label={t('latestWeight')} value={latestWeight ? formatWeight(latestWeight.weightKg, locale) : '—'} onClick={() => navigateHomeEntry('health-weight-timeline')} />
+            <SnapshotCard icon={<BellRinging size={20} />} tone="reminders" label={t('navReminders')} value={String(todayItems.length)} onClick={() => navigateHomeEntry('reminders-overview')} />
+            <SnapshotCard icon={<Pill size={20} />} tone="medication" label={t('kindMedication')} value={hasMedicationToday ? t('recorded') : '—'} onClick={() => navigateHomeEntry('reminders-medication')} />
+            <SnapshotCard icon={<Drop size={20} />} tone="water" label={t('waterLabel').replace(/^\S+\s*/, '')} value={journalStats.water ? t('recorded') : '—'} onClick={() => navigateHomeEntry('journal-water')} />
+            <SnapshotCard icon={<Heartbeat size={20} />} tone="health" label={t('navHealth')} value={alertCount ? String(alertCount) : '✓'} onClick={() => navigateHomeEntry('health-overview')} />
           </div>
         </section>
 
         <section className="album-section album-care-section" aria-labelledby="album-care-title">
-          <header><h2 id="album-care-title">{t('todayCareTitle')}</h2><button type="button" onClick={() => setView('calendar')}>{t('viewAll')} <CaretRight size={12} /></button></header>
+          <header><h2 id="album-care-title">{t('todayCareTitle')}</h2><button type="button" onClick={() => navigateHomeEntry('reminders-overview')}>{t('viewAll')} <CaretRight size={12} /></button></header>
           <div className="album-care-grid">
             <CareCard icon={<Pill size={17} />} tone="medication" label={t('kindMedication')} value={hasMedicationToday ? t('recorded') : t('notRecordedToday')} onClick={() => setEditorKind('medication')} />
             <CareCard icon={<BowlFood size={17} />} tone="feeding" label={t('kindFeeding')} value={hasFeedingToday ? t('recorded') : t('notRecordedToday')} onClick={() => setEditorKind('feeding')} />
-            <CareCard icon={<Drop size={17} />} tone="water" label={t('waterLabel').replace(/^\S+\s*/, '')} value={journalStats.water ? t('recorded') : t('notRecordedToday')} onClick={() => setView('memories')} />
-            <CareCard icon={<Moon size={17} />} tone="sleep" label={t('sleepLabel').replace(/^\S+\s*/, '')} value={journalStats.sleep ? t('recorded') : t('notRecordedToday')} onClick={() => setView('memories')} />
+            <CareCard icon={<Drop size={17} />} tone="water" label={t('waterLabel').replace(/^\S+\s*/, '')} value={journalStats.water ? t('recorded') : t('notRecordedToday')} onClick={() => navigateHomeEntry('journal-water')} />
+            <CareCard icon={<Moon size={17} />} tone="sleep" label={t('sleepLabel').replace(/^\S+\s*/, '')} value={journalStats.sleep ? t('recorded') : t('notRecordedToday')} onClick={() => navigateHomeEntry('journal-sleep')} />
           </div>
         </section>
 
         <section className="album-section album-actions-section" aria-labelledby="album-actions-title">
           <header><h2 id="album-actions-title">{t('quickCareEntry')}</h2><span>{t('commonFeatures')}</span></header>
           <div className="album-actions-grid">
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<ShieldCheck size={21} />} tone="danger" label={t('homeActionSos')} onClick={() => setView('event')} testId="home-sos" aria-label={`${t('homeActionSos')} — ${t('eventSafetyBody')}`} />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<FirstAid size={21} />} tone="medical" label={t('homeActionMedical')} onClick={() => setView('health')} testId="home-medical" aria-label={`${t('homeActionMedical')} — ${t('timelineSafetyBody')}`} />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<Scan size={21} />} tone="active" label={t('homeActionScan')} onClick={() => setView('guardian')} testId="home-scan" aria-label={`${t('homeActionScan')} — ${t('iaFutureGate')}`} />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<NotePencil size={21} />} tone="active" label={t('homeActionAddRecord')} onClick={() => setView('event')} testId="home-add-record" />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<BellRinging size={21} />} tone="medical" label={t('navReminders')} onClick={() => setView('calendar')} testId="home-reminders" />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<ChatCircleDots size={21} />} tone="message" label={t('homeActionMessages')} onClick={() => setView('messages')} testId="home-messages" aria-label={`${t('homeActionMessages')} — ${t('privateChatPre')}`} />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<Images size={21} />} tone="memory" label={t('badgeMemories')} onClick={() => setView('memories')} testId="home-memories" />
-            <GuardianActionTile className="album-quick-action" density="compact" icon={<Translate size={21} />} tone="medical" label={t('homeActionLanguages')} onClick={() => setView('settings')} testId="home-languages" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<ShieldCheck size={21} />} tone="danger" label={t('homeActionSos')} onClick={() => navigateHomeEntry('sos-emergency-recording')} testId="home-sos" aria-label={`${t('homeActionSos')} — ${t('eventSafetyBody')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<FirstAid size={21} />} tone="medical" label={t('homeActionMedical')} onClick={() => navigateHomeEntry('medical-provider-search')} testId="home-medical" aria-label={`${t('homeActionMedical')} — ${t('iaFutureGate')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<Scan size={21} />} tone="active" label={t('homeActionScan')} onClick={() => navigateHomeEntry('guardian-scanner-research')} testId="home-scan" aria-label={`${t('homeActionScan')} — ${t('iaFutureGate')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<NotePencil size={21} />} tone="active" label={t('homeActionAddRecord')} onClick={() => navigateHomeEntry('journal-create')} testId="home-add-record" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<BellRinging size={21} />} tone="medical" label={t('navReminders')} onClick={() => navigateHomeEntry('reminders-overview')} testId="home-reminders" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<ChatCircleDots size={21} />} tone="message" label={t('homeActionMessages')} onClick={() => navigateHomeEntry('messages')} testId="home-messages" aria-label={`${t('homeActionMessages')} — ${t('privateChatPre')}`} />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<Images size={21} />} tone="memory" label={t('badgeMemories')} onClick={() => navigateHomeEntry('journal-overview')} testId="home-memories" />
+            <GuardianActionTile className="album-quick-action" density="compact" icon={<Translate size={21} />} tone="medical" label={t('homeActionLanguages')} onClick={() => navigateHomeEntry('settings-language')} testId="home-languages" />
           </div>
         </section>
       </div>
+
+      {quickAddOpen && <div className="sheet-backdrop" data-testid="home-quick-add" onMouseDown={(event) => { if (event.currentTarget === event.target) setQuickAddOpen(false) }}>
+        <section className="editor-sheet" role="dialog" aria-modal="true" aria-label={t('quickCareEntry')}>
+          <header><div><span>{t('quickCareEntry')}</span><h2>{t('quickCareEntry')}</h2></div><button className="close" type="button" aria-label={t('close')} onClick={() => setQuickAddOpen(false)}>×</button></header>
+          <div className="kind-picker">
+            <button type="button" data-testid="quick-add-photo" data-home-intent="quick-add-photo" onClick={() => { setQuickAddOpen(false); albumPhotoInput.current?.click() }}><i><Camera size={24} /></i><span>{t('settingsPhotos')}</span></button>
+            <button type="button" data-testid="quick-add-video" data-home-intent="quick-add-video" onClick={() => { setQuickAddOpen(false); albumVideoInput.current?.click() }}><i><VideoCamera size={24} /></i><span>{t('memoryVideoAria')}</span></button>
+            <button type="button" data-testid="quick-add-health" onClick={() => { setQuickAddOpen(false); navigateHomeEntry('quick-add-health-record') }}><i><Heartbeat size={24} /></i><span>{t('navHealth')}</span></button>
+            <button type="button" data-testid="quick-add-journal" onClick={() => { setQuickAddOpen(false); navigateHomeEntry('quick-add-journal-entry') }}><i><NotePencil size={24} /></i><span>{t('recordTodayJournal')}</span></button>
+          </div>
+        </section>
+      </div>}
 
       {nav}
     </main>

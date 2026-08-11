@@ -9,16 +9,17 @@ import { normalizeMedicationUnit } from '../../i18n/formatters'
 type Props = {
   pets: Pet[]
   initialKind: ReminderKind
+  initialPetId?: string
   voices: VoiceClip[]
   onClose: () => void
   onSave: (reminder: CareReminder, voice?: VoiceClip) => Promise<void>
   editingReminder?: CareReminder
 }
-export default function ReminderEditor({ pets, initialKind, voices, onClose, onSave, editingReminder }: Props) {
+export default function ReminderEditor({ pets, initialKind, initialPetId, voices, onClose, onSave, editingReminder }: Props) {
   const { t } = useTranslation()
-  const kindLabels: Record<ReminderKind, string> = { medication: t('kindMedication'), feeding: t('kindFeeding'), vet: t('kindVet'), vaccine: t('kindVaccine'), care: t('kindCare') }
+  const kindLabels: Record<ReminderKind, string> = { medication: t('kindMedication'), feeding: t('kindFeeding'), vet: t('kindVet'), vaccine: t('kindVaccine'), care: t('kindCare'), other: t('speciesOther') }
   const repeatLabels: Record<RepeatRule, string> = { once: t('repeatOnce'), daily: t('repeatDaily'), weekly: t('repeatWeekly'), monthly: t('repeatMonthly'), quarterly: t('repeatQuarterly'), yearly: t('repeatYearly') }
-  const examples: Record<ReminderKind, string> = { medication: t('reminderExampleMedication'), feeding: t('reminderExampleFeeding'), vet: t('reminderExampleVet'), vaccine: t('reminderExampleVaccine'), care: t('reminderExampleCare') }
+  const examples: Record<ReminderKind, string> = { medication: t('reminderExampleMedication'), feeding: t('reminderExampleFeeding'), vet: t('reminderExampleVet'), vaccine: t('reminderExampleVaccine'), care: t('reminderExampleCare'), other: t('reminderExampleCare') }
   const [kind, setKind] = useState(editingReminder ? editingReminder.kind : initialKind)
   const [repeat, setRepeat] = useState<RepeatRule>(editingReminder ? editingReminder.repeat : (initialKind === 'medication' || initialKind === 'feeding' ? 'daily' : 'once'))
   const [times, setTimes] = useState(editingReminder ? (editingReminder.repeat === 'daily' ? editingReminder.dailyTimes : [editingReminder.time]) : ['08:00'])
@@ -206,13 +207,13 @@ export default function ReminderEditor({ pets, initialKind, voices, onClose, onS
   const previewClip = recorded || voices.find((voice) => voice.id === selectedVoice)
 
   return <div className="sheet-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose() }}>
-    <section className="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-title">
-      <header><div><span>LOCAL CARE REMINDER</span><h2 id="editor-title">{editingReminder ? t('reminderEditorEditTitle') : t('reminderEditorAddTitle')}</h2></div><button className="close" onClick={onClose} aria-label={t('close')}>×</button></header>
+    <section className="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-title" data-testid="reminder-editor" data-mode={editingReminder ? 'edit' : 'create'}>
+      <header><div><span>LOCAL CARE REMINDER</span><h2 id="editor-title">{editingReminder ? t('reminderEditorEditTitle') : t('reminderEditorAddTitle')}</h2></div><button className="close" type="button" data-testid="reminder-editor-close" onClick={onClose} aria-label={t('close')}>×</button></header>
       <form action={submit}>
-        <div className="kind-picker">{(Object.keys(kindLabels) as ReminderKind[]).map((item) => <button type="button" key={item} className={kind === item ? 'active' : ''} onClick={() => changeKind(item)}><i><img src={kindIconAssets[item]} alt="" /></i><span>{kindLabels[item]}</span></button>)}</div>
+        <div className="kind-picker">{(Object.keys(kindLabels) as ReminderKind[]).map((item) => <button type="button" key={item} data-reminder-kind={item} className={kind === item ? 'active' : ''} onClick={() => changeKind(item)}><i><img src={kindIconAssets[item]} alt="" /></i><span>{kindLabels[item]}</span></button>)}</div>
         <div className="two-fields">
           <label>{t('reminderPetLabel')}
-            <select name="petId" defaultValue={editingReminder ? editingReminder.petId : undefined}>
+            <select name="petId" defaultValue={editingReminder ? editingReminder.petId : initialPetId || pets[0]?.id}>
               {pets.map((pet) => <option key={pet.id} value={pet.id}>{pet.name}</option>)}
             </select>
           </label>

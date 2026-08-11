@@ -479,6 +479,7 @@ export const zhTW = {
   weatherLocationLabel: '地區', weatherConditionLabel: '天氣', weatherTemperatureLabel: '溫度', weatherHumidityLabel: '濕度', weatherObservedAtLabel: '氣象觀測時間',
   weatherSnapshotTitle: '當時環境條件', weatherSnapshotUnavailable: '此筆紀錄的環境資料無法取得',
   weatherConditionClear: '晴朗', weatherConditionPartlyCloudy: '局部多雲', weatherConditionCloudy: '多雲', weatherConditionOvercast: '陰天', weatherConditionFog: '有霧', weatherConditionDrizzle: '毛毛雨', weatherConditionRain: '下雨', weatherConditionHeavyRain: '大雨', weatherConditionThunderstorm: '雷雨', weatherConditionSnow: '下雪', weatherConditionSleet: '雨雪', weatherConditionWindy: '有風', weatherConditionUnknown: '天氣狀況無法取得',
+  albumTitle: '毛孩相冊', albumSubtitle: '管理首頁相片、影片與封面。', albumAddMedia: '新增照片／影片', albumManage: '管理相冊', albumEmpty: '尚未加入相冊照片', albumEmptyHelp: '新增照片或影片後，首頁就能左右切換。', albumSetCover: '設為封面', albumCover: '目前封面', albumDeleteMedia: '刪除媒體', albumDeleteConfirm: '確定從相冊刪除此照片或影片？', albumSort: '排序', albumNewest: '最新優先', albumOldest: '最早優先', albumPreviousMedia: '上一張', albumNextMedia: '下一張', albumOpenFullscreen: '全螢幕預覽', albumClosePreview: '關閉預覽', albumUploadFailed: '無法保存此照片或影片。',
 }
 
 export type TranslationKeys = keyof typeof zhTW

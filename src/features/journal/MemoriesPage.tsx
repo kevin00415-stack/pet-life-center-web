@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, FilmStrip, Plus, Trash, Sparkle, Heart } from '@phosphor-icons/react'
 import type { MemoryEntry, MemoryMood, MemoryPhoto, MemoryVideo, Pet } from '../../domain'
 import { localDateKey } from '../../domain'
@@ -9,7 +9,7 @@ import { createEnvironmentSnapshot, EnvironmentSnapshotView, type WeatherContext
 import type { TranslationKeys } from '../../i18n/zh-TW'
 import { parseJournalStats, serializeJournalStats } from './journal-stats'
 
-type Props = { pet?: Pet; memories: MemoryEntry[]; weatherContext: WeatherContextState; onBack: () => void; onSave: (memory: MemoryEntry) => Promise<void>; onDelete: (memory: MemoryEntry) => Promise<void> }
+type Props = { pet?: Pet; memories: MemoryEntry[]; weatherContext: WeatherContextState; initialMode?: 'list' | 'new'; initialContext?: 'water' | 'sleep'; onBack: () => void; onSave: (memory: MemoryEntry) => Promise<void>; onDelete: (memory: MemoryEntry) => Promise<void> }
 const moodKeys: Record<MemoryMood, 'moodHappy' | 'moodCalm' | 'moodFunny' | 'moodBrave' | 'moodMiss'> = { happy: 'moodHappy', calm: 'moodCalm', funny: 'moodFunny', brave: 'moodBrave', miss: 'moodMiss' }
 const moodIcons: Record<MemoryMood, string> = { happy: '☀', calm: '☁', funny: '☺', brave: '★', miss: '♡' }
 const legacyOptionKeys: Record<string, TranslationKeys> = {
@@ -76,7 +76,7 @@ async function optimizePhoto(file: File): Promise<MemoryPhoto> {
   return { id: crypto.randomUUID(), blob, mimeType: blob.type, name: file.name }
 }
 
-export default function MemoriesPage({ pet, memories, weatherContext, onBack, onSave, onDelete }: Props) {
+export default function MemoriesPage({ pet, memories, weatherContext, initialMode = 'list', initialContext, onBack, onSave, onDelete }: Props) {
   const { t, locale } = useTranslation()
   const moods: Array<[MemoryMood, string, string]> = (Object.keys(moodKeys) as MemoryMood[]).map((value) => [value, t(moodKeys[value]), moodIcons[value]])
   const displayOption = (value: string) => {
@@ -84,7 +84,23 @@ export default function MemoriesPage({ pet, memories, weatherContext, onBack, on
     if (canonical) return `${canonical.icon} ${t(canonical.key)}`
     return legacyOptionKeys[value] ? `${value.split(' ')[0]} ${t(legacyOptionKeys[value])}` : value
   }
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(initialMode === 'new')
+  const waterContextRef = useRef<HTMLDivElement>(null)
+  const sleepContextRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (initialMode === 'new') setEditing(true)
+  }, [initialMode, initialContext])
+
+  useEffect(() => {
+    if (!editing || !initialContext) return
+    const frame = window.requestAnimationFrame(() => {
+      const target = initialContext === 'water' ? waterContextRef.current : sleepContextRef.current
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'center' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [editing, initialContext])
 
   // Custom Visual Journal States
   const [mood, setMood] = useState<MemoryMood>('happy')
@@ -212,7 +228,7 @@ export default function MemoriesPage({ pet, memories, weatherContext, onBack, on
       )
     })}</div> : <div className="timeline-empty"><FilmStrip size={30} /><b>{t('firstDiaryEmptyTitle')}</b><p>{t('firstDiaryEmptyDesc')}</p></div>}
 
-    {editing && <div className="sheet-backdrop"><section className="editor-sheet memory-editor visual-journal-editor"><header><div><span>NEW LOCAL JOURNAL</span><h2>{t('newLocalJournal')}</h2></div><button className="close" aria-label={t('close')} onClick={() => setEditing(false)}>×</button></header><form action={submit}>
+    {editing && <div className="sheet-backdrop"><section className="editor-sheet memory-editor visual-journal-editor" data-journal-context={initialContext || 'general'}><header><div><span>NEW LOCAL JOURNAL</span><h2>{t('newLocalJournal')}</h2></div><button className="close" aria-label={t('close')} onClick={() => setEditing(false)}>×</button></header><form action={submit}>
       <div className="two-fields"><label>{t('dateLabel')}<input type="date" name="date" defaultValue={localDateKey()} required /></label><label>{t('diaryTitleLabel')}<input name="title" required placeholder={t('diaryTitlePlaceholder')} /></label></div>
 
       {/* Visual Mood Section */}
@@ -233,7 +249,7 @@ export default function MemoriesPage({ pet, memories, weatherContext, onBack, on
         </div>
 
         {/* Water */}
-        <div className="logger-row">
+        <div className="logger-row" ref={waterContextRef} tabIndex={-1} data-testid="journal-water-context">
           <span className="logger-label">{t('waterLabel')}</span>
           <div className="logger-options">
             {journalOptions.water.map((option) => (
@@ -253,7 +269,7 @@ export default function MemoriesPage({ pet, memories, weatherContext, onBack, on
         </div>
 
         {/* Sleep */}
-        <div className="logger-row">
+        <div className="logger-row" ref={sleepContextRef} tabIndex={-1} data-testid="journal-sleep-context">
           <span className="logger-label">{t('sleepLabel')}</span>
           <div className="logger-options">
             {journalOptions.sleep.map((option) => (
