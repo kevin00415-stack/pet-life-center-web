@@ -90,7 +90,11 @@ test('Guardian global colors stay consistent across primary and feature pages', 
   await page.locator('.timeline-header button').first().click()
 
   await primary(page, 2)
+  await page.locator('.environment-context-card').evaluate((element) => {
+    element.scrollIntoView = () => { document.documentElement.dataset.weatherScrollTarget = 'environment-context-card' }
+  })
   await page.getByTestId('health-weather').click()
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.weatherScrollTarget)).toBe('environment-context-card')
   await expect(page.locator('.environment-context-card')).toBeVisible()
   await page.locator('.environment-context-card').scrollIntoViewIfNeeded()
   await capture(page, 'weather-393x892')

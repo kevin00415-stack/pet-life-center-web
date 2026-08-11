@@ -16,6 +16,7 @@ import {
 } from './translations'
 
 const locales = ['zh-TW', 'zh-CN', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR'] as const satisfies readonly AppLocale[]
+const expectedCanonicalKeyCount = 967
 
 const placeholders = (value: string) =>
   [...value.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]).sort()
@@ -85,7 +86,7 @@ describe('Guardian seven-language i18n contract', () => {
 
   test('preserves the 947-key release baseline and adds navigation IA and Today UI keys in every locale', () => {
     const canonicalKeys = Object.keys(translationDictionaries['zh-TW']).sort()
-    expect(canonicalKeys).toHaveLength(964)
+    expect(canonicalKeys).toHaveLength(expectedCanonicalKeyCount)
 
     for (const locale of locales) {
       const dictionary = translationDictionaries[locale]
@@ -129,7 +130,7 @@ describe('Guardian seven-language i18n contract', () => {
 
     for (const [file, variable] of files) {
       const names = dictionaryPropertyNames(file, variable)
-      expect(names, file).toHaveLength(964)
+      expect(names, file).toHaveLength(expectedCanonicalKeyCount)
       expect(new Set(names).size, file).toBe(names.length)
     }
   })
