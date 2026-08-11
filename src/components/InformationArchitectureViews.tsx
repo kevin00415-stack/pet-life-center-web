@@ -59,7 +59,7 @@ export function HealthOverviewView({ onNavigate, onNewVetVisit, onExportVetRepor
       <GuardianActionTile icon={<BellRinging size={24} />} tone="active" label={t('navHealth')} detail={t('timelineSubtitle')} onClick={() => onNavigate('health-timeline')} testId="health-timeline" />
       <GuardianActionTile icon={<FirstAid size={24} />} tone="medical" label={t('kindVet')} detail={t('vetSectionTitle')} onClick={onNewVetVisit} testId="health-vet-visit" />
       <GuardianActionTile icon={<FilePdf size={24} />} tone="message" label={t('btnExportPdf')} detail={t('settingsVetPdfHelp')} onClick={onExportVetReport} testId="health-vet-pdf" />
-      <GuardianActionTile icon={<CloudSun size={24} />} tone="info" label={t('weatherTitle')} detail={t('weatherEyebrow')} onClick={() => document.querySelector('.weather-context-card')?.scrollIntoView({ behavior: 'smooth' })} testId="health-weather" />
+      <GuardianActionTile icon={<CloudSun size={24} />} tone="info" label={t('weatherTitle')} detail={t('weatherEyebrow')} onClick={() => document.querySelector('.environment-context-card')?.scrollIntoView({ behavior: 'smooth' })} testId="health-weather" />
     </div>
     <div className="ia-embedded"><WeatherContextCard controller={weatherContext} /></div>
   </Overview>
