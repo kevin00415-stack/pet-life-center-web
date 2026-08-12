@@ -125,6 +125,31 @@ export class IndexedDbMessageStorage implements MessageStorage {
     }
   }
 
+  async migrateLocalIdentity(fromUserId: string, toUserId: string) {
+    if (!fromUserId || fromUserId === toUserId) return
+    const database = await openDatabase()
+    try {
+      const transaction = database.transaction(['conversations', 'messages'], 'readwrite')
+      const conversations = transaction.objectStore('conversations')
+      const messages = transaction.objectStore('messages')
+      const allConversations = await requestResult(conversations.getAll()) as Conversation[]
+      const allMessages = await requestResult(messages.getAll()) as Message[]
+      for (const conversation of allConversations) {
+        if (!conversation.participantIds.includes(fromUserId)) continue
+        conversations.put({
+          ...conversation,
+          participantIds: [...new Set(conversation.participantIds.map((id) => id === fromUserId ? toUserId : id))],
+        })
+      }
+      for (const message of allMessages) {
+        if (message.senderId === fromUserId) messages.put({ ...message, senderId: toUserId })
+      }
+      await transactionDone(transaction)
+    } finally {
+      database.close()
+    }
+  }
+
   async exportBackup(): Promise<MessagesBackup> {
     const [conversations, messages, media] = await Promise.all([
       readAll<Conversation>('conversations'),

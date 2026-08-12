@@ -14,7 +14,7 @@ function captureRuntimeErrors(page: import('@playwright/test').Page, runtimeErro
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/#/messages', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+  await page.goto('/?guardianMessagesFixture=local#/messages', { waitUntil: 'domcontentloaded', timeout: 60_000 })
   await page.evaluate(async () => {
     localStorage.setItem('maohai-app-locale', 'en-US')
     await new Promise<void>((resolve) => {
@@ -35,6 +35,7 @@ test('conversation, durable messages, media references and soft deletion work at
   await expect(page.getByText('No conversations yet')).toBeVisible()
   await page.getByRole('button', { name: 'New conversation' }).first().click()
   await page.getByLabel('Contact name').fill('Dr. Lee')
+  await page.getByLabel('Email invite').fill('doctor@example.test')
   await page.getByRole('button', { name: 'Create' }).click()
   await expect(page.getByTestId('messages-chat-room')).toBeVisible()
 
@@ -97,6 +98,7 @@ test('200 percent text and keyboard focus keep composer usable without horizonta
   captureRuntimeErrors(page, runtimeErrors)
   await page.getByRole('button', { name: 'New conversation' }).first().click()
   await page.getByLabel('Contact name').fill('Alex')
+  await page.getByLabel('Email invite').fill('alex@example.test')
   await page.getByRole('button', { name: 'Create' }).click()
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   const composer = page.getByLabel('Message')

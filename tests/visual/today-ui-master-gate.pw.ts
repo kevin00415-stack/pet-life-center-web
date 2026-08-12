@@ -16,7 +16,7 @@ async function assertNoHorizontalOverflow(page: import('@playwright/test').Page,
 test('Today Figma 6:2 is responsive and safety-gated at 390, 393 and 430px', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-390-en-US', 'One deterministic browser run covers the required widths')
   await page.addInitScript(() => localStorage.setItem('maohai-app-locale', 'en-US'))
-  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+  await page.goto('/?guardianMessagesFixture=local', { waitUntil: 'domcontentloaded', timeout: 60_000 })
 
   const create = page.locator('.first-pet-onboarding').getByRole('button')
   if (await create.count()) {

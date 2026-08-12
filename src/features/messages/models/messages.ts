@@ -15,20 +15,25 @@ export type Conversation = {
   muted: boolean
   pinned: boolean
   deletedAt?: number
+  remoteState?: 'local' | 'synced'
 }
 export type Message = {
   id: string
+  clientMessageId?: string
   conversationId: string
   senderId: string
   type: MessageType
   text?: string
+  originalLanguage?: string
   mediaRefId?: string
+  remoteAttachment?: MediaReference
   createdAt: number
   sentAt?: number
   deliveredAt?: number
   readAt?: number
   status: MessageStatus
   deletedAt?: number
+  serverCreatedAt?: number
 }
 
 export type MediaReference = {
@@ -44,6 +49,13 @@ export type MediaReference = {
 }
 
 export type StoredMediaAsset = { reference: MediaReference; blob: Blob }
+
+export type ConversationInvite = {
+  id: string
+  conversationId: string
+  invitedBy: string
+  expiresAt: number
+}
 
 export type MessagesBackup = {
   format: 'guardian-messages-backup'

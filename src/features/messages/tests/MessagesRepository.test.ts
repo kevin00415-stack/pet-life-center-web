@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { Conversation, Message, MessagesBackup, StoredMediaAsset } from '../models/messages'
 import { MessagesRepository } from '../repository/MessagesRepository'
 import type { MessageStorage } from '../storage/MessageStorage'
+import type { RealtimeTransport } from '../transport/RealtimeTransport'
 import { UnavailableRealtimeTransport } from '../transport/RealtimeTransport'
 
 class TestStorage implements MessageStorage {
@@ -14,6 +15,10 @@ class TestStorage implements MessageStorage {
   async saveConversation(value: Conversation) { this.conversations.set(value.id, value) }
   async saveMessage(message: Message, conversation: Conversation) { this.messages.set(message.id, message); this.conversations.set(conversation.id, conversation) }
   async saveMediaMessage(asset: StoredMediaAsset, message: Message, conversation: Conversation) { this.media.set(asset.reference.id, asset); await this.saveMessage(message, conversation) }
+  async migrateLocalIdentity(fromUserId: string, toUserId: string) {
+    this.conversations = new Map([...this.conversations.values()].map((item) => [item.id, { ...item, participantIds: item.participantIds.map((id) => id === fromUserId ? toUserId : id) }]))
+    this.messages = new Map([...this.messages.values()].map((item) => [item.id, item.senderId === fromUserId ? { ...item, senderId: toUserId } : item]))
+  }
   async exportBackup(): Promise<MessagesBackup> { return { format: 'guardian-messages-backup', version: 1, exportedAt: new Date(0).toISOString(), conversations: await this.listConversations(), messages: [...this.messages.values()], media: [...this.media.values()] } }
   async restoreBackup(backup: MessagesBackup) { this.conversations = new Map(backup.conversations.map((item) => [item.id, item])); this.messages = new Map(backup.messages.map((item) => [item.id, item])); this.media = new Map(backup.media.map((item) => [item.reference.id, item])) }
 }
@@ -52,6 +57,28 @@ describe('MessagesRepository', () => {
     expect((await repository.listMessages(conversation.id))[0]).toMatchObject({ status: 'read', readAt: expect.any(Number) })
   })
 
+  test('persists remote delivery and read acknowledgements for incoming messages', async () => {
+    const storage = new TestStorage()
+    const acknowledgements: Array<{ conversationId: string; messageIds: string[]; state: string }> = []
+    const conversation: Conversation = { id: 'conversation', participantIds: ['owner', 'contact'], displayName: 'Contact', avatarLabel: 'C', createdAt: 1, updatedAt: 1, unreadCount: 0, muted: false, pinned: false }
+    await storage.saveConversation(conversation)
+    const remoteMessage: Message = { id: 'incoming', conversationId: conversation.id, senderId: 'contact', type: 'text', text: 'Ping', createdAt: 2, status: 'delivered' }
+    const transport: RealtimeTransport = {
+      capability: 'available',
+      async send() { return { status: 'sent', at: 1 } },
+      async fetchMessages() { return [remoteMessage] },
+      async acknowledge(conversationId, messageIds, state) { acknowledgements.push({ conversationId, messageIds, state }) },
+      subscribe() { return Object.assign(() => undefined, { ready: Promise.resolve() }) },
+    }
+    const repository = new MessagesRepository(storage, transport, 'owner', () => 3)
+    await repository.synchronizeConversation(conversation.id)
+    await repository.markConversationRead(conversation.id)
+    expect(acknowledgements).toEqual([
+      { conversationId: conversation.id, messageIds: ['incoming'], state: 'delivered' },
+      { conversationId: conversation.id, messageIds: ['incoming'], state: 'read' },
+    ])
+  })
+
   test('stores image and video blobs separately from message records', async () => {
     const { storage, repository } = harness(); const conversation = await repository.createConversation('Media')
     const image = await repository.sendMedia(conversation.id, 'image', new File(['image'], 'pet.jpg', { type: 'image/jpeg' }))
@@ -82,5 +109,42 @@ describe('MessagesRepository', () => {
     await repository.retryPending(conversation.id)
     expect((await storage.getMessage(pending.id))?.status).toBe('pending')
     expect((await storage.getMessage(failed.id))?.status).toBe('failed')
+  })
+
+  test('migrates the legacy local owner only inside local persistence', async () => {
+    const storage = new TestStorage()
+    const conversation: Conversation = { id: 'conversation', participantIds: ['guardian-local-owner'], displayName: 'Legacy', avatarLabel: 'L', createdAt: 1, updatedAt: 1, unreadCount: 0, muted: false, pinned: false }
+    const legacy: Message = { id: 'legacy', conversationId: conversation.id, senderId: 'guardian-local-owner', type: 'text', text: 'Local', createdAt: 1, status: 'pending' }
+    await storage.saveMessage(legacy, conversation)
+    const repository = new MessagesRepository(storage, new UnavailableRealtimeTransport(), 'authenticated-user')
+    await repository.initializeIdentity()
+    expect((await storage.getConversation(conversation.id))?.participantIds).toEqual(['authenticated-user'])
+    expect((await storage.getMessage(legacy.id))?.senderId).toBe('authenticated-user')
+  })
+
+  test('deduplicates a remote replay by stable message identity', async () => {
+    const { storage, repository } = harness()
+    const conversation = await repository.createConversation('Replay')
+    const local = await repository.sendText(conversation.id, 'Once')
+    await repository.ingestIncoming({ ...local, status: 'sent', sentAt: 2_000, serverCreatedAt: 2_000 })
+    await repository.ingestIncoming({ ...local, status: 'sent', sentAt: 2_000, serverCreatedAt: 2_000 })
+    expect(await storage.listMessages(conversation.id)).toHaveLength(1)
+  })
+
+  test('exposes explicit invite acceptance without public identity lookup', async () => {
+    const storage = new TestStorage()
+    const respondToInvite = async (_inviteId: string, _accept: boolean) => 'conversation-accepted'
+    const transport: RealtimeTransport = {
+      capability: 'available',
+      async send() { return { status: 'sent', at: 1 } },
+      async listPendingInvites() { return [{ id: 'invite-1', conversationId: 'conversation-accepted', invitedBy: 'contact', expiresAt: 2_000 }] },
+      respondToInvite,
+      async listConversations() { return [] },
+      async fetchMessages() { return [] },
+      subscribe() { return Object.assign(() => undefined, { ready: Promise.resolve() }) },
+    }
+    const repository = new MessagesRepository(storage, transport, 'owner')
+    expect(await repository.listPendingInvites()).toHaveLength(1)
+    await expect(repository.respondToInvite('invite-1', true)).resolves.toBe('conversation-accepted')
   })
 })

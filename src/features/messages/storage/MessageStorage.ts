@@ -9,6 +9,7 @@ export interface MessageStorage {
   saveConversation(conversation: Conversation): Promise<void>
   saveMessage(message: Message, conversation: Conversation): Promise<void>
   saveMediaMessage(asset: StoredMediaAsset, message: Message, conversation: Conversation): Promise<void>
+  migrateLocalIdentity(fromUserId: string, toUserId: string): Promise<void>
   exportBackup(): Promise<MessagesBackup>
   restoreBackup(backup: MessagesBackup): Promise<void>
 }

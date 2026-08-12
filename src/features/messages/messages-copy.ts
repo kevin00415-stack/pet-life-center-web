@@ -17,3 +17,15 @@ const copies: Record<AppLocale, MessagesCopy> = {
 }
 
 export function messagesCopy(locale: AppLocale): MessagesCopy { return copies[locale] || en }
+
+const inviteCopies: Record<AppLocale, { title: string; body: string; accept: string; decline: string }> = {
+  'zh-TW': { title: '新的 Guardian 聯絡邀請', body: '接受後才會加入私人對話。', accept: '接受', decline: '拒絕' },
+  'zh-CN': { title: '新的 Guardian 联系邀请', body: '接受后才会加入私人对话。', accept: '接受', decline: '拒绝' },
+  'en-US': { title: 'New Guardian contact invite', body: 'You join the private conversation only after accepting.', accept: 'Accept', decline: 'Decline' },
+  'ja-JP': { title: 'Guardian 連絡先への招待', body: '承認後にのみプライベート会話へ参加します。', accept: '承認', decline: '拒否' },
+  'ko-KR': { title: '새 Guardian 연락처 초대', body: '수락한 후에만 비공개 대화에 참여합니다.', accept: '수락', decline: '거절' },
+  'de-DE': { title: 'Neue Guardian-Kontakteinladung', body: 'Du trittst dem privaten Gespräch erst nach Annahme bei.', accept: 'Annehmen', decline: 'Ablehnen' },
+  'fr-FR': { title: 'Nouvelle invitation de contact Guardian', body: 'Vous rejoignez la conversation privée uniquement après acceptation.', accept: 'Accepter', decline: 'Refuser' },
+}
+
+export function messagesInviteCopy(locale: AppLocale) { return inviteCopies[locale] || inviteCopies['en-US'] }

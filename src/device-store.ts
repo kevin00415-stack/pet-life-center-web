@@ -369,12 +369,14 @@ function decodeMessagesBackup(value: unknown): MessagesBackup {
       typeof conversation.muted !== 'boolean' || typeof conversation.pinned !== 'boolean' ||
       (conversation.contactStatus !== undefined && typeof conversation.contactStatus !== 'string') ||
       (conversation.lastMessageId !== undefined && typeof conversation.lastMessageId !== 'string') ||
+      (conversation.remoteState !== undefined && conversation.remoteState !== 'local' && conversation.remoteState !== 'synced') ||
       !isOptionalFiniteNumber(conversation.deletedAt)
     ) throw new Error('invalid-backup')
     conversationIds.add(conversation.id)
   }
 
   for (const message of messages) {
+    const remoteAttachment = message.remoteAttachment as Record<string, unknown> | undefined
     if (
       !message || typeof message !== 'object' ||
       typeof message.id !== 'string' || !message.id || messageIds.has(message.id) ||
@@ -384,10 +386,26 @@ function decodeMessagesBackup(value: unknown): MessagesBackup {
       typeof message.createdAt !== 'number' || !Number.isFinite(message.createdAt) ||
       typeof message.status !== 'string' || !MESSAGE_STATUSES.has(message.status) ||
       (message.text !== undefined && typeof message.text !== 'string') ||
+      (message.clientMessageId !== undefined && typeof message.clientMessageId !== 'string') ||
+      (message.originalLanguage !== undefined && typeof message.originalLanguage !== 'string') ||
       (message.mediaRefId !== undefined && typeof message.mediaRefId !== 'string') ||
       !isOptionalFiniteNumber(message.sentAt) || !isOptionalFiniteNumber(message.deliveredAt) ||
-      !isOptionalFiniteNumber(message.readAt) || !isOptionalFiniteNumber(message.deletedAt) ||
-      (message.type === 'text' ? typeof message.text !== 'string' || !message.text : typeof message.mediaRefId !== 'string' || !message.mediaRefId)
+      !isOptionalFiniteNumber(message.readAt) || !isOptionalFiniteNumber(message.deletedAt) || !isOptionalFiniteNumber(message.serverCreatedAt) ||
+      (remoteAttachment !== undefined && (
+        !remoteAttachment || typeof remoteAttachment !== 'object' || Array.isArray(remoteAttachment) ||
+        typeof remoteAttachment.id !== 'string' ||
+        remoteAttachment.conversationId !== message.conversationId ||
+        remoteAttachment.kind !== message.type ||
+        typeof remoteAttachment.fileName !== 'string' || !remoteAttachment.fileName ||
+        typeof remoteAttachment.mimeType !== 'string' || !remoteAttachment.mimeType ||
+        typeof remoteAttachment.size !== 'number' || !Number.isFinite(remoteAttachment.size) || remoteAttachment.size < 0 ||
+        typeof remoteAttachment.transferStatus !== 'string' || !MEDIA_TRANSFER_STATUSES.has(remoteAttachment.transferStatus) ||
+        typeof remoteAttachment.createdAt !== 'number' || !Number.isFinite(remoteAttachment.createdAt) ||
+        (remoteAttachment.remoteUrl !== undefined && typeof remoteAttachment.remoteUrl !== 'string')
+      )) ||
+      (message.type === 'text'
+        ? typeof message.text !== 'string' || !message.text
+        : (!message.mediaRefId && message.remoteAttachment === undefined))
     ) throw new Error('invalid-backup')
     messageIds.add(message.id)
   }

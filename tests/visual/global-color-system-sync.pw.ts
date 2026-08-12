@@ -37,7 +37,7 @@ test('Guardian global colors stay consistent across primary and feature pages', 
   test.skip(testInfo.project.name !== 'mobile-390-en-US', 'One deterministic Chromium project covers the responsive matrix')
   await mkdir(evidenceRoot, { recursive: true })
   await page.addInitScript(() => localStorage.setItem('maohai-app-locale', 'en-US'))
-  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+  await page.goto('/?guardianMessagesFixture=local', { waitUntil: 'domcontentloaded', timeout: 60_000 })
   await ensurePet(page)
 
   const activeStyles: Array<{ color: string; background: string }> = []

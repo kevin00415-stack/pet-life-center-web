@@ -5,7 +5,7 @@ import type { AppLocale } from '../../../i18n/translations'
 import type { Message, StoredMediaAsset } from '../models/messages'
 import type { MessagesRepository } from '../repository/MessagesRepository'
 
-function MediaContent({ asset, type }: { asset?: StoredMediaAsset; type: Message['type'] }) {
+function MediaContent({ asset, reference, type }: { asset?: StoredMediaAsset; reference?: StoredMediaAsset['reference']; type: Message['type'] }) {
   const [url, setUrl] = useState('')
   useEffect(() => {
     if (!asset || (type !== 'image' && type !== 'video')) return
@@ -13,6 +13,7 @@ function MediaContent({ asset, type }: { asset?: StoredMediaAsset; type: Message
     setUrl(next)
     return () => URL.revokeObjectURL(next)
   }, [asset, type])
+  if (!asset && reference) return <span className="message-file"><File size={22} /><span><b>{reference.fileName}</b><small>{Math.max(1, Math.round(reference.size / 1024))} KB · reference pending</small></span></span>
   if (!asset) return null
   if (type === 'image' && url) return <img className="message-media-preview" src={url} alt={asset.reference.fileName} />
   if (type === 'video' && url) return <video className="message-media-preview" src={url} controls preload="metadata" aria-label={asset.reference.fileName} />
@@ -24,9 +25,10 @@ export function MessageBubble({ message, repository, locale, copy, onDelete }: {
   const [asset, setAsset] = useState<StoredMediaAsset>()
   useEffect(() => { if (message.mediaRefId) void repository.getMediaAsset(message.mediaRefId).then(setAsset) }, [message.mediaRefId, repository])
   const Icon = message.type === 'image' ? ImageIcon : message.type === 'video' ? VideoCamera : File
+  const reference = asset?.reference || message.remoteAttachment
   return <article className={`message-row ${outgoing ? 'is-outgoing' : 'is-incoming'}`} data-testid={`message-${message.id}`} onContextMenu={(event) => { event.preventDefault(); if (outgoing) setMenu(true) }}>
     <div className="message-bubble">
-      {message.type !== 'text' && <div className="message-media"><span className="message-media-label"><Icon size={14} />{asset?.reference.fileName}</span><MediaContent asset={asset} type={message.type} /></div>}
+      {message.type !== 'text' && <div className="message-media"><span className="message-media-label"><Icon size={14} />{reference?.fileName}</span><MediaContent asset={asset} reference={reference} type={message.type} /></div>}
       {message.text && <p>{message.text}</p>}
       <footer><time>{new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(message.createdAt)}</time><span>{copy[message.status] || message.status}</span></footer>
     </div>

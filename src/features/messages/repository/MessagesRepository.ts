@@ -1,6 +1,7 @@
 import type { Conversation, Message, MessagesBackup, MessageType, StoredMediaAsset } from '../models/messages'
 import type { MessageStorage } from '../storage/MessageStorage'
 import type { RealtimeTransport } from '../transport/RealtimeTransport'
+import { chooseCanonicalMessage } from '../sync/MessageDeduplicator'
 
 type Clock = () => number
 type IdFactory = () => string
@@ -43,6 +44,11 @@ export class MessagesRepository {
   async createConversation(displayName: string, participantId?: string) {
     const name = displayName.trim()
     if (!name) throw new Error('conversation-name-required')
+    if (this.transport.createConversation && participantId) {
+      const remote = await this.transport.createConversation(participantId, name)
+      await this.storage.saveConversation(remote)
+      return remote
+    }
     const timestamp = this.now()
     const conversation: Conversation = {
       id: this.createId(),
@@ -80,12 +86,13 @@ export class MessagesRepository {
     const conversation = await this.getConversation(conversationId)
     if (!conversation) throw new Error('conversation-not-found')
     const timestamp = this.now()
-    let message: Message = { id: this.createId(), conversationId, senderId: this.currentUserId, type, ...content, createdAt: timestamp, status: 'pending' }
+    const id = this.createId()
+    let message: Message = { id, clientMessageId: id, conversationId, senderId: this.currentUserId, type, ...content, createdAt: timestamp, status: 'pending' }
     const updated = { ...conversation, lastMessageId: message.id, updatedAt: timestamp }
     if (asset) await this.storage.saveMediaMessage(asset, message, updated)
     else await this.storage.saveMessage(message, updated)
     try {
-      const receipt = await this.transport.send(message)
+      const receipt = await this.transport.send(message, asset)
       message = { ...message, status: receipt.status, sentAt: receipt.at, deliveredAt: receipt.status === 'delivered' ? receipt.at : undefined }
       await this.storage.saveMessage(message, updated)
     } catch {
@@ -119,25 +126,75 @@ export class MessagesRepository {
     const unread = (await this.storage.listMessages(id)).filter((message) => !message.deletedAt && message.senderId !== this.currentUserId && !message.readAt)
     for (const message of unread) await this.storage.saveMessage({ ...message, status: 'read', readAt: timestamp }, conversation)
     await this.storage.saveConversation({ ...conversation, unreadCount: 0 })
+    if (this.transport.acknowledge) await this.transport.acknowledge(id, unread.map((message) => message.id), 'read')
   }
 
   async ingestIncoming(message: Message) {
     const conversation = await this.getConversation(message.conversationId)
     if (!conversation) throw new Error('conversation-not-found')
-    await this.storage.saveMessage(message, { ...conversation, lastMessageId: message.id, updatedAt: message.createdAt, unreadCount: conversation.unreadCount + 1 })
+    const existing = await this.storage.getMessage(message.id)
+    const canonical = chooseCanonicalMessage(existing, message)
+    const isNewIncoming = !existing && message.senderId !== this.currentUserId
+    await this.storage.saveMessage(canonical, { ...conversation, lastMessageId: canonical.id, updatedAt: Math.max(conversation.updatedAt, canonical.createdAt), unreadCount: conversation.unreadCount + Number(isNewIncoming) })
   }
 
   async retryPending(conversationId: string) {
     const pending = (await this.storage.listMessages(conversationId)).filter((message) => message.status === 'pending' || message.status === 'failed')
     for (const message of pending) {
       try {
-        const receipt = await this.transport.send(message)
+        const asset = message.mediaRefId ? await this.storage.getMediaAsset(message.mediaRefId) : undefined
+        const receipt = await this.transport.send(message, asset)
         const conversation = await this.storage.getConversation(conversationId)
         if (conversation) await this.storage.saveMessage({ ...message, status: receipt.status, sentAt: receipt.at, deliveredAt: receipt.status === 'delivered' ? receipt.at : undefined }, conversation)
       } catch {
         // Keep durable pending state for the next reconnect attempt.
       }
     }
+  }
+
+  async listPendingInvites() {
+    return this.transport.listPendingInvites ? this.transport.listPendingInvites() : []
+  }
+
+  async respondToInvite(inviteId: string, accept: boolean) {
+    if (!this.transport.respondToInvite) throw new Error('realtime-unavailable')
+    const conversationId = await this.transport.respondToInvite(inviteId, accept)
+    if (accept) await this.synchronize()
+    return conversationId
+  }
+
+  async initializeIdentity() {
+    await this.storage.migrateLocalIdentity('guardian-local-owner', this.currentUserId)
+  }
+
+  async synchronize() {
+    if (!this.transport.listConversations) return
+    const remote = await this.transport.listConversations()
+    for (const conversation of remote) {
+      const local = await this.storage.getConversation(conversation.id)
+      await this.storage.saveConversation({ ...conversation, ...local, remoteState: 'synced', updatedAt: Math.max(local?.updatedAt || 0, conversation.updatedAt) })
+      await this.synchronizeConversation(conversation.id)
+    }
+  }
+
+  async synchronizeConversation(conversationId: string) {
+    if (!this.transport.fetchMessages) return
+    const messages = await this.transport.fetchMessages(conversationId)
+    for (const message of messages) await this.ingestIncoming(message)
+    if (this.transport.acknowledge) {
+      const incomingIds = messages.filter((message) => message.senderId !== this.currentUserId && !message.deletedAt).map((message) => message.id)
+      await this.transport.acknowledge(conversationId, incomingIds, 'delivered')
+    }
+  }
+
+  subscribe(conversationId: string, onMessage: (message: Message) => void) {
+    return this.transport.subscribe(conversationId, (message) => {
+      void this.ingestIncoming(message).then(() => onMessage(message))
+    })
+  }
+
+  async retryAllPending() {
+    for (const conversation of await this.listConversations()) await this.retryPending(conversation.id)
   }
 
   getMediaAsset(id: string) { return this.storage.getMediaAsset(id) }

@@ -342,6 +342,32 @@ describe('Phase 0 Core Robustness Tests', () => {
     expect(await messageStoreState.backup.media[0].blob.text()).toBe('image')
   })
 
+  it('backs up and restores a remote attachment reference without inventing a local binary', async () => {
+    const conversation = {
+      id: 'conversation-remote-attachment', participantIds: ['owner', 'contact:vet'], displayName: 'Dr. Lee', avatarLabel: 'DL',
+      createdAt: 10, updatedAt: 30, lastMessageId: 'message-remote-image', unreadCount: 0, muted: false, pinned: false, remoteState: 'synced' as const,
+    }
+    const remoteAttachment = {
+      id: 'remote-attachment', conversationId: conversation.id, kind: 'image' as const, fileName: 'care.png', mimeType: 'image/png',
+      size: 128, transferStatus: 'uploaded' as const, createdAt: 30, remoteUrl: 'guardian-message-attachments/conversation-remote-attachment/remote-attachment',
+    }
+    const message = {
+      id: 'message-remote-image', clientMessageId: 'client-remote-image', conversationId: conversation.id, senderId: 'owner', type: 'image' as const,
+      remoteAttachment, createdAt: 30, sentAt: 31, status: 'sent' as const, serverCreatedAt: 31,
+    }
+    messageStoreState.backup = {
+      format: 'guardian-messages-backup', version: 1, exportedAt: '2026-08-11T01:00:00.000Z',
+      conversations: [conversation], messages: [message], media: [],
+    }
+
+    const backup = await createBackup()
+    messageStoreState.backup = emptyMessagesBackup()
+    await restoreBackup(backup)
+
+    expect(messageStoreState.backup.messages).toEqual([message])
+    expect(messageStoreState.backup.media).toEqual([])
+  })
+
   it('preserves Messages when restoring a v6 backup that cannot represent them', async () => {
     messageStoreState.backup = { ...emptyMessagesBackup(), conversations: [{ id: 'legacy-preserved' }] }
     await restoreBackup(JSON.stringify({ format: 'maohai-care-backup', version: 6, pets: [], reminders: [], voices: [], memories: [], growth: [], media: [], abnormalEvents: {} }))
