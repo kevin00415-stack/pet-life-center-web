@@ -95,7 +95,7 @@ export default function RelaxPage({ onBack }: { onBack: () => void }) {
     if (!('mediaSession' in navigator)) return
     navigator.mediaSession.metadata = new MediaMetadata({
       title: selected.title,
-      artist: `毛孩生活中心・${selected.subtitle}`,
+      artist: `毛孩一生・${selected.subtitle}`,
       album: '毛孩舒壓',
     })
     navigator.mediaSession.setActionHandler('play', () => void playTrack(selected))

@@ -53,11 +53,12 @@ describe('PublicWebsite seven-language locale contract', () => {
 
   test('keeps Website dictionaries free of cross-script contamination', () => {
     for (const locale of ['en-US', 'de-DE', 'fr-FR'] as const) {
-      const content = JSON.stringify(publicSiteContent[locale])
+      const content = JSON.stringify(publicSiteContent[locale]).replaceAll('毛孩一生', '')
       expect(han.test(content) || kana.test(content) || hangul.test(content), locale).toBe(false)
     }
     expect(hangul.test(JSON.stringify(publicSiteContent['ja-JP']))).toBe(false)
-    expect(han.test(JSON.stringify(publicSiteContent['ko-KR'])) || kana.test(JSON.stringify(publicSiteContent['ko-KR']))).toBe(false)
+    const koreanContentWithoutInvariantBrand = JSON.stringify(publicSiteContent['ko-KR']).replaceAll('毛孩一生', '')
+    expect(han.test(koreanContentWithoutInvariantBrand) || kana.test(koreanContentWithoutInvariantBrand)).toBe(false)
     expect(kana.test(JSON.stringify(publicSiteContent['zh-CN'])) || hangul.test(JSON.stringify(publicSiteContent['zh-CN']))).toBe(false)
   })
 

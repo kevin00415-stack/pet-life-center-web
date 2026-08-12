@@ -196,7 +196,7 @@ export function CareHomeView({
         </button>
 
         <div className="album-hero-tools">
-          <span className="album-brand-pill">GUARDIAN OS</span>
+          <span className="album-brand-pill">{t('platformBrand')}</span>
           <button className="hero-edit" type="button" aria-label={t('editPet')} data-home-intent="pet-profile-edit" onClick={() => setEditingPet(pet)}>{t('homeHeroEdit')}</button>
           <button className="icon-only" type="button" aria-label={t('albumAddMedia')} data-home-intent="pet-album-add" onClick={() => setQuickAddOpen(true)}><Plus size={17} /></button>
           <button className="hero-photo" type="button" aria-label={t('albumManage')} data-home-intent="pet-album-manage" onClick={() => navigateHomeEntry('pet-album-manage')}><Camera size={14} />{t('homeHeroPhoto')}</button>

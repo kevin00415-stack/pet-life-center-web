@@ -2,7 +2,7 @@ import type { PublicSiteLocale } from './locale'
 
 const zhTW = {
   "skip": "跳到主要內容",
-  "brand": "毛孩生活中心",
+  "brand": "毛孩一生",
   "nav": [
     "理念",
     "功能",
@@ -22,16 +22,16 @@ const zhTW = {
   "globalTitle": "讓照護脈絡跨越語言，也保留原始內容",
   "globalBody": "目前網站與 Guardian App 提供七種顯示語言。語言支援代表產品已完成國際化基礎，不代表已在每個市場正式上市。",
   "globalCards": [
-    ["Life Journal", "把日常觀察、照片與重要回憶整理成可回顧的生命紀錄。"],
+    ["生活日誌", "把日常觀察、照片與重要回憶整理成可回顧的生命紀錄。"],
     ["天氣與環境脈絡", "在功能可用時，以所在地語言呈現附近的天氣與環境資訊；不提供診斷或醫療判斷。"],
     ["七語體驗", "繁體中文、簡體中文、英文、日文、韓文、德文與法文各自使用獨立內容。"],
     ["商務合作", "國際合作與產品合作可透過本頁所列的正式聯絡管道洽詢。"],
     ["一般資訊", "語言選項不構成特定國家或地區上市、營運者登記或法規核准的聲明。"]
   ],
   "downloadStatus": "目前可使用 PWA；其他平台的下載方式將在完成發布核准後另行公告。",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "把每一天的照護，串成牠一生的故事。",
-  "lead": "毛孩生活中心是一個單機優先的照護夥伴，將提醒、觀察、健康時間軸、回憶與備份整理在同一個溫暖空間。",
+  "lead": "毛孩一生是一個單機優先的照護夥伴，將提醒、觀察、健康時間軸、回憶與備份整理在同一個溫暖空間。",
   "primary": "開始使用 PWA",
   "secondary": "了解隱私設計",
   "trust": "不需帳號 · 資料預設留在裝置 · 支援離線",
@@ -82,15 +82,15 @@ const zhTW = {
   ],
   "privacyTitle": "隱私優先",
   "privacy": "照片、影片、錄音與照護紀錄預設保存在你的裝置。分享獸醫摘要前，請自行確認內容與接收對象。",
-  "termsTitle": "服務條款",
+  "termsTitle": "使用條款",
   "terms": "本服務為生活紀錄工具。使用者需自行維護裝置安全與備份，並對匯入素材具合法使用權。",
   "contactTitle": "與我們聯絡",
   "contact": "產品建議、無障礙問題或公開測試回報",
-  "footer": "© 2026 毛孩生活中心 Pet Life Center",
-  "imageAlt": "毛孩生活中心微縮照護島",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "毛孩一生微縮照護島",
   "imageCaption": "Guardian Today、Timeline、Case Journey",
   "privacyLink": "隱私權政策",
-  "termsLink": "服務條款",
+  "termsLink": "使用條款",
   "contactLink": "聯絡我們",
   "featureCards": [
     [
@@ -122,7 +122,7 @@ const zhTW = {
 
 const zhCN: typeof zhTW = {
   "skip": "跳到主要内容",
-  "brand": "宠物生活中心",
+  "brand": "毛孩一生",
   "nav": [
     "理念",
     "功能",
@@ -142,16 +142,16 @@ const zhCN: typeof zhTW = {
   "globalTitle": "让照护信息跨越语言，同时保留原始内容",
   "globalBody": "当前网站与 Guardian App 提供七种显示语言。语言支持表示产品已具备国际化基础，并不代表已在每个市场正式发布。",
   "globalCards": [
-    ["Life Journal", "将日常观察、照片和重要回忆整理为便于回顾的生命记录。"],
+    ["生活日志", "将日常观察、照片和重要回忆整理为便于回顾的生命记录。"],
     ["天气与环境信息", "在功能可用时，以所在地语言显示附近的天气与环境信息；不提供诊断或医疗判断。"],
     ["七种语言体验", "繁体中文、简体中文、英语、日语、韩语、德语和法语分别使用独立内容。"],
     ["商务合作", "国际合作与产品合作可通过本页所列的正式联系渠道咨询。"],
     ["一般信息", "语言选项不构成在特定国家或地区发布、运营方注册或法规批准的声明。"]
   ],
   "downloadStatus": "目前可使用 PWA；其他平台的下载方式将在完成发布批准后另行公告。",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "把每一天的照护，串成它一生的故事。",
-  "lead": "毛孩生活中心是一个单机优先的照护伙伴，将提醒、观察、健康时间轴、回忆与备份整理在同一个温暖空间。",
+  "lead": "毛孩一生是一个单机优先的照护伙伴，将提醒、观察、健康时间轴、回忆与备份整理在同一个温暖空间。",
   "primary": "开始使用 PWA",
   "secondary": "了解隐私设计",
   "trust": "不需账号 · 数据预设留在设备 · 支持离线",
@@ -159,7 +159,7 @@ const zhCN: typeof zhTW = {
   "mission": "Guardian OS 将日常照护转成清楚、可回顾的脉络；它不提供诊断或治疗建议，重要健康决策仍应由合格兽医师判断。",
   "todayTitle": "Guardian Today",
   "today": "依目前毛孩整理今日提醒、最近纪录与值得留意的生活脉络，帮助饲主专注下一件要做的事。",
-  "todayPreviewTitle": "下一项照护 Reminder",
+  "todayPreviewTitle": "下一项照护提醒",
   "todayPreviewBody": "以毛孩为中心，整理今天真正重要的事。",
   "featuresTitle": "从今天，到它完整的生活故事",
   "journeyTitle": "Case Journey",
@@ -202,19 +202,19 @@ const zhCN: typeof zhTW = {
   ],
   "privacyTitle": "隐私优先",
   "privacy": "照片、影片、录音与护理记录默认保存在你的设备。分享兽医摘要前，请自行确认内容与接收对象。",
-  "termsTitle": "服务条款",
+  "termsTitle": "使用条款",
   "terms": "本服务为生活记录工具。用户需自行维护设备安全与备份，并对导入素材具合法使用权。",
   "contactTitle": "与我们联系",
   "contact": "产品建议、无障碍问题或公开测试回报",
-  "footer": "© 2026 宠物生活中心 Pet Life Center",
-  "imageAlt": "宠物生活中心微缩照护岛",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "毛孩一生微缩照护岛",
   "imageCaption": "Guardian Today、Timeline、Case Journey",
-  "privacyLink": "隐私权政策",
-  "termsLink": "服务条款",
+  "privacyLink": "隐私政策",
+  "termsLink": "使用条款",
   "contactLink": "联系我们",
   "featureCards": [
     [
-      "照护 Reminder",
+      "照护提醒",
       "安排喂食、用药、复诊、疫苗与日常照护。"
     ],
     [
@@ -242,7 +242,7 @@ const zhCN: typeof zhTW = {
 
 const enUS: typeof zhTW = {
   "skip": "Skip to main content",
-  "brand": "Pet Life Center",
+  "brand": "毛孩一生",
   "nav": [
     "Philosophy",
     "Features",
@@ -269,9 +269,9 @@ const enUS: typeof zhTW = {
     ["General information", "A language option is not a statement of launch, operator registration, or regulatory approval in any country or region."]
   ],
   "downloadStatus": "The PWA is currently available. Downloads for other platforms will be announced after release approval.",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "Turn everyday care into the story of a lifetime.",
-  "lead": "Pet Life Center is a local-first companion that brings reminders, observations, health timelines, memories, and backups into one calm place.",
+  "lead": "毛孩一生 is a local-first companion that brings reminders, observations, health timelines, memories, and backups into one calm place.",
   "primary": "Start with the PWA",
   "secondary": "Explore privacy",
   "trust": "No account required · Local by default · Offline-ready",
@@ -322,15 +322,15 @@ const enUS: typeof zhTW = {
   ],
   "privacyTitle": "Privacy first",
   "privacy": "Photos, videos, recordings, and care records stay on your device by default. Verify the content and recipient before sharing a veterinary summary.",
-  "termsTitle": "Terms of service",
+  "termsTitle": "Terms of Use",
   "terms": "This is a personal life-record tool. You are responsible for device security, backups, and the lawful use of imported material.",
   "contactTitle": "Contact us",
   "contact": "Product feedback, accessibility questions, and public beta reports",
-  "footer": "© 2026 Pet Life Center",
-  "imageAlt": "Pet Life Center miniature care island",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "毛孩一生 miniature care island",
   "imageCaption": "Guardian Today, Timeline, and Case Journey",
   "privacyLink": "Privacy Policy",
-  "termsLink": "Terms of Service",
+  "termsLink": "Terms of Use",
   "contactLink": "Contact",
   "featureCards": [
     [
@@ -362,7 +362,7 @@ const enUS: typeof zhTW = {
 
 const jaJP: typeof zhTW = {
   "skip": "メインコンテンツへ移動",
-  "brand": "ペットライフセンター",
+  "brand": "毛孩一生",
   "nav": [
     "理念",
     "機能",
@@ -382,14 +382,14 @@ const jaJP: typeof zhTW = {
   "globalTitle": "原文を保ちながら、ケアの文脈を言語の壁を越えて届ける",
   "globalBody": "現在のウェブサイトと Guardian App は7つの表示言語に対応しています。言語対応は国際化の基盤を示すものであり、すべての市場での正式提供を意味するものではありません。",
   "globalCards": [
-    ["Life Journal", "日々の観察、写真、大切な思い出を、あとから振り返れる生涯記録として整理します。"],
+    ["暮らしの記録", "日々の観察、写真、大切な思い出を、あとから振り返れる生涯記録として整理します。"],
     ["天気と環境コンテキスト", "機能が利用できる場合、周辺の天気と環境情報を選択言語で表示します。診断や医療判断は行いません。"],
     ["7言語の体験", "繁体字中国語、簡体字中国語、英語、日本語、韓国語、ドイツ語、フランス語には、それぞれ独立したコンテンツがあります。"],
     ["ビジネス協力", "国際協力や製品連携については、このページに記載された公式連絡窓口をご利用ください。"],
     ["一般情報", "言語の選択肢は、特定の国や地域での提供開始、運営者登録、法的承認を表明するものではありません。"]
   ],
   "downloadStatus": "現在は PWA を利用できます。その他のプラットフォーム向けダウンロードは、公開承認後にお知らせします。",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "毎日のケアを、一生の物語へ。",
   "lead": "毛孩一生は、リマインダー、観察、健康タイムライン、思い出、バックアップを一つの穏やかな空間にまとめる、ローカルファーストのケアパートナーです。",
   "primary": "PWAを始める",
@@ -446,8 +446,8 @@ const jaJP: typeof zhTW = {
   "terms": "本サービスは個人向け生活記録ツールです。端末の安全、バックアップ、取り込む素材の適法な利用は利用者の責任です。",
   "contactTitle": "お問い合わせ",
   "contact": "製品へのご意見、アクセシビリティ、公開ベータの報告",
-  "footer": "© 2026 ペットライフセンター Pet Life Center",
-  "imageAlt": "ペットライフセンターのミニチュアケアアイランド",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "毛孩一生のミニチュアケアアイランド",
   "imageCaption": "Guardian Today、Timeline、Case Journey",
   "privacyLink": "プライバシーポリシー",
   "termsLink": "利用規約",
@@ -482,7 +482,7 @@ const jaJP: typeof zhTW = {
 
 const koKR: typeof zhTW = {
   "skip": "본문으로 이동",
-  "brand": "반려동물 생활 센터",
+  "brand": "毛孩一生",
   "nav": [
     "철학",
     "기능",
@@ -502,16 +502,16 @@ const koKR: typeof zhTW = {
   "globalTitle": "원문을 보존하며 언어를 넘어 돌봄 맥락을 전달합니다",
   "globalBody": "현재 웹사이트와 Guardian App은 7개의 표시 언어를 제공합니다. 언어 지원은 국제화 기반을 의미하며 모든 시장에서 정식 출시되었다는 뜻은 아닙니다.",
   "globalCards": [
-    ["Life Journal", "일상 관찰, 사진, 소중한 추억을 나중에 돌아볼 수 있는 생애 기록으로 정리합니다."],
+    ["생활 기록", "일상 관찰, 사진, 소중한 추억을 나중에 돌아볼 수 있는 생애 기록으로 정리합니다."],
     ["날씨 및 환경 맥락", "기능을 사용할 수 있을 때 주변 날씨와 환경 정보를 선택한 언어로 표시하며 진단이나 의료 판단을 제공하지 않습니다."],
     ["7개 언어 경험", "번체 중국어, 간체 중국어, 영어, 일본어, 한국어, 독일어, 프랑스어는 각각 독립된 콘텐츠를 사용합니다."],
     ["비즈니스 협력", "국제 협력 및 제품 제휴 문의는 이 페이지에 안내된 공식 연락 채널을 이용해 주세요."],
     ["일반 정보", "언어 선택 항목은 특정 국가나 지역의 출시, 운영자 등록 또는 규제 승인을 의미하지 않습니다."]
   ],
   "downloadStatus": "현재 PWA를 사용할 수 있습니다. 다른 플랫폼의 다운로드는 출시 승인 후 별도로 안내합니다.",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "매일의 돌봄을 평생의 이야기로 이어 주세요.",
-  "lead": "털북숭이의 일생은 알림, 관찰, 건강 타임라인, 추억과 백업을 하나의 편안한 공간에 모으는 로컬 우선 돌봄 동반자입니다.",
+  "lead": "毛孩一生은 리마인더, 관찰, 건강 타임라인, 추억과 백업을 하나의 편안한 공간에 모으는 로컬 우선 돌봄 동반자입니다.",
   "primary": "PWA 시작하기",
   "secondary": "개인정보 보호 살펴보기",
   "trust": "계정 불필요 · 기본 로컬 저장 · 오프라인 지원",
@@ -519,7 +519,7 @@ const koKR: typeof zhTW = {
   "mission": "Guardian OS는 일상 돌봄을 명확하고 다시 확인하기 쉬운 맥락으로 정리합니다. 진단이나 치료를 제안하지 않으며, 중요한 의료 결정은 자격을 갖춘 수의사가 내려야 합니다.",
   "todayTitle": "Guardian Today",
   "today": "선택한 반려동물의 오늘 알림, 최근 기록과 관련 돌봄 맥락을 한곳에 보여 줍니다.",
-  "todayPreviewTitle": "다음 돌봄 알림",
+  "todayPreviewTitle": "다음 돌봄 리마인더",
   "todayPreviewBody": "오늘 정말 중요한 일을 반려동물 중심으로 보여 줍니다.",
   "featuresTitle": "오늘부터 평생의 이야기까지",
   "journeyTitle": "Case Journey",
@@ -562,19 +562,19 @@ const koKR: typeof zhTW = {
   ],
   "privacyTitle": "개인정보 보호 우선",
   "privacy": "사진, 동영상, 녹음과 돌봄 기록은 기본적으로 기기에 저장됩니다. 수의 진료 요약을 공유하기 전에 내용과 수신자를 확인하세요.",
-  "termsTitle": "서비스 이용약관",
+  "termsTitle": "이용약관",
   "terms": "이 서비스는 개인 생활 기록 도구입니다. 기기 보안, 백업과 가져온 자료의 합법적인 사용은 사용자의 책임입니다.",
   "contactTitle": "문의하기",
   "contact": "제품 의견, 접근성 질문과 공개 베타 제보",
-  "footer": "© 2026 반려동물 생활 센터 Pet Life Center",
-  "imageAlt": "반려동물 생활 센터 미니어처 돌봄 섬",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "毛孩一生 미니어처 돌봄 섬",
   "imageCaption": "Guardian Today, Timeline, Case Journey",
   "privacyLink": "개인정보 처리방침",
-  "termsLink": "서비스 이용약관",
+  "termsLink": "이용약관",
   "contactLink": "문의하기",
   "featureCards": [
     [
-      "돌봄 알림",
+      "돌봄 리마인더",
       "급여, 투약, 진료, 예방접종과 일상 돌봄을 계획합니다."
     ],
     [
@@ -602,7 +602,7 @@ const koKR: typeof zhTW = {
 
 const deDE: typeof zhTW = {
   "skip": "Zum Hauptinhalt springen",
-  "brand": "Pet Life Center",
+  "brand": "毛孩一生",
   "nav": [
     "Philosophie",
     "Funktionen",
@@ -622,16 +622,16 @@ const deDE: typeof zhTW = {
   "globalTitle": "Pflegekontext über Sprachgrenzen hinweg – das Original bleibt erhalten",
   "globalBody": "Die aktuelle Website und Guardian App bieten sieben Anzeigesprachen. Die Sprachunterstützung schafft eine internationale Grundlage; sie bedeutet nicht, dass das Produkt in jedem Markt eingeführt wurde.",
   "globalCards": [
-    ["Life Journal", "Ordne tägliche Beobachtungen, Fotos und wichtige Erinnerungen zu einer Lebensaufzeichnung, die du jederzeit ansehen kannst."],
+    ["Alltagstagebuch", "Ordne tägliche Beobachtungen, Fotos und wichtige Erinnerungen zu einer Lebensaufzeichnung, die du jederzeit ansehen kannst."],
     ["Wetter- und Umgebungskontext", "Wenn verfügbar, werden nahe gelegene Wetter- und Umgebungsinformationen in der gewählten Sprache angezeigt; sie enthalten keine Diagnose oder medizinische Beurteilung."],
     ["Erlebnis in sieben Sprachen", "Traditionelles Chinesisch, vereinfachtes Chinesisch, Englisch, Japanisch, Koreanisch, Deutsch und Französisch verwenden eigenständige Inhalte."],
     ["Geschäftliche Zusammenarbeit", "Nutze für internationale und produktbezogene Kooperationen den offiziellen Kontaktkanal auf dieser Seite."],
     ["Allgemeine Informationen", "Eine Sprachoption ist keine Erklärung über Markteinführung, Betreiberregistrierung oder behördliche Zulassung in einem Land oder einer Region."]
   ],
   "downloadStatus": "Die PWA ist derzeit verfügbar. Downloads für weitere Plattformen werden nach der Freigabe angekündigt.",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "Verwandle die tägliche Pflege in die Geschichte deines Lebens.",
-  "lead": "Pet Life Center ist ein lokal ausgerichteter Begleiter, der Reminder, Beobachtungen, Gesundheits-Timelines, Erinnerungen und Backups an einem ruhigen Ort zusammenführt.",
+  "lead": "毛孩一生 ist ein lokal ausgerichteter Begleiter, der Reminder, Beobachtungen, Gesundheits-Timelines, Erinnerungen und Backups an einem ruhigen Ort zusammenführt.",
   "primary": "Starte mit der PWA",
   "secondary": "Erkunde den Datenschutz",
   "trust": "Kein Konto nötig · Standardmäßig lokal · Offline-fähig",
@@ -639,7 +639,7 @@ const deDE: typeof zhTW = {
   "mission": "Guardian OS organisiert die tägliche Pflege in einen klaren, überprüfbaren Kontext. Es diagnostiziert nicht und empfiehlt keine Behandlung; qualifizierte Tierärzte bleiben für medizinische Entscheidungen verantwortlich.",
   "todayTitle": "Guardian Today",
   "today": "Eine fokussierte Ansicht der heutigen Reminder, der neuesten Aufzeichnungen und des relevanten Pflegekontexts für das aktuell ausgewählte Haustier.",
-  "todayPreviewTitle": "Nächster Pflege-Reminder",
+  "todayPreviewTitle": "Nächste Pflegeerinnerung",
   "todayPreviewBody": "Eine haustierzentrierte Ansicht dessen, was heute wirklich wichtig ist.",
   "featuresTitle": "Von heute bis zur vollständigen Lebensgeschichte",
   "journeyTitle": "Case Journey",
@@ -686,15 +686,15 @@ const deDE: typeof zhTW = {
   "terms": "Dies ist ein persönliches Lebensaufzeichnungstool. Du bist verantwortlich für Gerätesicherheit, Backups und die rechtmäßige Nutzung importierter Inhalte.",
   "contactTitle": "Kontaktiere uns",
   "contact": "Produktfeedback, Fragen zur Barrierefreiheit und Berichte zur öffentlichen Beta",
-  "footer": "© 2026 Pet Life Center",
-  "imageAlt": "Miniatur-Pflegeinsel von Pet Life Center",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "Miniatur-Pflegeinsel von 毛孩一生",
   "imageCaption": "Guardian Today, Timeline, Case Journey",
-  "privacyLink": "Datenschutzrichtlinie",
+  "privacyLink": "Datenschutzerklärung",
   "termsLink": "Nutzungsbedingungen",
   "contactLink": "Kontakt",
   "featureCards": [
     [
-      "Pflege-Reminder",
+      "Pflegeerinnerungen",
       "Fütterung, Medikamente, Besuche, Impfungen und tägliche Pflege planen."
     ],
     [
@@ -722,7 +722,7 @@ const deDE: typeof zhTW = {
 
 const frFR: typeof zhTW = {
   "skip": "Passer au contenu principal",
-  "brand": "Pet Life Center",
+  "brand": "毛孩一生",
   "nav": [
     "Philosophie",
     "Caractéristiques",
@@ -742,16 +742,16 @@ const frFR: typeof zhTW = {
   "globalTitle": "Le contexte des soins au-delà des langues, avec l’original préservé",
   "globalBody": "Le site actuel et Guardian App proposent sept langues d’affichage. Cette prise en charge constitue une base internationale ; elle ne signifie pas que le produit est lancé sur tous les marchés.",
   "globalCards": [
-    ["Life Journal", "Organisez les observations quotidiennes, les photos et les souvenirs importants dans un récit de vie que vous pourrez consulter."],
+    ["Journal du quotidien", "Organisez les observations quotidiennes, les photos et les souvenirs importants dans un récit de vie que vous pourrez consulter."],
     ["Contexte météo et environnemental", "Lorsque la fonction est disponible, la météo et le contexte environnemental à proximité sont présentés dans la langue choisie ; ils ne fournissent aucun diagnostic ni avis médical."],
     ["Expérience en sept langues", "Le chinois traditionnel, le chinois simplifié, l’anglais, le japonais, le coréen, l’allemand et le français disposent de contenus indépendants."],
     ["Coopération commerciale", "Pour une coopération internationale ou liée au produit, utilisez le canal de contact officiel indiqué sur cette page."],
     ["Informations générales", "Une option linguistique ne constitue pas une déclaration de lancement, d’enregistrement de l’opérateur ou d’approbation réglementaire dans un pays ou une région."]
   ],
   "downloadStatus": "La PWA est actuellement disponible. Les téléchargements pour les autres plateformes seront annoncés après l’autorisation de publication.",
-  "eyebrow": "PET LIFE CENTER · PUBLIC BETA",
+  "eyebrow": "Guardian OS · PUBLIC BETA",
   "title": "Transformez les soins quotidiens en l’histoire d’une vie.",
-  "lead": "Pet Life Center est un compagnon local qui réunit les Reminder, les observations, les Timelines de santé, les souvenirs et les sauvegardes dans un espace serein.",
+  "lead": "毛孩一生 est un compagnon local qui réunit les Reminder, les observations, les Timelines de santé, les souvenirs et les sauvegardes dans un espace serein.",
   "primary": "Commencez avec le PWA",
   "secondary": "Explorez la confidentialité",
   "trust": "Aucun compte nécessaire · Local par défaut · Prêt hors ligne",
@@ -759,7 +759,7 @@ const frFR: typeof zhTW = {
   "mission": "Guardian OS organise les soins quotidiens dans un contexte clair et consultable. Il ne diagnostique pas et ne recommande pas de traitement ; les vétérinaires qualifiés restent responsables des décisions médicales.",
   "todayTitle": "Guardian Today",
   "today": "Une vue ciblée des Reminder du jour, des derniers dossiers et du contexte de soins pertinent pour l’animal actuellement sélectionné.",
-  "todayPreviewTitle": "Prochain Reminder de soins",
+  "todayPreviewTitle": "Prochain rappel de soins",
   "todayPreviewBody": "Une vue centrée sur l’animal de ce qui compte vraiment aujourd’hui.",
   "featuresTitle": "D’aujourd’hui à une histoire complète de vie",
   "journeyTitle": "Case Journey",
@@ -802,19 +802,19 @@ const frFR: typeof zhTW = {
   ],
   "privacyTitle": "Confidentialité avant tout",
   "privacy": "Les photos, vidéos, enregistrements et dossiers de soins restent par défaut sur votre appareil. Vérifiez le contenu et le destinataire avant de partager un résumé vétérinaire.",
-  "termsTitle": "Conditions d'utilisation",
+  "termsTitle": "Conditions d’utilisation",
   "terms": "C'est un outil personnel de suivi de vie. Vous êtes responsable de la sécurité de votre appareil, des sauvegardes et de l'utilisation légale du contenu importé.",
   "contactTitle": "Contactez-nous",
   "contact": "Retours sur le produit, questions sur l'accessibilité et rapports de bêta publique",
-  "footer": "© 2026 Pet Life Center",
-  "imageAlt": "Îlot de soins miniature de Pet Life Center",
+  "footer": "© 2026 毛孩一生 · Guardian OS",
+  "imageAlt": "Îlot de soins miniature de 毛孩一生",
   "imageCaption": "Guardian Today, Timeline, Case Journey",
-  "privacyLink": "Politique de Confidentialité",
-  "termsLink": "Conditions d'Utilisation",
+  "privacyLink": "Politique de confidentialité",
+  "termsLink": "Conditions d’utilisation",
   "contactLink": "Contact",
   "featureCards": [
     [
-      "Reminder de soins",
+      "Rappels de soins",
       "Planifiez l'alimentation, les médicaments, les visites, les vaccins et les soins quotidiens."
     ],
     [
@@ -852,31 +852,31 @@ export const publicSiteContent = {
 
 export const publicSiteMetadata = {
   "zh-TW": {
-    "title": "毛孩生活中心｜日常照護與回憶夥伴",
-    "description": "毛孩生活中心協助主人整理犬貓的照護提醒、生活紀錄與珍貴回憶。"
+    "title": "毛孩一生｜日常照護與回憶夥伴",
+    "description": "毛孩一生協助主人整理犬貓的照護提醒、生活紀錄與珍貴回憶。"
   },
   "zh-CN": {
-    "title": "宠物生活中心｜日常照护与回忆伙伴",
-    "description": "宠物生活中心帮助主人整理犬猫的照护提醒、生活记录与珍贵回忆。"
+    "title": "毛孩一生｜日常照护与回忆伙伴",
+    "description": "毛孩一生帮助主人整理犬猫的照护提醒、生活记录与珍贵回忆。"
   },
   "en-US": {
-    "title": "Pet Life Center | Daily care and memories",
-    "description": "Pet Life Center helps pet parents organize care reminders, life records, and treasured memories for their dogs and cats."
+    "title": "毛孩一生 | Daily care and memories",
+    "description": "毛孩一生 helps pet parents organize care reminders, life records, and treasured memories for their dogs and cats."
   },
   "ja-JP": {
-    "title": "ペットライフセンター｜毎日のケアと思い出",
-    "description": "ペットライフセンターは、犬や猫のケアリマインダー、生活記録、大切な思い出を整理するお手伝いをします。"
+    "title": "毛孩一生｜毎日のケアと思い出",
+    "description": "毛孩一生は、犬や猫のケアリマインダー、生活記録、大切な思い出を整理するお手伝いをします。"
   },
   "ko-KR": {
-    "title": "반려동물 생활 센터 | 일상 돌봄과 추억",
-    "description": "반려동물 생활 센터는 반려견과 반려묘의 돌봄 알림, 생활 기록과 소중한 추억을 정리하도록 돕습니다."
+    "title": "毛孩一生 | 일상 돌봄과 추억",
+    "description": "毛孩一生은 반려견과 반려묘의 돌봄 리마인더, 생활 기록과 소중한 추억을 정리하도록 돕습니다."
   },
   "de-DE": {
-    "title": "Pet Life Center | Tägliche Pflege und Erinnerungen",
-    "description": "Pet Life Center hilft Tierhalterinnen und Tierhaltern, Pflegeerinnerungen, Lebensaufzeichnungen und wertvolle Erinnerungen ihrer Hunde und Katzen zu organisieren."
+    "title": "毛孩一生 | Tägliche Pflege und Erinnerungen",
+    "description": "毛孩一生 hilft Tierhalterinnen und Tierhaltern, Pflegeerinnerungen, Lebensaufzeichnungen und wertvolle Erinnerungen ihrer Hunde und Katzen zu organisieren."
   },
   "fr-FR": {
-    "title": "Pet Life Center | Soins quotidiens et souvenirs",
-    "description": "Pet Life Center aide les propriétaires à organiser les rappels de soins, les moments de vie et les précieux souvenirs de leurs chiens et chats."
+    "title": "毛孩一生 | Soins quotidiens et souvenirs",
+    "description": "毛孩一生 aide les propriétaires à organiser les rappels de soins, les moments de vie et les précieux souvenirs de leurs chiens et chats."
   }
 } satisfies Record<PublicSiteLocale, { title: string; description: string }>

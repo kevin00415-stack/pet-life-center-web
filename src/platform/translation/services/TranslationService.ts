@@ -17,6 +17,9 @@ export class TranslationService {
   async translate(request: TranslationRequest): Promise<TranslationResult> {
     const originalText = request.sourceText
     const originalLanguage = request.sourceLocale
+    if (request.contentClassification !== 'USER_CONTENT') {
+      return { status: 'rejected', reason: 'content-classification-not-translatable', originalText, originalLanguage }
+    }
     const cached = await this.cache.get(request)
     if (cached) return { status: 'translated', record: cached }
     if (this.provider.capability !== 'configured') {

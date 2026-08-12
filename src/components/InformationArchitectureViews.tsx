@@ -27,7 +27,7 @@ type Navigate = (view: View) => void
 function Overview({ section, title, children }: { section: string; title: string; children: ReactNode }) {
   const { t } = useTranslation()
   return <section className="ia-page" data-section={section}>
-    <header className="ia-header"><span className="eyebrow">GUARDIAN OS</span><h1>{title}</h1><p>{t('iaOverview')}</p></header>
+    <header className="ia-header"><span className="eyebrow">{t('platformBrand')}</span><h1>{title}</h1><p>{t('iaOverview')}</p></header>
     {children}
   </section>
 }
@@ -83,8 +83,8 @@ export function GuardianOverviewView({ onOpenEvent, focus }: { onNavigate?: Navi
       <GuardianActionTile icon={<Camera size={24} />} tone="danger" label={t('eventEvidence')} detail={t('eventSafetyBody')} onClick={() => onOpenEvent?.('media')} testId="guardian-emergency-recording" />
     </div>
     <section className="ia-future" aria-label={t('iaFutureGate')}>
-      <article ref={scannerGate} tabIndex={-1} data-testid="guardian-scanner-research-gate" aria-disabled="true"><WarningCircle size={22} /><div><b>Guardian Motion Scanner</b><small>{t('iaFutureGate')}</small></div><em>RESEARCH ONLY</em></article>
-      <article aria-disabled="true"><WarningCircle size={22} /><div><b>Lost Pet / BLE / GPS</b><small>{t('iaFutureGate')}</small></div><em>PLANNED</em></article>
+      <article ref={scannerGate} tabIndex={-1} data-testid="guardian-scanner-research-gate" aria-disabled="true"><WarningCircle size={22} /><div><b>{t('guardianScannerTitle')}</b><small>{t('iaFutureGate')}</small></div><em>RESEARCH ONLY</em></article>
+      <article aria-disabled="true"><WarningCircle size={22} /><div><b>{t('guardianLostAlertTitle')}</b><small>{t('iaFutureGate')}</small></div><em>PLANNED</em></article>
     </section>
   </Overview>
 }

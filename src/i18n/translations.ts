@@ -7,8 +7,9 @@ import { ko } from './ko'
 import { zhCN } from './zh-CN'
 import { zhTW } from './zh-TW'
 import type { TranslationKeys } from './zh-TW'
+import type { GuardianCanonicalLocale } from './canon/locales'
 
-export type AppLocale = 'zh-TW' | 'zh-CN' | 'en-US' | 'ja-JP' | 'ko-KR' | 'de-DE' | 'fr-FR'
+export type AppLocale = GuardianCanonicalLocale
 export type LocaleType = AppLocale
 export type LocaleInput = AppLocale | 'zh' | 'en' | 'ja' | 'ko' | 'de' | 'fr'
 

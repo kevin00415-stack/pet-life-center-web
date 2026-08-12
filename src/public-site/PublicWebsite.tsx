@@ -19,7 +19,7 @@ export default function PublicWebsite({ initialLocale }: PublicWebsiteProps) {
   return <div className="public-site">
     <a className="site-skip" href="#main">{c.skip}</a>
     <header className="site-header">
-      <a className="site-brand" href={websiteRoot} aria-label={c.brand}><img src={brandMark} alt=""/><span>{c.brand}<small>Pet Life Center</small></span></a>
+      <a className="site-brand" href={websiteRoot} aria-label={c.brand}><img src={brandMark} alt=""/><span>{c.brand}<small>Guardian OS</small></span></a>
       <nav aria-label={c.navLabel}>{c.nav.map((label, index) => <a key={label} href={`#${anchors[index]}`}>{label}</a>)}</nav>
       <div className="site-actions"><select className="guardian-button guardian-button--secondary site-language-select" aria-label={c.languageLabel} value={locale} onChange={(event) => { const nextLocale = parsePublicSiteLocale(event.target.value); if (nextLocale) changeLocale(nextLocale) }}>{publicSiteLocaleOptions.map((option) => <option key={option.code} value={option.code}>{option.nativeLabel}</option>)}</select><a className="guardian-button guardian-button--primary" href={appRoot}>{c.app}</a></div>
     </header>

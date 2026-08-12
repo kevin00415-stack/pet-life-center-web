@@ -10,7 +10,7 @@ export function ConversationListView({ conversations, pendingInvites, locale, co
   const filtered = useMemo(() => conversations.filter((item) => item.displayName.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale))), [conversations, locale, query])
   async function create() { if (!name.trim() || !email.includes('@')) return; const value = name; const target = email; setName(''); setEmail(''); setCreating(false); await onCreate(value, target) }
   return <section className="messages-page conversation-list-page" data-testid="messages-conversation-list">
-    <header className="messages-topbar"><GuardianIconButton onClick={onBack} aria-label={copy.back}><CaretLeft size={22} /></GuardianIconButton><div><span>GUARDIAN OS</span><h1>{copy.title}</h1></div><GuardianIconButton onClick={() => setCreating(true)} aria-label={copy.newConversation}><Plus size={21} /></GuardianIconButton></header>
+    <header className="messages-topbar"><GuardianIconButton onClick={onBack} aria-label={copy.back}><CaretLeft size={22} /></GuardianIconButton><div><span>{copy.platformBrand}</span><h1>{copy.title}</h1></div><GuardianIconButton onClick={() => setCreating(true)} aria-label={copy.newConversation}><Plus size={21} /></GuardianIconButton></header>
     <p className="messages-connection-state" role="status">{connectionLabel}</p>
     <label className="conversation-search"><MagnifyingGlass size={18} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy.search} /></label>
     {pendingInvites.length > 0 && <section className="messages-invites" aria-label={inviteCopy.title}>

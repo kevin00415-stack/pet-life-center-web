@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import { guardianCanonicalLocales, type GuardianCanonicalLocale } from '../i18n/canon/locales'
 import { publicSiteMetadata } from './content'
 
-export type PublicSiteLocale = 'zh-TW' | 'zh-CN' | 'en-US' | 'ja-JP' | 'ko-KR' | 'de-DE' | 'fr-FR'
+export type PublicSiteLocale = GuardianCanonicalLocale
 
-export const publicSiteLocales = ['zh-TW', 'zh-CN', 'en-US', 'ja-JP', 'ko-KR', 'de-DE', 'fr-FR'] as const satisfies readonly PublicSiteLocale[]
+export const publicSiteLocales = guardianCanonicalLocales
 
 export const publicSiteLocaleOptions: ReadonlyArray<{ code: PublicSiteLocale; nativeLabel: string }> = [
   { code: 'zh-TW', nativeLabel: '繁體中文' },
