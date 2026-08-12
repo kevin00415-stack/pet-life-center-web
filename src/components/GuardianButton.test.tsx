@@ -33,4 +33,10 @@ describe('Guardian Button System', () => {
     expect(html).toContain('g-icon-button')
     expect(html).toContain('aria-label="Edit"')
   })
+
+  test('marks compact action tiles as the shared primary-action label variant', () => {
+    const html = renderToStaticMarkup(createElement(GuardianActionTile, { icon: '!', label: 'Long primary action', density: 'compact' }))
+    expect(html).toContain('g-action-tile--compact')
+    expect(html).toContain('<b>Long primary action</b>')
+  })
 })

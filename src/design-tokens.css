@@ -53,6 +53,9 @@
   --guardian-button-message: var(--guardian-color-message);
   --guardian-button-disabled-opacity: .48;
   --guardian-button-gap: .5rem;
+  --guardian-action-label-size: .875rem;
+  --guardian-action-label-weight: 600;
+  --guardian-action-label-line-height: 1.15;
   --guardian-touch-min: 44px;
   --guardian-touch-comfortable: 48px;
   --guardian-motion-fast: 160ms;

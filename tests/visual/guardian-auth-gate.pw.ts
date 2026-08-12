@@ -24,6 +24,14 @@ test('Messages requires Guardian Account before remote access', async ({ page })
   await page.keyboard.press('Enter')
   await expect(password).toHaveAttribute('type', 'password')
   await expect(password).toHaveValue('guardian-secret')
+  await page.route('**/auth/v1/token**', async (route) => {
+    await route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'invalid_credentials', msg: 'Invalid login credentials' }) })
+  })
+  await page.getByLabel('Email').fill('preview-auth@example.test')
+  const authRequest = page.waitForRequest((request) => request.method() === 'POST' && request.url().includes('/auth/v1/token'))
+  await password.press('Enter')
+  await authRequest
+  await expect(page.getByRole('alert')).toContainText('The email or password is incorrect')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
 

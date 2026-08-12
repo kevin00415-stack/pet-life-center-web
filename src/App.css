@@ -115,7 +115,7 @@
 .album-care-card strong{font-size:12px;line-height:17px;font-weight:600}
 .album-care-card .medication{background:#ebf2ef;color:#4a7c6f}.album-care-card .feeding{background:#fff2e9;color:#b36d45}.album-care-card .water{background:#e9f3f7;color:#4f8194}.album-care-card .sleep{background:#f2eef8;color:#76638f}
 
-.album-actions-section{height:144px;padding:7px 4px 2px}
+.album-actions-section{min-height:144px;height:auto;padding:7px 4px 2px}
 .album-actions-section>header{height:19px;padding:0 4px;margin-bottom:13px}
 .album-actions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 
