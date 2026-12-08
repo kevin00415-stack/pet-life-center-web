@@ -27,8 +27,8 @@ describe('W1 website routes and links', () => {
         if (href.startsWith('#')) { expect(html).toContain('id="' + href.slice(1) + '"'); continue }
         if (href === 'https://kevin00415-stack.github.io/home') { expect(key).toBe('home'); continue }
         if(href.startsWith('https://')) {
-          expect(['lostPet','adoption','terms','privacy']).toContain(key)
-          const allowed = key==='terms'||key==='privacy' ? [...Object.values(governmentSources).map(s=>s.url), governmentLicense].map(url=>url.replaceAll('&','&amp;')) : officialContactSources.map(s=>s.url.replaceAll('&','&amp;'))
+          expect(['home','guardian','search','lostPet','adoption','terms','privacy']).toContain(key)
+          const allowed = ['home','guardian','search','terms','privacy'].includes(key) ? [...Object.values(governmentSources).map(s=>s.url), governmentLicense].map(url=>url.replaceAll('&','&amp;')) : officialContactSources.map(s=>s.url.replaceAll('&','&amp;'))
           expect(allowed).toContain(href)
           expect(html).toContain('target="_blank" rel="noopener noreferrer"')
           continue
