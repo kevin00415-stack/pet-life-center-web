@@ -420,6 +420,15 @@ export function CareHomeView({
         </div>
       </section>
 
+      {/* Guardian web test entry */}
+      <section className="guardian-test-card" aria-label={t('guardianTestTitle')}>
+        <div className="guardian-test-text">
+          <strong>{t('guardianTestTitle')}</strong>
+          <span>{t('guardianTestNote')}</span>
+        </div>
+        <a className="guardian-test-link" href="https://kevin00415-stack.github.io/" target="_blank" rel="noopener noreferrer">{t('guardianTestCta')}</a>
+      </section>
+
       {/* 🚨 EMERGENCY SHORTCUT SHIELD CARD */}
       {healthAlertCount > 0 && (
         <section className="emergency-shield-card">
