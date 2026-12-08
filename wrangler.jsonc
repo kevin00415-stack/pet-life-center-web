@@ -1,0 +1,58 @@
+{
+  "name": "pet-life-center-web",
+  "pages_build_output_dir": "dist-website",
+  "compatibility_date": "2026-07-24",
+  "vars": {
+    "ADS_ENV": "preview",
+    "ADS_PREVIEW_WRITE_ENABLED": "true",
+    "PLACES_ENABLED": "false",
+    "PROVIDER_WRITES_ENABLED": "true",
+    "VITE_PUBLIC_SEARCH_ENABLED": "true"
+  },
+  "d1_databases": [
+    {
+      "database_id": "94c9c85d-0969-4993-8d80-1292e705ceb1",
+      "binding": "MERCHANT_DB",
+      "database_name": "MERCHANT_DB"
+    },
+    {
+      "database_id": "2f3e052c-8834-4fb7-a03f-e0e0352ade06",
+      "binding": "PLACES_GUARD",
+      "database_name": "PLACES_GUARD"
+    },
+    {
+      "database_id": "a41efa76-ac65-42f8-ba32-7bfcef6cd107",
+      "binding": "PROVIDER_DB",
+      "database_name": "PROVIDER_DB"
+    },
+    {
+      "database_id": "cff11c40-6cc8-432f-aeea-b35f3ce57fc8",
+      "binding": "SITE_ADS_DB",
+      "database_name": "SITE_ADS_DB"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "homepage-ads-images-preview",
+      "binding": "SITE_ADS_IMAGES"
+    }
+  ],
+  "env": {
+    "production": {
+      "placement": {
+        "mode": "off"
+      },
+      "vars": {
+        "PLACES_ENABLED": "false",
+        "VITE_PUBLIC_SEARCH_ENABLED": "true"
+      },
+      "d1_databases": [
+        {
+          "database_id": "2f3e052c-8834-4fb7-a03f-e0e0352ade06",
+          "binding": "PLACES_GUARD",
+          "database_name": "PLACES_GUARD"
+        }
+      ]
+    }
+  }
+}

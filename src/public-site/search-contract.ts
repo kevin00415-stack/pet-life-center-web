@@ -1,0 +1,135 @@
+import type { Location } from './location-contract'
+import { resolveCountryConfig } from './location-contract'
+import type { LiveLocale } from './routes'
+export type LocalizedText = Record<LiveLocale, string>
+export const governmentSources = {
+ hospital: { url: 'https://data.gov.tw/dataset/8705', endpoint: 'https://data.moa.gov.tw/Service/OpenData/DataFileService.aspx?IsTransData=1&UnitId=078', name: '獸醫師(佐)開業執照', english: 'Veterinary clinic registration', metadataYear: 2026 },
+ 'pet-boarding': { url: 'https://data.gov.tw/dataset/97070', endpoint: 'https://data.moa.gov.tw/Service/OpenData/TransService.aspx?IsTransData=1&UnitId=fNT9RMo8PQRO', name: '合法特定寵物業名單', english: 'Licensed specific pet businesses', metadataYear: 2026 },
+ "supplies": {"url": "https://data.gov.tw/dataset/82609", "name": "經濟部商業發展署 · 寵物食品及其用品零售業商業登記", "english": "Administration of Commerce · registered pet food/supply retailers", "metadataYear": 2026},
+ "grooming": {"url": "https://data.gov.tw/dataset/82609", "name": "經濟部商業發展署 · 商業登記（名稱載明寵物美容）", "english": "Administration of Commerce · registrations naming pet grooming", "metadataYear": 2026},
+ "training": {"url": "https://data.gov.tw/dataset/82609", "name": "經濟部商業發展署 · 商業登記（名稱載明動物訓練）", "english": "Administration of Commerce · registrations naming animal training", "metadataYear": 2026},
+ "home-care": {"url": "https://data.gcis.nat.gov.tw/od/detail?oid=7B7C88D6-A2F0-4DF4-AB15-CC5D3C6F073C", "name": "經濟部商業發展署 · 公司登記／業者服務公示", "english": "Administration of Commerce · company registration / provider service notice", "metadataYear": 2026},
+ "sos": {"url": "https://data.taipei/dataset/detail?id=55abae3d-57e3-4793-b68f-e4917f4e6b6a", "name": "臺北市動物保護處 · 夜間急診或24小時營業動物醫院一覽表（2024-12-25版）", "english": "Taipei Animal Protection Office · night/emergency or 24-hour clinics (2024-12-25 edition)", "metadataYear": 2026},
+ "park": {"url": "https://opendata.tycg.gov.tw/datalist/cb8fac1a-31ba-4439-8712-d938dd1ae943", "name": "桃園市政府 · 寵物友善公園名單（114年資料）", "english": "Taoyuan City Government · pet-friendly park notices (2025 data)", "metadataYear": 2026},
+ "pet-memorial": {"url": "https://www.animal.taichung.gov.tw/1521448/1521512/1521535/2079783", "name": "臺中市動物保護防疫處 · 寵物生命紀念業許可名單", "english": "Taichung Animal Protection Office · permitted pet memorial businesses", "metadataYear": 2026},
+ "transport": {"url": "https://www.traffic.taichung.gov.tw/content/index.asp?Parser=1,7,635,495", "name": "臺中市政府交通局 · 寵物友善計程車資訊", "english": "Taichung Transportation Bureau · pet-friendly taxi notice", "metadataYear": 2026},
+ "restaurant": {"url": "https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6Ie65YyX5biC5YuV54mp5Y%2BL5ZaE56m66ZaT5ZCN5YaKLTExNTAzMjYucGRm&u=LzAwMS9VcGxvYWQvNDExL3JlbGZpbGUvMTgzMTgvMTIzNzk1LzJkOTZhNDYwLWVlNGItNDViNi1hODBmLTkwYTUxYWIwMTc5Yi5wZGY%3D", "name": "臺北市動物保護處 · 寵物友善店家公示名單（115-03-26）", "english": "Taipei Animal Protection Office · pet-friendly business notice (2026-03-26)", "metadataYear": 2026},
+ "photography": {"url": "https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6Ie65YyX5biC5YuV54mp5Y%2BL5ZaE56m66ZaT5ZCN5YaKLTExNTAzMjYucGRm&u=LzAwMS9VcGxvYWQvNDExL3JlbGZpbGUvMTgzMTgvMTIzNzk1LzJkOTZhNDYwLWVlNGItNDViNi1hODBmLTkwYTUxYWIwMTc5Yi5wZGY%3D", "name": "臺北市動物保護處 · 寵物攝影友善店家公示名單（115-03-26）", "english": "Taipei Animal Protection Office · pet photography business notice (2026-03-26)", "metadataYear": 2026},
+ "rescue-shelter": {"url": "https://animal.moa.gov.tw/Frontend/PublicShelter", "name": "農業部 · 公立收容所公示資料", "english": "Ministry of Agriculture · public shelter notices", "metadataYear": 2026},
+ "pet-friendly-stay": {"url": "https://data.gov.tw/dataset/7780", "name": "交通部觀光署 · 旅宿登記與寵物友善服務公示", "english": "Tourism Administration · registered accommodation / pet-friendly service notices", "metadataYear": 2026},
+} as const
+export type GovernmentCategory = keyof typeof governmentSources
+export const governmentCategory = (category: string): category is GovernmentCategory => Object.hasOwn(governmentSources, category)
+export const governmentLicense = 'https://data.gov.tw/license'
+
+export const categoryIds = ['sos', 'hospital', 'pet-boarding', 'pet-friendly-stay', 'home-care', 'rescue-shelter', 'grooming', 'transport', 'restaurant', 'supplies', 'training', 'photography', 'pet-memorial', 'park'] as const
+// Parks remain distinct; old dog-park search URLs normalize to rescue.
+export const visibleCategoryIds = categoryIds
+export const canonicalCategory = (category: string) => category === 'stay' ? 'pet-friendly-stay' : category === 'dog-park' ? 'rescue-shelter' : category
+export type SearchCategory = typeof categoryIds[number]
+// Website-only taxonomy extension. Never changes an existing App taxonomy.
+export const categories: Record<SearchCategory, { mainCategory: string; subCategory: string }> = {
+  sos: { mainCategory: 'medical', subCategory: 'emergency24h' },
+  hospital: { mainCategory: 'medical', subCategory: 'hospital' },
+  'pet-boarding': { mainCategory: 'life', subCategory: 'pet-boarding' },
+  'pet-friendly-stay': { mainCategory: 'life', subCategory: 'pet-friendly-stay' }, park: { mainCategory: 'life', subCategory: 'park' },
+  grooming: { mainCategory: 'life', subCategory: 'grooming' }, transport: { mainCategory: 'life', subCategory: 'transport' },
+  'home-care': { mainCategory: 'life', subCategory: 'home-care' },
+  'rescue-shelter': { mainCategory: 'life', subCategory: 'rescue-shelter' },
+  'pet-memorial': { mainCategory: 'life', subCategory: 'pet-memorial' },
+  supplies: { mainCategory: 'life', subCategory: 'supplies' },
+  training: { mainCategory: 'life', subCategory: 'training' },
+  photography: { mainCategory: 'life', subCategory: 'photography' },
+  restaurant: { mainCategory: 'life', subCategory: 'restaurant' },
+}
+export interface Region { id: string; name: LocalizedText }
+export const regionCoverage = { expectedCities: 22, countryCode: 'TW', level: 'admin1' } as const
+export const regions: readonly Region[] = [
+ ['臺北市','Taipei City'],['新北市','New Taipei City'],['桃園市','Taoyuan City'],['臺中市','Taichung City'],['臺南市','Tainan City'],['高雄市','Kaohsiung City'],
+ ['基隆市','Keelung City'],['新竹市','Hsinchu City'],['嘉義市','Chiayi City'],['新竹縣','Hsinchu County'],['苗栗縣','Miaoli County'],['彰化縣','Changhua County'],
+ ['南投縣','Nantou County'],['雲林縣','Yunlin County'],['嘉義縣','Chiayi County'],['屏東縣','Pingtung County'],['宜蘭縣','Yilan County'],['花蓮縣','Hualien County'],
+ ['臺東縣','Taitung County'],['澎湖縣','Penghu County'],['金門縣','Kinmen County'],['連江縣','Lienchiang County'],
+].map(([id,en]) => ({ id, name: { 'zh-TW': id, 'en-US': en } }))
+export type SearchScope = 'country' | 'admin1'
+// Optional only for legacy in-process callers; parsed and serialized URLs always have an explicit scope.
+export interface SearchQuery { scope?: SearchScope; category: string; countryCode: string; admin1: string; q: string; invalid?: boolean }
+export const queryScope = (query: SearchQuery): SearchScope => query.scope ?? (query.admin1.trim() || query.category === 'sos' ? 'admin1' : 'country')
+export interface SearchRecord {
+ publication?: LocalizedText; serviceUrl?: string;
+ registration?: { licenseNumber: string; status: LocalizedText; expiresOn?: string };
+ placeId?: string; is24hCandidate?: boolean; searchCategory?: SearchCategory;
+ id: string; name: LocalizedText; mainCategory: string; subCategory: string; location: Location;
+ address: LocalizedText; phone?: string; hours?: LocalizedText; is24h?: boolean; services: LocalizedText[];
+ gps?: { lat: number; lng: number }; distanceKm?: number; updatedAt?: string; fetchedAt?: string;
+ source: { name: LocalizedText; url?: string }; fixture?: boolean;
+}
+export const emptyQuery: SearchQuery = { category: '', countryCode: 'TW', admin1: '', q: '' }
+const exact = (s: string) => s.normalize('NFKC').trim().toLocaleLowerCase()
+const regionName = (s: string, countryCode: string) => countryCode === 'TW' ? exact(s).replaceAll('台','臺') : exact(s)
+export function validQuery(query: SearchQuery) {
+ return !query.invalid && resolveCountryConfig(query.countryCode)?.enabled === true &&
+  (!query.category || categoryIds.includes(canonicalCategory(query.category) as SearchCategory)) &&
+  (queryScope(query) === 'country'
+   ? query.category !== 'sos' && !query.admin1.trim()
+   : queryScope(query) === 'admin1' && !!query.admin1.trim() && regions.some(r => regionName(r.id,query.countryCode) === regionName(query.admin1,query.countryCode)))
+}
+export function parseSearchQuery(search: string): SearchQuery {
+ const params = new URLSearchParams(search)
+ const result = { ...emptyQuery }
+ for (const key of ['category','admin1','q'] as const) result[key] = (params.get(key) ?? '').trim()
+ result.category = canonicalCategory(result.category)
+ result.countryCode = (params.get('countryCode') ?? 'TW').trim()
+ // P0 city URLs remain valid. District URLs fail closed instead of silently widening.
+ if (!params.has('admin1')) result.admin1 = (params.get('city') ?? '').trim()
+ const scope = params.get('scope')
+ result.scope = scope === null ? queryScope(result) : scope as SearchScope
+ result.invalid = (scope !== null && scope !== 'country' && scope !== 'admin1') || ['scope','category','countryCode','admin1','city','district','q'].some(key => params.getAll(key).length > 1) ||
+  !!params.get('district')?.trim() || ['admin2','locality','postalCode','latitude','longitude','nearby','radiusKm'].some(key=>params.has(key)) ||
+  (params.has('city') && params.has('admin1') && regionName(params.get('city')!,result.countryCode) !== regionName(result.admin1,result.countryCode)) ||
+  (params.has('city') && result.countryCode !== 'TW')
+ result.invalid = !validQuery(result)
+ return result
+}
+export function searchParams(query: SearchQuery) {
+ if (!validQuery(query)) throw new Error('invalid_search_query')
+ const params = new URLSearchParams()
+ params.set('scope',queryScope(query))
+ for(const key of ['countryCode','category','admin1','q'] as const) if(query[key].trim()) params.set(key,key === 'category' ? canonicalCategory(query[key].trim()) : query[key].trim())
+ return params.toString()
+}
+export function filterRecords(records: readonly SearchRecord[], query: SearchQuery): SearchRecord[] {
+ if (!validQuery(query)) return []
+ const category = query.category ? categories[canonicalCategory(query.category) as SearchCategory] : undefined
+ const words = regionName(query.q,query.countryCode).split(/\s+/).filter(Boolean)
+ return records.filter(row => {
+  if(row.location.countryCode !== query.countryCode) return false
+  if(queryScope(query) === 'admin1' && regionName(row.location.admin1,query.countryCode) !== regionName(query.admin1,query.countryCode)) return false
+  if(category && (row.mainCategory !== category.mainCategory || (query.category === 'sos' ? row.is24h !== true && row.is24hCandidate !== true : canonicalCategory(row.subCategory) !== category.subCategory))) return false
+  if (!words.length) return true
+  const text = regionName([...Object.values(row.name), ...Object.values(row.address), ...row.services.flatMap(s => Object.values(s))].join(' '),query.countryCode)
+  return words.every(word => text.includes(word))
+ })
+}
+export type SearchProvider = (query: SearchQuery) => Promise<readonly SearchRecord[]>
+// Government data only; no embedded production listings or Google fallback.
+export const productionRecords: readonly SearchRecord[] = Object.freeze([])
+export const productionProvider: SearchProvider = async query => {
+ if (!validQuery(query) || !governmentCategory(canonicalCategory(query.category)) || query.q.length > 100) return []
+ const response = await fetch('/api/places/search?' + searchParams(query), { signal: AbortSignal.timeout(20000), cache: 'no-store' })
+ if (!response.ok) throw new Error('source_unavailable')
+ const data = await response.json() as { records?: SearchRecord[] }
+ if (!Array.isArray(data.records)) throw new Error('invalid_source')
+ return data.records
+}
+export async function runSearch(query: SearchQuery, provider: SearchProvider = productionProvider) {
+ if (!validQuery(query)) return []
+ return filterRecords((await provider(query)).filter(row => !row.fixture), query)
+}
+export function safeSourceUrl(value?: string) {
+ try { const url = new URL(value ?? ''); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null } catch { return null }
+}
+export function navigationUrl(gps?: SearchRecord['gps']) {
+ return gps && Number.isFinite(gps.lat) && Number.isFinite(gps.lng) && Math.abs(gps.lat) <= 90 && Math.abs(gps.lng) <= 180
+  ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(gps.lat + ',' + gps.lng) : null
+}
+export function phoneUrl(phone?: string) { return phone && /^\+?[\d ()-]{5,25}$/.test(phone) ? 'tel:' + phone.replace(/[ ()-]/g,'') : null }
