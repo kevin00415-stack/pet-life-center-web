@@ -1,0 +1,53 @@
+.w2-site .platform-hero{padding-top:28px;padding-bottom:20px;background:var(--w2-wash)}
+.w2-site .platform-hero h1{font-size:clamp(28px,5vw,46px);line-height:1.3;max-width:760px;margin:8px 0 12px}
+.w2-site .platform-hero .w2-actions{margin-top:16px}
+.w2-site .platform-product{padding-top:28px;padding-bottom:28px;background:var(--w2-lilac)}
+.w2-site .platform-product h2{font-size:26px;margin:8px 0}.w2-site .platform-product p{max-width:700px}
+.w2-site .platform-release,.w2-site .platform-planned a,.w2-site .sc-back{display:inline-flex;align-items:center;min-height:44px;padding:8px 0}
+.w2-site .platform-planned{padding-top:20px;padding-bottom:20px}.w2-site .platform-planned nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+.w2-site summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.w2-site .platform-footer-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:100%}
+.w2-site .platform-footer-groups h2{font-size:16px}.w2-site .platform-footer-groups a{display:flex;align-items:center;min-height:44px;padding:6px 0;font-size:14px}
+.w2-site .w2-footer-top{flex-wrap:wrap}.w2-site .sc-form{margin-top:16px;gap:12px}
+.w2-site .sc-form .sc-country{grid-row:1}.w2-site .sc-result .w2-actions a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:48px;padding:8px 14px;border:1px solid var(--w2-border);border-radius:12px}
+.w2-site .sc-result dd a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
+.w2-site .sc-refine{padding:8px 20px}.w2-site .sc-page h1{font-size:clamp(25px,5vw,38px);line-height:1.35}
+@media(max-width:699px){.w2-site .w2-header{position:relative;gap:8px;padding:10px 16px}.w2-site .w2-brand em{display:none}.w2-site .w2-header>.w2-button{display:none}.w2-site .w2-section{padding-left:20px;padding-right:20px}.w2-site .sc-panel{padding:18px}.w2-site .sc-refine{padding:6px 16px}.w2-site .sc-page{padding-top:24px}.w2-site .sc-home{padding-top:16px}.w2-site .w2-footer{padding:28px 20px}.w2-site .sc-result{padding:18px}}
+@media(min-width:700px){.w2-site .sc-keyword{grid-column:auto}.w2-site .platform-footer-groups{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Fixed brand visual; advertisements follow as a separate section before search. */
+.w2-site .platform-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:24px}
+.w2-site .platform-hero-copy{min-width:0}
+.w2-site .platform-hero-visual{width:100%;max-width:340px;justify-self:center}
+@media(max-width:699px){
+ .w2-site .platform-hero{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px;padding-bottom:12px}
+ .w2-site .platform-hero h1{font-size:26px;margin:4px 0 8px}
+ .w2-site .platform-hero p{margin:4px 0}
+ .w2-site .platform-hero .w2-actions{margin-top:8px;gap:8px}
+ .w2-site .platform-hero-visual{width:120px}
+}
+
+/* D-00: 320/360px — keep hero visual and CTAs usable at the narrowest widths. */
+@media(max-width:380px){
+ .w2-site .platform-hero{padding-top:10px;padding-bottom:10px}
+ .w2-site .platform-hero h1{font-size:22px}
+ .w2-site .platform-hero-visual{width:92px}
+ .w2-site .platform-hero .w2-actions{flex-direction:column;align-items:stretch}
+ .w2-site .platform-product{padding-top:22px;padding-bottom:22px}
+ .w2-site .platform-footer-groups{grid-template-columns:1fr}
+}
+
+/* D-00B: keep the existing purple brand and search-first page hierarchy. */
+.w2-site .platform-hero-copy h1{letter-spacing:-.025em;text-wrap:balance;max-width:19em}
+.w2-site .platform-hero-copy>p:not(.w2-eyebrow){max-width:42em;line-height:1.75;color:var(--w2-muted)}
+.w2-site .platform-product{border-block:1px solid var(--w2-line)}
+.w2-site .platform-product .w2-actions{gap:12px 24px}
+.w2-site .sc-home .sc-popular a{background:var(--w2-white);padding:14px 12px;border-radius:14px;line-height:1.55;box-shadow:0 2px 6px #43206b06}
+.w2-site .sc-home .sc-popular a>span{height:44px;flex-basis:40px;border-radius:12px;background:var(--w2-lilac)}
+.w2-site .sc-home .sc-popular a:hover{background:#faf7ff}
+.w2-site .platform-hero .w2-button{min-height:48px}
+.ad-region-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ad-region-fields label{display:grid;gap:6px;min-width:0}.ad-region-fields select,.ad-region-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid #ba9ce1;border-radius:8px;padding:8px 10px;font:inherit;color:#321363;background:white}
+.w2-site .ad-audience-picker{max-width:1180px;padding:0 20px;margin:auto;font-size:14px;box-sizing:border-box}.w2-site .ad-audience-picker summary{min-height:44px;padding:10px 0;color:var(--w2-muted);font-weight:400}.ad-audience-picker .ad-region-fields{max-width:560px}.ad-audience-picker p{color:var(--w2-muted);font-size:13px}.ad-audience-picker :focus-visible{outline:3px solid #774bb5;outline-offset:3px}
+@media(max-width:380px){.w2-site .sc-home .sc-popular{gap:8px}.w2-site .sc-home .sc-popular a{padding:10px 8px;gap:6px;font-size:13px}.w2-site .sc-home .sc-popular a>span{flex-basis:30px}.ad-region-fields{grid-template-columns:minmax(0,1fr)}.w2-site .platform-hero-copy h1{line-height:1.35}}
+

@@ -1,0 +1,20 @@
+/* Website-only tokens: never change the existing App design tokens. */
+.w2-site {
+  --w2-white: #fff;
+  --w2-ink: #321363;
+  --w2-muted: #625879;
+  --w2-primary: #774bb5;
+  --w2-primary-dark: #62379c;
+  --w2-lilac: #f4effb;
+  --w2-line: #e9e0f3;
+  --w2-border: #ba9ce1;
+  --w2-gradient: linear-gradient(135deg, #9468cc, #7043aa);
+  --w2-wash: linear-gradient(115deg, #faf7ff, #f0e9fa 62%, #fff);
+  --w2-radius: 20px;
+  --w2-shadow: 0 4px 18px #43206b0d, 0 1px 4px #43206b08;
+  --w2-button-shadow: 0 5px 12px #67359c30;
+  --w2-font: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif;
+  --w2-display: 'Noto Serif TC', 'PMingLiU', 'Times New Roman', serif;
+  --w2-content: 1180px;
+  --w2-space: 8px;
+}

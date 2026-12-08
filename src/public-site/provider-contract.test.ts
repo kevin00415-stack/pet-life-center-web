@@ -1,0 +1,12 @@
+import { describe, test, expect } from 'vitest'
+import { blankOwnedProvider, validOwnedProvider, medicalVerificationCurrent, safePublicUrl } from './provider-contract'
+const base=()=>({...blankOwnedProvider(),name_owned:'Owner supplied clinic'})
+describe('Owned provider provenance and medical fields',()=>{
+ test('rejects copied Places response and undeclared fields',()=>{expect(validOwnedProvider({...base(),googleRating:5})).toBe(false);expect(validOwnedProvider({place_id:'example'})).toBe(false)})
+ test('country, language and timezone are independent',()=>{for(const [country,timezone] of [['TW','Asia/Taipei'],['JP','Asia/Tokyo'],['SG','Asia/Singapore'],['MY','Asia/Kuala_Lumpur'],['US','America/New_York']])expect(validOwnedProvider({...base(),country_code:country,timezone,locale:'en-US'})).toBe(true)})
+ test('rejects impossible coordinates, timezone, unbounded fields',()=>{expect(validOwnedProvider({...base(),latitude:91,longitude:121})).toBe(false);expect(validOwnedProvider({...base(),timezone:'invalid'})).toBe(false);expect(validOwnedProvider({...base(),name_owned:'a'.repeat(301)})).toBe(false)})
+ test('requires complete 24h week; supports split and closed days',()=>{expect(validOwnedProvider({...base(),is_24h:true})).toBe(false);expect(validOwnedProvider({...base(),is_24h:true,opening_hours_owned:Array.from({length:7},(_,day)=>({day,open:0,close:1440}))})).toBe(true);expect(validOwnedProvider({...base(),opening_hours_owned:[{day:1,open:540,close:720},{day:1,open:840,close:1080}]})).toBe(true);expect(validOwnedProvider({...base(),opening_hours_owned:[{day:1,open:540,close:900},{day:1,open:840,close:1080}]})).toBe(false)})
+ test('24h never implies emergency availability',()=>{expect(base().emergency_available).toBe(null);expect(validOwnedProvider({...base(),emergency_status:'available',emergency_available:false})).toBe(false)})
+ test('expired/future verification fails closed',()=>{expect(medicalVerificationCurrent({verification_status:'verified',verified_at:'2030-01-01',verification_expires_at:'2030-02-01'},Date.parse('2026-10-26'))).toBe(false);expect(medicalVerificationCurrent({verification_status:'verified',verified_at:'2026-01-01',verification_expires_at:'2026-02-01'},Date.parse('2026-10-26'))).toBe(false)})
+ test('unsafe URLs rejected',()=>{for(const u of ['javascript:alert(1)','https://user:pass@example.com','https://127.0.0.1/a','http://example.com'])expect(safePublicUrl(u)).toBe(false)})
+})

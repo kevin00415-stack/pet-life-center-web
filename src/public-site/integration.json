@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "websiteOrigin": "https://pet-life-center-web.pages.dev",
+  "externalLinksEnabled": false,
+  "stores": {
+    "ios": null,
+    "android": null
+  },
+  "deepLinks": {
+    "enabled": false,
+    "phase": "P1",
+    "proposedScheme": "guardian",
+    "host": "app",
+    "domain": null
+  },
+  "routes": [
+    {
+      "key": "home",
+      "websiteRoute": "/",
+      "appRoute": "/home",
+      "owner": "domains/home/Home.tsx",
+      "status": "native route",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Deep links deferred; public release pending"
+    },
+    {
+      "key": "local",
+      "websiteRoute": "/guardian-local",
+      "appRoute": "/home",
+      "owner": "domains/home/Home.tsx",
+      "status": "native route",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Deep links deferred; public release pending"
+    },
+    {
+      "key": "care",
+      "websiteRoute": "/guardian-care",
+      "appRoute": "/care",
+      "owner": "domains/care/CareWorkspace.tsx",
+      "status": "native route",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Local pets/reminders and personal handoff implemented; team/organization collaboration deferred"
+    },
+    {
+      "key": "guide",
+      "websiteRoute": "/guide",
+      "appRoute": null,
+      "owner": null,
+      "status": "web-only",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "web-only",
+      "openItem": "Deep links deferred; public release pending"
+    },
+    {
+      "key": "features",
+      "websiteRoute": "/features",
+      "appRoute": "/features",
+      "owner": "domains/features/Features.tsx",
+      "status": "native route",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Deep links deferred; public release pending"
+    },
+    {
+      "key": "download",
+      "websiteRoute": "/download",
+      "appRoute": null,
+      "owner": null,
+      "status": "no-deeplink-yet",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "web-only",
+      "openItem": "Verified store URLs missing"
+    },
+    {
+      "key": "online",
+      "websiteRoute": "/online",
+      "appRoute": null,
+      "owner": null,
+      "status": "planned",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "web-only",
+      "openItem": "Service not available"
+    },
+    {
+      "key": "services",
+      "websiteRoute": "/services",
+      "appRoute": "/guardian",
+      "owner": "domains/guardian/GuardianOverview.tsx",
+      "status": "planned",
+      "linkDirection": "App → website (disabled)",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Service not available"
+    },
+    {
+      "key": "business",
+      "websiteRoute": "/business",
+      "appRoute": null,
+      "owner": null,
+      "status": "planned",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "web-only",
+      "openItem": "Service not available"
+    },
+    {
+      "key": "lostPet",
+      "websiteRoute": "/lost-pet",
+      "appRoute": "/guardian",
+      "owner": "domains/guardian/GuardianOverview.tsx",
+      "status": "planned",
+      "linkDirection": "App → website (disabled)",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Service not available"
+    },
+    {
+      "key": "knowledge",
+      "websiteRoute": "/knowledge",
+      "appRoute": null,
+      "owner": null,
+      "status": "planned",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "web-only",
+      "openItem": "Service not available"
+    },
+    {
+      "key": "support",
+      "websiteRoute": "/support",
+      "appRoute": null,
+      "owner": null,
+      "status": "web-only",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "web-only",
+      "openItem": "Deep links deferred; public release pending"
+    },
+    {
+      "key": "privacy",
+      "websiteRoute": "/privacy",
+      "appRoute": "/more/privacy-terms",
+      "owner": "domains/settings/privacy-terms/PrivacyTerms.tsx",
+      "status": "web-only",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Deep links deferred; public release pending"
+    },
+    {
+      "key": "terms",
+      "websiteRoute": "/terms",
+      "appRoute": "/more/terms",
+      "owner": "domains/settings/privacy-terms/PrivacyTerms.tsx",
+      "status": "web-only",
+      "linkDirection": "website → information",
+      "phase": "P0",
+      "linkStatus": "no-deeplink-yet",
+      "openItem": "Deep links deferred; public release pending"
+    }
+  ],
+  "features": [
+    {
+      "id": "passport",
+      "appRoute": "/health/passport",
+      "owner": "domains/health/passport/HealthPassport.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": true,
+      "futureUri": "guardian://app/health/passport"
+    },
+    {
+      "id": "daily",
+      "appRoute": "/life/daily-records",
+      "owner": "domains/life/daily-records/DailyRecords.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/life/daily-records"
+    },
+    {
+      "id": "observations",
+      "appRoute": "/health/observations",
+      "owner": "domains/health/observations/HealthObservations.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": true,
+      "futureUri": "guardian://app/health/observations"
+    },
+    {
+      "id": "weight",
+      "appRoute": "/health/weight-growth",
+      "owner": "domains/health/weight-growth/WeightGrowth.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/health/weight-growth"
+    },
+    {
+      "id": "vaccine",
+      "appRoute": "/health/vaccine",
+      "owner": "domains/health/vaccine/Vaccine.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/health/vaccine"
+    },
+    {
+      "id": "visits",
+      "appRoute": "/health/vet-visit",
+      "owner": "domains/health/vet-visit/VetVisit.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/health/vet-visit"
+    },
+    {
+      "id": "medication",
+      "appRoute": "/health/medication",
+      "owner": "domains/health/medication/Medication.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/health/medication"
+    },
+    {
+      "id": "supplements",
+      "appRoute": "/health/supplements",
+      "owner": "domains/health/supplement/SupplementCare.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/health/supplements"
+    },
+    {
+      "id": "reminders",
+      "appRoute": "/reminders/all",
+      "owner": "domains/reminders/all/RemindersAll.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/reminders/all"
+    },
+    {
+      "id": "photos",
+      "appRoute": "/life/album/photos",
+      "owner": "domains/media/photos/AlbumPhotos.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/life/album/photos"
+    },
+    {
+      "id": "videos",
+      "appRoute": "/life/album/videos",
+      "owner": "domains/media/videos/AlbumVideos.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": false,
+      "futureUri": "guardian://app/life/album/videos"
+    },
+    {
+      "id": "compare",
+      "appRoute": "/media/compare-hub",
+      "owner": "domains/media/compare/CompareHub.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": true,
+      "futureUri": "guardian://app/media/compare-hub"
+    },
+    {
+      "id": "summary",
+      "appRoute": "/health/vet-summary",
+      "owner": "domains/health/vet-summary/VetSummary.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": true,
+      "futureUri": "guardian://app/health/vet-summary"
+    },
+    {
+      "id": "backup",
+      "appRoute": "/more/backup-restore",
+      "owner": "domains/settings/backup-restore/BackupRestore.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": true,
+      "futureUri": "guardian://app/more/backup-restore"
+    },
+    {
+      "id": "pets",
+      "appRoute": "/pets/manage",
+      "owner": "domains/pets/PetNavigator.tsx",
+      "status": "native route",
+      "linkStatus": "no-deeplink-yet",
+      "home": true,
+      "futureUri": "guardian://app/pets/manage"
+    }
+  ],
+  "guardian": {
+    "emergency": {
+      "routeKey": "services",
+      "websitePath": "/services",
+      "status": "planned",
+      "enabled": false
+    },
+    "medical": {
+      "routeKey": "services",
+      "websitePath": "/services",
+      "status": "planned",
+      "enabled": false
+    },
+    "lost": {
+      "routeKey": "lostPet",
+      "websitePath": "/lost-pet",
+      "status": "planned",
+      "enabled": false
+    },
+    "tracking": {
+      "routeKey": null,
+      "websitePath": null,
+      "status": "planned",
+      "enabled": false
+    }
+  }
+}

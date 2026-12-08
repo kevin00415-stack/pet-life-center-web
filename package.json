@@ -4,27 +4,21 @@
   "version": "0.22.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "test": "vitest run",
-    "preview": "vite preview",
-    "native:sync": "npm run build && cap sync",
-    "native:android": "npm run native:sync && cap open android",
-    "native:ios": "npm run native:sync && cap open ios"
+    "dev": "vite --config vite.website.config.ts",
+    "dev:website": "vite --config vite.website.config.ts",
+    "build": "tsc -p tsconfig.app.json && vite build --config vite.website.config.ts",
+    "build:website": "npm run test:website && npm run build",
+    "test": "vitest run src/public-site",
+    "test:website": "vitest run src/public-site",
+    "preview": "vite preview --outDir dist-website",
+    "lint": "oxlint"
   },
   "dependencies": {
-    "@capacitor/android": "^8.4.2",
-    "@capacitor/core": "^8.4.2",
-    "@capacitor/ios": "^8.4.2",
-    "@capacitor/local-notifications": "^8.2.1",
     "@phosphor-icons/react": "^2.1.10",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.4.2",
-    "@playwright/test": "^1.62.1",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

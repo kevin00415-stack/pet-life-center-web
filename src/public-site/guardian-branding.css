@@ -1,0 +1,4 @@
+.w2-site .guardian-final-logo { display: block; width: 100%; max-width: 400px; height: auto; aspect-ratio: 1; object-fit: contain; flex-shrink: 0; }
+.w2-site .platform-product > .guardian-final-logo { width: 128px; max-width: 100%; margin-bottom: 16px; }
+.w2-site .w2-hero-visual > .guardian-final-logo, .w2-site .w2-download-art > .guardian-final-logo { margin-inline: auto; }
+.w2-site .product-intro > .guardian-final-logo { width: 112px; max-width: 100%; margin-bottom: 16px; }

@@ -1,0 +1,9 @@
+.business-hours { min-width: 0; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; overflow-wrap: anywhere; }
+.business-hours:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.business-hours__table { width: 100%; min-width: 42rem; table-layout: fixed; border-collapse: collapse; }
+.business-hours__table th, .business-hours__table td { border: 1px solid var(--w2-border); padding: 12px 6px; text-align: center; vertical-align: top; }
+.business-hours__table th { background: var(--w2-lilac); }
+.business-hours__time { display: block; line-height: 1.7; }
+.business-hours__notes td { font-size: 0.875em; }
+.business-hours__original { margin-bottom: 0; }
+.w2-site .sc-result .business-hours-label, .w2-site .sc-result .business-hours-value { grid-column: 1 / -1; min-width: 0; }

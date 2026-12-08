@@ -1,0 +1,111 @@
+import { BusinessHours } from './BusinessHours'
+import { getDetailGuidance } from './detail-guidance'
+import { GovernmentAttribution } from './GoogleMapsAttribution'
+import { governmentCategory } from './search-contract'
+import { useEffect, useState, useId } from 'react'
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
+import { FirstAidKitIcon } from '@phosphor-icons/react/dist/csr/FirstAidKit'
+import { HospitalIcon } from '@phosphor-icons/react/dist/csr/Hospital'
+import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
+import { TreeIcon } from '@phosphor-icons/react/dist/csr/Tree'
+import { ScissorsIcon } from '@phosphor-icons/react/dist/csr/Scissors'
+import { HandHeartIcon } from '@phosphor-icons/react/dist/csr/HandHeart'
+import { internalHref } from './routes'
+import type { LiveLocale } from './routes'
+import { validQuery, searchParams, canonicalCategory, categories, categoryIds, visibleCategoryIds, emptyQuery, regions, parseSearchQuery, productionProvider, runSearch, safeSourceUrl, navigationUrl, phoneUrl } from './search-contract'
+import type { SearchQuery, SearchProvider, SearchRecord, SearchCategory } from './search-contract'
+import { searchCopy } from './search-copy'
+import './search.css'
+import { placesCopy, placeHref, isCurrent24hVerification } from './places-contract'
+import type { PlaceRecord } from './places-contract'
+const icons = [FirstAidKitIcon, HospitalIcon, HouseIcon, HandHeartIcon, HandHeartIcon, ScissorsIcon, HouseIcon, TreeIcon]
+export const popularCategoryIds = ['sos','hospital','pet-boarding','home-care','rescue-shelter','grooming','pet-friendly-stay','park'] as const
+export function AccommodationBreadcrumb({ category, locale, detail = false }: { category: string; locale: LiveLocale; detail?: boolean }) {
+ const id = canonicalCategory(category)
+ if (id !== 'pet-boarding' && id !== 'pet-friendly-stay') return null
+ const label = searchCopy[locale][id]
+ return <nav className="sc-breadcrumb" aria-label={locale==='zh-TW'?'麵包屑導覽':'Breadcrumb'}><a href={internalHref('home',locale)}>{locale==='zh-TW'?'首頁':'Home'}</a><span aria-hidden="true"> / </span><a href={internalHref('services',locale)}>{searchCopy[locale].allServices}</a><span aria-hidden="true"> / </span>{detail?<a href={internalHref('search',locale)+'?category='+id+'&scope=country&countryCode=TW'}>{label}</a>:<span aria-current="page">{label}</span>}</nav>
+}
+export function SearchForm({ locale, initial = emptyQuery }: { locale: LiveLocale; initial?: SearchQuery }) {
+ const c = searchCopy[locale]
+ const [admin1, setAdmin1] = useState(initial.admin1)
+ const [category, setCategory] = useState(canonicalCategory(initial.category))
+ const validationId = useId()
+ const cityMissing = category === 'sos' && !admin1.trim()
+ const scope = admin1 || category === 'sos' ? 'admin1' : 'country'
+ const canSubmit = governmentCategory(category) && validQuery({...emptyQuery, countryCode: initial.countryCode, scope, category, admin1})
+ return <form className="sc-form" method="get" action={internalHref('search',locale)} role="search" aria-label={c.title} onSubmit={event=>{
+   event.preventDefault()
+   const fields = new FormData(event.currentTarget)
+   const query = parseSearchQuery(new URLSearchParams(Array.from(fields, ([key,value])=>[key,String(value)])).toString())
+   if (!validQuery(query) || !governmentCategory(query.category)) return
+   window.location.assign(internalHref('search',locale)+'?'+searchParams(query))
+  }}>
+  <label>{c.category} {locale==='zh-TW'?'（必填）':'(required)'}<select name="category" required value={category} onChange={event=>setCategory(event.target.value)}><option value="" disabled>{c.allCategories}</option>{initial.category && !categoryIds.includes(initial.category as SearchCategory) && <option value={initial.category}>{c.invalid}</option>}{visibleCategoryIds.map(id=><option key={id} value={id} disabled={!governmentCategory(id)}>{id==='pet-boarding'?c.boardingShort:id==='pet-friendly-stay'?c.stayShort:c[id]}{!governmentCategory(id) && (locale==='zh-TW'?'（政府資料未接入）':' (government data unavailable)')}</option>)}</select></label>
+  <input type="hidden" name="countryCode" value={initial.countryCode}/>
+  <p className="sc-hint sc-country">{locale==='zh-TW'?'搜尋範圍：台灣':'Search coverage: Taiwan'}</p>
+  <input type="hidden" name="scope" value={scope}/>
+  {admin1 && <input type="hidden" name="admin1" value={admin1}/>}
+  <label>{c.city} {locale==='zh-TW'?(category==='sos'?'（必填）':'（可選全台）'):(category==='sos'?'(required)':'(all Taiwan available)')}<select required={category==='sos'} aria-invalid={cityMissing} aria-describedby={cityMissing ? validationId : undefined} value={admin1} onChange={event=>setAdmin1(event.target.value)}><option value="" disabled={category==='sos'}>{category==='sos'?c.allCities:c.countrySearch}</option>{admin1 && !regions.some(r=>r.id===admin1) && <option value={admin1}>{admin1}</option>}{regions.map(region=><option key={region.id} value={region.id}>{region.name[locale]}</option>)}</select></label>
+  <label className="sc-keyword">{c.keyword} {locale==='zh-TW'?'（選填）':'(optional)'}<input type="search" name="q" maxLength={100} defaultValue={initial.q} placeholder={c.placeholder}/></label>
+  <button className="w2-button sc-submit" type="submit" disabled={!canSubmit} aria-describedby={!canSubmit ? validationId : undefined}><MagnifyingGlassIcon size={20} aria-hidden="true"/>{c.submit}</button>
+  {!category && <p id={validationId} className="sc-hint" role="status">{c.allCategories}</p>}
+  {cityMissing && <p id={validationId} className="sc-hint" role="alert">{c.cityRequired}</p>}
+  {category==='park'&&<p className="sc-hint">{locale==='zh-TW'?'公園候選依場所類型篩選；請確認現場是否允許攜帶毛孩及牽繩規定。':'Park candidates are filtered by place type. Confirm pet access and leash rules locally.'}</p>}
+  <p className="sc-hint">{c.locationHint}</p>{scope==='country' && <p className="sc-hint">{c.countryHint}</p>}{category==='pet-boarding' && <p className="sc-hint">{c.boardingHint}</p>}{category==='pet-friendly-stay' && <p className="sc-hint">{c.stayHint}</p>}{category==='home-care' && <p className="sc-hint">{c.homeCareHint}</p>}
+ </form>
+}
+export function SearchCenter({ locale }: {locale: LiveLocale}) {
+ const c=searchCopy[locale]
+ return <section id="search-center" className="w2-section sc-home" data-section="search" aria-labelledby="sc-title"><div className="sc-panel">
+  <p className="w2-eyebrow">PET LIFE CENTER</p><h2 id="sc-title">{c.title}</h2><p>{c.intro}</p><SearchForm locale={locale}/>
+  <nav className="sc-popular" aria-label={c.popular}>{popularCategoryIds.map((id,index)=>{const Icon=icons[index];return <a key={id} href={internalHref('search',locale)+'?category='+id+'&countryCode=TW&scope='+(id==='sos'?'admin1':'country')}><span><Icon size={28} weight="duotone" aria-hidden="true"/></span><div className="sc-category-text">{id==='rescue-shelter'?c.rescuePopular:id==='pet-boarding'?c.boardingShort:c[id]}{!governmentCategory(id) && <small>{locale==='zh-TW'?'政府資料未接入':'Government data unavailable'}</small>}</div></a>})}</nav>
+  <div className="w2-actions"><a className="w2-button w2-button--secondary" href={internalHref('services',locale)}>{c.allServices}</a></div>
+  <GovernmentAttribution locale={locale}/>
+ </div></section>
+}
+export type SearchState = { status: 'loading' | 'error' | 'ready'; records: readonly SearchRecord[] }
+export function ResultCard({ row, locale, detail=false, query }: {row: SearchRecord; locale: LiveLocale; detail?: boolean; query?: SearchQuery}) {
+ const c=searchCopy[locale], tel=phoneUrl(row.phone), nav=navigationUrl(row.gps)
+ if (!detail && (row.registration || row.publication)) {
+  const source = safeSourceUrl(row.source.url)
+  return <article className="sc-result"><h3>{row.name[locale]}</h3><dl>
+   <dt>{c.phone}</dt><dd>{tel ? <a href={tel}>{row.phone}</a> : row.phone?.trim() || c.unknown}</dd>
+   <dt>{c.address}</dt><dd>{row.address[locale] || c.unknown}</dd>
+  </dl>{source && <a className="sc-back" href={source} target="_blank" rel="noopener noreferrer" aria-label={c.source+' · '+row.name[locale]}>{c.source}</a>}</article>
+ }
+ const showPhone = !!row.publication || !!row.registration || detail || (row.mainCategory === categories.sos.mainCategory && row.subCategory === categories.sos.subCategory)
+ const notLoaded = !detail
+ const pc=placesCopy[locale]
+ const category=row.searchCategory ?? (row.mainCategory===categories.park.mainCategory && row.subCategory===categories.park.subCategory ? 'park' : categoryIds.find(id=>categories[id].mainCategory===row.mainCategory && categories[id].subCategory===canonicalCategory(row.subCategory)))
+ return <article className="sc-result"><h3>{row.name[locale]}</h3><p>{category?c[category]:c.unknown}</p><dl>
+  <dt>{c.address}</dt><dd>{row.address[locale] || c.unknown}</dd>{row.registration && <><dt>{locale==='zh-TW'?'登記／許可字號':'Registration / permit number'}</dt><dd>{row.registration.licenseNumber}</dd><dt>{locale==='zh-TW'?'登記狀態':'Registration status'}</dt><dd>{row.registration.status[locale]}</dd>{row.registration.expiresOn && <><dt>{locale==='zh-TW'?'許可有效期限':'Permit valid through'}</dt><dd>{row.registration.expiresOn}</dd></>}</>}{showPhone && <><dt>{c.phone}</dt><dd>{tel ? <a href={tel}>{row.phone}</a> : row.phone?.trim() || (row.registration ? (locale==='zh-TW'?'政府資料未提供電話':'Phone not supplied in government data') : row.placeId ? pc.phoneNotProvided : c.unknown)}</dd></>}
+  {!notLoaded && <><dt className="business-hours-label">{c.hours}</dt><dd className="business-hours-value">{!row.hours?.[locale]?.trim() && <p>{row.placeId ? pc.hoursNotProvided : c.unknown}</p>}<BusinessHours value={row.hours?.[locale]} locale={locale}/></dd></>}{detail && (!row.placeId || row.services.length > 0) && <><dt>{c.services}</dt><dd>{row.services.map(s=>s[locale]).join(' · ') || c.unknown}</dd></>}
+  {detail && Number.isFinite(row.distanceKm) && row.distanceKm!>=0 && <><dt>{c.distance}</dt><dd>{row.distanceKm} km</dd></>}
+ </dl>{row.publication && <p>{row.publication[locale]}</p>}{row.serviceUrl && safeSourceUrl(row.serviceUrl) && <p><a href={safeSourceUrl(row.serviceUrl)!} target="_blank" rel="noopener noreferrer">{locale==='zh-TW'?'業者服務公示（非政府認證）':'Provider service notice (not government certification)'}</a></p>}{(row.is24hCandidate || row.is24h) && <p>{isCurrent24hVerification((row as PlaceRecord).verification24h) ? placesCopy[locale].verified : placesCopy[locale].candidate}</p>}<div className="w2-actions">{showPhone && (tel?<a href={tel}>{c.contact}</a>:!row.placeId && <span>{c.contact} · {c.unknown}</span>)}{row.placeId && !detail && <a href={placeHref(row.placeId,locale)+'?'+(query && validQuery(query) ? searchParams(query) : 'category='+(category??'hospital'))}>{placesCopy[locale].details}</a>}{nav?<a href={nav} target="_blank" rel="noopener noreferrer">{c.navigate}</a>:!row.registration && <span>{c.navigate} · {c.unknown}</span>}</div>{(row.registration || row.publication) && <p>{safeSourceUrl(row.source.url) && <a href={safeSourceUrl(row.source.url)!} target="_blank" rel="noopener noreferrer">{row.source.name[locale]}</a>}{row.fetchedAt && <> · {locale==='zh-TW'?'取得時間（非來源更新時間）':'Retrieved (not source update time)'}: {row.fetchedAt}</>}{row.updatedAt && <> · {locale==='zh-TW'?'來源版本日期':'Source edition date'}: {row.updatedAt}</>}</p>}{'attribution' in row && (row as PlaceRecord).attribution.map((a,i)=><p key={i}>{safeSourceUrl(a.uri)?<a href={safeSourceUrl(a.uri)!} target="_blank" rel="noopener noreferrer">{a.provider}</a>:a.provider}</p>)}</article>
+}
+export function SearchResults({ state, locale, retry, query }: { state: SearchState; locale: LiveLocale; retry: ()=>void; query?: SearchQuery }) {
+ const c=searchCopy[locale]
+ const [visibleCount,setVisibleCount]=useState(50)
+ return <div className="sc-results" aria-live="polite" aria-busy={state.status==='loading'}>
+  {state.status==='loading'?<p role="status">{c.loading}</p>:state.status==='error'?<div role="alert"><p>{c.error}</p><button className="w2-button" onClick={retry}>{c.retry}</button></div>:state.records.length===0?<div className="sc-empty"><MagnifyingGlassIcon size={36} aria-hidden="true"/><h2>{c.empty}</h2><p>{c.emptyBody}</p></div>:<><h2>{state.records.length} {c.count}</h2>{state.records.slice(0,visibleCount).map(row=><ResultCard key={row.id} row={row} locale={locale} query={query}/>)}{state.records.length>visibleCount && <button className="w2-button" onClick={()=>setVisibleCount(n=>n+50)}>{locale==='zh-TW'?'顯示更多':'Show more'} ({state.records.length-visibleCount})</button>}</>}
+ </div>
+}
+export function SearchPage({ locale, search, provider = productionProvider }: {locale: LiveLocale; search: string; provider?: SearchProvider}) {
+ const c=searchCopy[locale], query=parseSearchQuery(search)
+ const unsupported=provider===productionProvider && !!query.category && !governmentCategory(query.category)
+ const [state,setState]=useState<SearchState>({status:'loading',records:[]})
+ const [attempt,setAttempt]=useState(0)
+ useEffect(()=>{
+  let active=true
+  if(parseSearchQuery(search).invalid || unsupported) return
+  runSearch(parseSearchQuery(search),provider).then(records=>{if(active)setState({status:'ready',records})},()=>{if(active)setState({status:'error',records:[]})})
+  return ()=>{active=false}
+ },[search,provider,attempt,unsupported])
+ return <section className="w2-section sc-page">{!query.invalid && <AccommodationBreadcrumb category={query.category} locale={locale}/>}<p className="w2-eyebrow">PET LIFE CENTER</p><h1>{c.results}{!query.invalid && query.category && <> · {c[query.category as SearchCategory]}</>}</h1><a className="sc-back" href={internalHref('home',locale)+'#search-center'}>{locale==='zh-TW'?'返回搜尋中心':'Back to search center'}</a>{query.category==='sos' && !query.invalid ? <details className="sc-panel sc-refine"><summary>{locale==='zh-TW'?'調整搜尋條件':'Refine search'} · {query.admin1}</summary><SearchForm key={search} locale={locale} initial={query}/></details> : <div className="sc-panel"><SearchForm key={search} locale={locale} initial={query}/></div>}
+  {provider===productionProvider && <GovernmentAttribution locale={locale} category={query.category}/>}{(query.category==='hospital'||query.category==='sos') && <p className="sc-notice">{c.emergency}</p>}
+  {unsupported && <p role="status" data-government-coverage>{locale==='zh-TW'?'此分類尚無已接入且可核對有效登記的政府資料，本站不提供搜尋結果；請改選動物醫院或寵物寄宿。':'No connected government dataset verifies registration for this category. No search results are provided; choose animal hospitals or pet boarding.'}</p>}
+  {query.category==='rescue-shelter' && <aside className="sc-notice"><p>{c.rescueHint}</p><p>{getDetailGuidance('rescue-shelter',locale)}</p><a href={internalHref('adoption',locale)}>{c.adoption}</a></aside>}
+  {unsupported?null:query.category==='sos' && !query.admin1.trim()?null:query.invalid?<p role="alert">{c.invalid}</p>:!query.category?null:<SearchResults state={state} locale={locale} query={query} retry={()=>{setState({status:'loading',records:[]});setAttempt(n=>n+1)}}/>}
+ </section>
+}

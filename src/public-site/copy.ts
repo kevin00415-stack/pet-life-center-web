@@ -1,0 +1,56 @@
+import type { LiveLocale, RouteKey } from './routes'
+import { w2Copy } from './w2-copy'
+type Page = { label?: string; title: string; body: string; status?: string }
+type Dictionary = { brand: string; nav: string; footer: string; skip: string; language: string; coming: string; ios: string; android: string; notFound: string; missing: string; home: string; pages: Record<RouteKey, Page> }
+export const copy: Record<LiveLocale, Dictionary> = {
+  'zh-TW': {
+    brand: '毛孩生活中心', nav: '網站導覽', footer: '所有網站入口', skip: '跳至主要內容', language: 'English',
+    coming: '即將推出', ios: 'Apple App Store', android: 'Google Play', notFound: '找不到這個頁面',
+    missing: '網址可能已變更，請從首頁或網站導覽重新選擇。', home: '返回首頁',
+    pages: {
+      ai: { title: 'AI 健康整理助手', body: '整理毛孩健康觀察，協助與獸醫溝通。' },
+      guardian: { title: 'Guardian／守望天使', body: '毛孩生活中心旗下的照護產品。' },
+      adoption: { title: '公益認養', body: '官方收容所來源導覽，目前沒有即時可認養動物名單。', status: '官方來源導覽' },
+      search: { title: '毛孩搜尋中心', body: '搜尋毛孩生活與醫療資源。' },
+      home: { label: '首頁', title: w2Copy['zh-TW'].title, body: '從 Guardian Local 開始日常紀錄，了解 Guardian Care 照護工作台。未來 Online 平台另行規劃，尚未開放。' },
+      local: { title: 'Guardian Local', body: '單機照護與生活紀錄的介紹入口。資料以裝置本機使用為主；本網站不讀取或上傳你的毛孩紀錄。正式商店下載連結尚待公布。' },
+      care: { title: 'Guardian Care', body: '照護工作台的介紹入口：在 Guardian 的「更多」進入照護工作台。目前提供本機個人照護與提醒摘要，不代表已提供組織身分驗證、多人共同照護或雲端協作。', status: '本機個人照護' },
+      guide: { title: '使用指南', body: '官網搜尋、院所資料維護、協尋與 Guardian 下載狀態的使用說明。', status: '官網使用指南' },
+      features: { title: '功能介紹', body: 'Local 聚焦本機紀錄；Care 是照護工作台入口；Online 為未來平台規劃。各項功能的可用範圍請以實際發布版本為準。' },
+      download: { title: '下載 Guardian', body: 'iOS 與 Android 正式商店連結尚未提供。目前不提供網頁直接下載、測試 APK 或替代商店連結。', status: '即將推出' },
+      online: { title: 'AI／Online 平台', body: '未來平台預告。目前未開放帳號、雲端同步、AI 分析或訂閱，亦不接受資料上傳。預告不代表功能、日期或價格承諾。', status: '規劃中・尚未開放' },
+      services: { title: '服務目錄', body: '探索毛孩生活服務分類、公益認養與協尋入口。各項服務的開放狀態請見入口說明；本站不提供預約。', status: '服務分類目錄' },
+      business: { title: '商家合作', body: '合作資訊入口已建立。合作規則與正式聯絡管道確認後公布，目前尚未開放申請、刊登或付款。', status: '尚未開放申請' },
+      lostPet: { title: '協尋', body: '公開協尋案件與官方聯絡入口。案件與目擊需經審核；本網站不會自動向政府、警方或收容所通報。', status: '發布需審核' },
+      knowledge: { title: '內容與健康知識', body: '內容入口已建立，文章仍待來源與專業審核。本頁不提供診斷或治療建議。', status: '內容準備中' },
+      support: { title: '聯絡與支援', body: '產品建議、無障礙問題與公開測試回報可透過下方正式信箱聯絡。服務時間與回覆時程待確認；本站沒有客服表單，請勿寄送敏感資料。', status: '電子郵件聯絡・服務時間待確認' },
+      privacy: { title: '隱私', body: '本站提供免登入服務搜尋與產品導覽，政府名冊由本站伺服器讀取；分類、縣市與關鍵字只用於本站篩選，不傳送 Google。正式隱私政策仍需依最終網站服務、主機紀錄與聯絡窗口核定，本頁不是完整政策。', status: '政策待核定・上線前需完成' },
+      terms: { title: '條款', body: '本網站尚未提供交易、訂閱或 Online 服務。正式服務條款與營運主體資訊仍待核定，本頁不是完整服務契約。', status: '條款待核定・上線前需完成' },
+    },
+  },
+  'en-US': {
+    brand: 'Pet Life Center', nav: 'Website navigation', footer: 'All website pages', skip: 'Skip to content', language: '繁體中文',
+    coming: 'Coming soon', ios: 'Apple App Store', android: 'Google Play', notFound: 'Page not found',
+    missing: 'This address may have changed. Choose a page from the navigation.', home: 'Back to home',
+    pages: {
+      ai: { title: 'AI health organizer', body: 'Organize pet observations for your veterinarian.' },
+      guardian: { title: 'Guardian', body: 'A pet care product from Pet Life Center.' },
+      adoption: { title: 'Pet adoption', body: 'Official shelter source links. No live list of adoptable animals is available here.', status: 'Official source directory' },
+      search: { title: 'Pet Search Center', body: 'Search pet life and medical resources.' },
+      home: { label: 'Home', title: w2Copy['en-US'].title, body: 'Explore Guardian Local and the Guardian Care workspace. The future Online platform is being planned and is not available yet.' },
+      local: { title: 'Guardian Local', body: 'An introduction to device-based care and life records. This website does not read or upload your pet records. Official store links have not been provided.' },
+      care: { title: 'Guardian Care', body: 'The care workspace is reached through More in Guardian. Its current scope is local personal care and reminder summaries; organization identity, shared care and cloud collaboration are not offered here.', status: 'Local personal care' },
+      guide: { title: 'User guide', body: 'How to search, maintain clinic information, manage lost-pet cases and check Guardian download availability.', status: 'Website user guide' },
+      features: { title: 'Features', body: 'Local focuses on device-based records. Care is the care workspace entry. Online is a future platform. Availability depends on the released version.' },
+      download: { title: 'Download Guardian', body: 'Official iOS and Android store links have not been provided. No direct download, test APK or alternate store link is offered.', status: 'Coming soon' },
+      online: { title: 'AI / Online platform', body: 'A future platform preview. Accounts, cloud sync, AI analysis, subscriptions and uploads are not available. This preview is not a promise of features, dates or pricing.', status: 'Planned / not available' },
+      services: { title: 'Service directory', body: 'Explore pet service categories, adoption and lost-pet resources. Availability is explained at each entry. Bookings are not offered here.', status: 'Content in preparation' },
+      business: { title: 'Business partnerships', body: 'Partnership information will follow once rules and contact channels are confirmed. Applications, listings and payments are not available.', status: 'Applications not open' },
+      lostPet: { title: 'Lost pets', body: 'Public lost-pet cases and official contact links. Publication requires review; this website does not report to government, police or shelters automatically.', status: 'Publication requires review' },
+      knowledge: { title: 'Knowledge and health', body: 'Articles await source and professional review. This page does not provide diagnosis or treatment advice.', status: 'Content in preparation' },
+      support: { title: 'Contact and support', body: 'Email the official address below for product feedback, accessibility issues or public beta reports. Response hours are pending. There is no support form; do not send sensitive data.', status: 'Email available / response hours pending' },
+      privacy: { title: 'Privacy', body: 'The site provides public search and product information. Our server retrieves government registries. Categories, cities and keywords are filtered by our service and are not sent to Google. The full policy must be finalized against the services, hosting logs and contact details before launch. This is not a complete policy.', status: 'Policy pending approval before launch' },
+      terms: { title: 'Terms', body: 'Transactions, subscriptions and Online services are not available. Full terms and operator details are pending approval. This is not a complete service agreement.', status: 'Terms pending approval before launch' },
+    },
+  },
+}
