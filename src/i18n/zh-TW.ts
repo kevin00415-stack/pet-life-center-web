@@ -395,6 +395,7 @@ export const zhTW = {
   microchipDisplay: '晶片號碼（{status}）：', dashboardSummary: '今日健康摘要', dashboardReminderSummary: '今日提醒與逾期', scheduledCount: '{count} 個預定', overdueCount: '包含 {count} 個逾期未完成', noOverdue: '目前無逾期提醒',
   mealMedicationProgress: '飲食與服藥進度', medicationProgress: '服藥：', mealProgress: '吃飯：', recorded: '已記錄', notRecordedToday: '今日未記錄', latestWeight: '最新體重數據', noWeight: '尚無體重記錄', recordedDate: '記錄日期：{date}', latestAbnormal: '最新異常事件', noAbnormal: '無異常記錄',
   todayCareReminders: '今日照護提醒', allDoneTitle: '今天太棒了！所有事情都已完成', allDoneBody: '沒有待辦的照護工作，給自己和毛孩一個擁抱吧！', statusTodo: '待辦', noDetailsDisplay: '無詳細說明',
+  guardianTestTitle: '守望天使 網路版測試', guardianTestNote: '測試中，資料只存在你的瀏覽器裡', guardianTestCta: '立即試用',
   quickCareEntry: '日常照護快速登錄', quickMedication: '登錄吃藥提醒', quickMeal: '登錄吃飯提醒', quickWeight: '登錄體重記錄', quickAbnormal: '登錄異常事件', quickComparison: '登錄視覺前後照片／影片比對', recentActivity: '最新活動紀錄', recentActivityEmpty: '尚無最近的活動記錄。', commonFeatures: '常用功能',
   seniorBadge: '高齡', seniorCenter: '高齡照護中心', seniorCenterDesc: '每日生理觀察與早期異變警示', guardianBadge: '守護', abnormalCenter: '異常事件記錄', abnormalCenterDesc: '快速錄像拍下抽搐、嘔吐等突發異變', comparisonBadge: '比對', comparisonCenter: '視覺比對', comparisonCenterDesc: '前後照片與影片對照，守護毛孩微小異變',
   stockTitle: '{title} 即將不足', stockSummary: '剩餘 {remaining} {unit}，約 {days} 天', visitPreparationSummary: '{date}・{time}・準備 {done}/{total}',

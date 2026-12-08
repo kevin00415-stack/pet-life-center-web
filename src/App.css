@@ -1293,3 +1293,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   color: var(--brand-dark);
   box-shadow: 0 4px 10px rgba(111, 145, 167, 0.15);
 }
+
+.guardian-test-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #3242b4, #1e2d96);
+  color: #fff;
+}
+.guardian-test-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.guardian-test-text span { font-size: 12px; opacity: 0.85; }
+.guardian-test-link {
+  flex: none;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #d6e2ff 60%, #bfd0ff);
+  color: #14307f;
+  font-weight: 700;
+  text-decoration: none;
+}
