@@ -122,6 +122,17 @@
 .sc-directory-attribution .sc-notice p { margin-block: 6px; }
 .w2-site .sc-directory-attribution .sc-back { min-height: 36px; }
 
+@media (max-width: 699px) {
+  .w2-site .sc-home.w2-section { padding-inline: 0; }
+  .w2-site .sc-home .sc-directory { border-radius: 23px; }
+}
+@media (max-width: 380px) {
+  .w2-site .sc-home .sc-directory { padding-inline: 14px; }
+  .w2-site .sc-home .sc-shortcuts { padding-inline: 10px; }
+  .w2-site .sc-home .sc-shortcuts .sc-popular a { gap: 6px; }
+  .w2-site .sc-home .sc-shortcuts .sc-popular a > span { flex-basis: 27px; height: 30px; }
+  .w2-site .sc-home .sc-shortcuts .sc-popular svg { width: 20px; height: 20px; }
+}
 @media (min-width: 900px) {
   .sc-directory-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
   .w2-site .sc-workbench .sc-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
