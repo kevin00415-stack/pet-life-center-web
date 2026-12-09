@@ -12,7 +12,8 @@ import { copy } from './copy'
 import { internalHref, navigation, resolveRoute, searchEntryLocale } from './routes'
 import type { LiveLocale, RouteKey } from './routes'
 import { w2Copy } from './w2-copy'
-import { ReferenceImage, SiteButton } from './W2Components'
+import { SiteButton } from './W2Components'
+import { GuardianLogo } from './GuardianLogo'
 import { AdoptionPage } from './AdoptionPage'
 import { ExtendedPage } from './ExtendedPages'
 import { ProductPage } from './ProductPages'
@@ -58,7 +59,7 @@ export default function W1Website({ pathname = typeof window === 'undefined' ? '
   }, [pathname, search, accommodation?.description])
   const alternate: LiveLocale = locale === 'zh-TW' ? 'en-US' : 'zh-TW'
   const link = (route: RouteKey) => <a key={route} href={internalHref(route, locale)} aria-current={key === route ? 'page' : undefined}>{c.pages[route].label ?? c.pages[route].title}</a>
-  const brand = <><ReferenceImage name="logo" eager/><span>{w.brand}{locale === 'zh-TW' && <small>Pet Life Center</small>}<em>{w.tagline}</em></span></>
+  const brand = <><GuardianLogo brand/><span>{w.brand}{locale === 'zh-TW' && <small>Pet Life Center</small>}<em>{w.tagline}</em></span></>
   return <div className="w2-site">
     <a className="w2-skip" href="#main">{c.skip}</a>
     <header className="w2-header">

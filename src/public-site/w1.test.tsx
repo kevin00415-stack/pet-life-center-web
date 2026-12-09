@@ -3,6 +3,7 @@ import { officialContactSources } from './official-contact-sources'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import W1Website from './W1Website'
+import guardianPoster from './assets/guardian-os-poster.webp'
 import { copy } from './copy'
 import { downloads, footer, homeCtas, internalHref, liveLocales, localeSchema, navigation, resolveRoute, routes, storeLink } from './routes'
 
@@ -26,6 +27,7 @@ describe('W1 website routes and links', () => {
         if (href === 'mailto:service@mcjcpet.com.tw') continue
         if (href.startsWith('#')) { expect(html).toContain('id="' + href.slice(1) + '"'); continue }
         if (href === 'https://kevin00415-stack.github.io/home') { expect(key).toBe('home'); continue }
+        if (href === guardianPoster) { expect(key).toBe('guardian'); continue }
         if(href.startsWith('https://')) {
           expect(['home','guardian','search','lostPet','adoption','terms','privacy']).toContain(key)
           const allowed = ['home','guardian','search','terms','privacy'].includes(key) ? [...Object.values(governmentSources).map(s=>s.url), governmentLicense].map(url=>url.replaceAll('&','&amp;')) : officialContactSources.map(s=>s.url.replaceAll('&','&amp;'))

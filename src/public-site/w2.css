@@ -13,7 +13,7 @@ body { margin: 0; }
 .w2-image--onlineIcon { border-radius: 50%; }
 .w2-header { max-width: 1440px; margin: auto; display: flex; align-items: center; gap: 12px; padding: 16px 20px; flex-wrap: wrap; position: relative; z-index: 10; background: white; }
 .w2-brand { display: flex; align-items: center; gap: 10px; line-height: 1.2; font-size: 23px; font-weight: 750; letter-spacing: .08em; min-width: 0; }
-.w2-brand .w2-image { width: 51px; }
+.w2-brand .w2-brand-paw { display: block; width: 51px; height: auto; flex-shrink: 0; }
 .w2-brand > span:last-child { display: grid; }
 .w2-brand small { display: block; font-size: 13px; letter-spacing: .04em; margin-top: 4px; }
 .w2-brand em { font-size: 9px; font-style: normal; font-weight: 500; letter-spacing: .15em; margin-top: 7px; color: var(--w2-primary-dark); }
@@ -115,7 +115,7 @@ body { margin: 0; }
   .w2-footer-top { grid-template-columns: 1fr 2fr .9fr; gap: 30px; }
   .w2-footer nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .w2-footer .w2-brand { font-size: 18px; }
-  .w2-footer .w2-brand .w2-image { width: 40px; }
+  .w2-footer .w2-brand .w2-brand-paw { width: 40px; }
 }
 @media(min-width:1100px) {
   .w2-header { flex-wrap: nowrap; padding: 20px 4%; gap: 22px; }
@@ -150,7 +150,7 @@ body { margin: 0; }
 @media(min-width:900px) and (max-width:1099px) {
   .w2-header { gap: 14px; padding: 14px 32px; flex-wrap: nowrap; }
   .w2-header .w2-brand { font-size: 21px; flex-shrink: 0; }
-  .w2-header .w2-brand .w2-image { width: 44px; }
+  .w2-header .w2-brand .w2-brand-paw { width: 44px; }
   .w2-nav, .w2-nav.is-open { display: flex; width: auto; flex: 1; order: 0; justify-content: center; flex-wrap: wrap; gap: 0 14px; border: 0; padding: 0; }
   .w2-nav a { font-size: 11px; min-height: 30px; }
   .w2-menu-toggle { display: none; }
@@ -272,7 +272,7 @@ body { margin: 0; }
   }
   .w2-site .w2-header .w2-brand { width: auto; min-height: 44px; font-size: 22px; letter-spacing: .02em; }
   .w2-site .w2-header .w2-brand > span:last-child { min-width: 0; }
-  .w2-site .w2-header .w2-brand .w2-image { width: 44px; }
+  .w2-site .w2-header .w2-brand .w2-brand-paw { width: 44px; }
   .w2-site .w2-header .w2-brand small { font-size: 12px; }
   .w2-site .w2-header > .w2-language { display: none; }
   .w2-site .w2-header .w2-menu-toggle { grid-column: 2; grid-row: 1; margin-left: 0; }

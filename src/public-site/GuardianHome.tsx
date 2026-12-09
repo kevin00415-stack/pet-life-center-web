@@ -14,6 +14,7 @@ import { IntegrationFeatures } from './IntegrationFeatures'
 import { DownloadButtons, ReferenceImage, SectionHeading, SiteButton } from './W2Components'
 import { SearchUnavailable } from './SearchUnavailable'
 import { SearchCenter } from './SearchCenter'
+import guardianPoster from './assets/guardian-os-poster.webp'
 export function GuardianHome({locale}:{locale:LiveLocale}) {
  const ads=useHomepageAds(locale), c=copy[locale], w=w2Copy[locale], p0=integrationCopy[locale]
  const publicSearchEnabled=import.meta.env.VITE_PUBLIC_SEARCH_ENABLED==='true'
@@ -23,7 +24,15 @@ export function GuardianHome({locale}:{locale:LiveLocale}) {
             <div className="w2-actions"><SiteButton route="download" locale={locale}>{w.download}<ArrowRightIcon size={19} aria-hidden="true"/></SiteButton><SiteButton route="services" locale={locale} secondary>{w.explore}</SiteButton></div>
             <nav className="w2-hero-links" aria-label={c.pages.features.title}>{homeCtas.map((route, index) => <a key={route} href={internalHref(route, locale)}><ReferenceImage name={(['heart', 'people', 'love'] as const)[index]}/><span>{c.pages[route].title}</span></a>)}</nav>
           </div>
-          <div className="w2-hero-visual"><GuardianLogo eager/><p>{w.closing}</p></div>
+          <div className="w2-hero-visual">
+            <figure className="w2-guardian-poster">
+              <a href={guardianPoster} target="_blank" rel="noopener noreferrer" aria-label={locale === 'zh-TW' ? '開啟原尺寸 Guardian OS 宣傳圖（另開分頁）' : 'Open the full-size Guardian OS poster (opens in a new tab)'}>
+                <img src={guardianPoster} width={1086} height={1448} fetchPriority="high" decoding="async"
+                  alt={locale === 'zh-TW' ? 'Guardian OS 功能宣傳圖，中央是 Nori 的 App 首頁，兩側是健康、提醒和就診等照護功能' : 'Guardian OS poster in Traditional Chinese showing Nori’s home screen and pet care features'}/>
+              </a>
+              <figcaption>{locale === 'zh-TW' ? 'App 功能示意。多毛孩資料目前儲存在裝置上。' : 'App illustration. Multiple pet profiles are currently stored on your device.'}</figcaption>
+            </figure>
+          </div>
         </section>}/>
         {publicSearchEnabled ? <SearchCenter locale={locale}/> : <SearchUnavailable locale={locale}/>}
         <HomepageProducts ads={ads} english={locale === 'en-US'}/>

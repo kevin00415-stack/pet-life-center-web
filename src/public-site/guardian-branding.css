@@ -1,4 +1,14 @@
-.w2-site .guardian-final-logo { display: block; width: 100%; max-width: 400px; height: auto; aspect-ratio: 1; object-fit: contain; flex-shrink: 0; }
+.w2-site .guardian-final-logo { display: block; width: 100%; max-width: 192px; height: auto; aspect-ratio: 1; object-fit: contain; flex-shrink: 0; padding: 18%; border-radius: 24%; background: var(--w2-lilac); }
+.w2-site .platform-product-brand .guardian-final-logo { padding: 10px; }
+.w2-site .product-intro > .guardian-final-logo { padding: 22px; }
+.w2-site .w2-download-art > .guardian-final-logo { padding: 36px; }
 .w2-site .platform-product > .guardian-final-logo { width: 128px; max-width: 100%; margin-bottom: 16px; }
 .w2-site .w2-hero-visual > .guardian-final-logo, .w2-site .w2-download-art > .guardian-final-logo { margin-inline: auto; }
 .w2-site .product-intro > .guardian-final-logo { width: 112px; max-width: 100%; margin-bottom: 16px; }
+.w2-guardian-poster { width: min(100%, 390px); margin: 0 auto; }
+.w2-guardian-poster a { display: block; border-radius: 20px; }
+.w2-guardian-poster img { display: block; width: 100%; height: auto; border-radius: inherit; box-shadow: var(--w2-shadow); }
+.w2-guardian-poster figcaption { margin-top: 9px; color: var(--w2-muted); font-size: 14px; text-align: center; }
+@media (max-width: 699px) {
+  .w2-guardian-poster { width: min(100%, 352px); }
+}
