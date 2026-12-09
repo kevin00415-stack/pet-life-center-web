@@ -42,12 +42,12 @@
 .w2-site .platform-hero-copy>p:not(.w2-eyebrow){max-width:42em;line-height:1.75;color:var(--w2-muted)}
 .w2-site .platform-product{border-block:1px solid var(--w2-line)}
 .w2-site .platform-product .w2-actions{gap:12px 24px}
-.w2-site .sc-home .sc-popular a{background:var(--w2-white);padding:14px 12px;border-radius:14px;line-height:1.55;box-shadow:0 2px 6px #43206b06}
+.w2-site .sc-home .sc-popular a{background:var(--w2-white);padding:14px 12px;border-radius:14px;line-height:1.55;box-shadow:0 2px 6px #20295906}
 .w2-site .sc-home .sc-popular a>span{height:44px;flex-basis:40px;border-radius:12px;background:var(--w2-lilac)}
-.w2-site .sc-home .sc-popular a:hover{background:#faf7ff}
+.w2-site .sc-home .sc-popular a:hover{background:var(--w2-cloud)}
 .w2-site .platform-hero .w2-button{min-height:48px}
 .ad-region-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.ad-region-fields label{display:grid;gap:6px;min-width:0}.ad-region-fields select,.ad-region-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid #ba9ce1;border-radius:8px;padding:8px 10px;font:inherit;color:#321363;background:white}
-.w2-site .ad-audience-picker{max-width:1180px;padding:0 20px;margin:auto;font-size:14px;box-sizing:border-box}.w2-site .ad-audience-picker summary{min-height:44px;padding:10px 0;color:var(--w2-muted);font-weight:400}.ad-audience-picker .ad-region-fields{max-width:560px}.ad-audience-picker p{color:var(--w2-muted);font-size:13px}.ad-audience-picker :focus-visible{outline:3px solid #774bb5;outline-offset:3px}
+.ad-region-fields label{display:grid;gap:6px;min-width:0}.ad-region-fields select,.ad-region-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid var(--w2-border);border-radius:8px;padding:8px 10px;font:inherit;color:var(--w2-ink);background:white}
+.w2-site .ad-audience-picker{max-width:1180px;padding:0 20px;margin:auto;font-size:14px;box-sizing:border-box}.w2-site .ad-audience-picker summary{min-height:44px;padding:10px 0;color:var(--w2-muted);font-weight:400}.ad-audience-picker .ad-region-fields{max-width:560px}.ad-audience-picker p{color:var(--w2-muted);font-size:13px}.ad-audience-picker :focus-visible{outline:3px solid var(--w2-primary);outline-offset:3px}
 @media(max-width:380px){.w2-site .sc-home .sc-popular{gap:8px}.w2-site .sc-home .sc-popular a{padding:10px 8px;gap:6px;font-size:13px}.w2-site .sc-home .sc-popular a>span{flex-basis:30px}.ad-region-fields{grid-template-columns:minmax(0,1fr)}.w2-site .platform-hero-copy h1{line-height:1.35}}
 

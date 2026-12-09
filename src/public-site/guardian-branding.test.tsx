@@ -6,11 +6,11 @@ for (const prefix of ['', '/en-US']) {
   const home = renderToStaticMarkup(<W1Website pathname={prefix + '/'} />)
   const parent = home.match(/<a class="w2-brand"[^>]*>(.*?)<\/a>/)?.[1]
   expect(parent).toContain('w2-brand-paw')
-  expect(parent).toContain('guardian-paw.svg')
+  expect(parent).toContain('guardian-paw.png')
   expect(parent).not.toContain('data-guardian-logo')
   const section = home.slice(home.indexOf('data-section="guardian"'))
   expect(section).toContain('data-guardian-logo')
-  expect(section).toContain('guardian-paw.svg')
+  expect(section).toContain('guardian-paw.png')
   expect(home.slice(0, home.indexOf('data-section="guardian"'))).not.toContain('data-guardian-logo')
   const guardian = renderToStaticMarkup(<W1Website pathname={prefix + '/guardian'} />)
   const hero = guardian.match(/<section class="w2-hero".*?<\/section>/s)?.[0]
