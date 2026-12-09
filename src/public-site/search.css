@@ -2,3 +2,138 @@
 .w2-site .sc-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;overflow-wrap:anywhere}.w2-site .sc-breadcrumb a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.w2-site .sc-breadcrumb [aria-current]{min-width:0}
 
 @media(max-width:699px){.w2-site .sc-result dl{grid-template-columns:minmax(0,1fr);gap:4px}.w2-site .sc-result dd{margin-bottom:10px}}
+
+.w2-site .sc-home {
+  scroll-margin-top: 16px;
+  padding-block: clamp(22px, 4vw, 48px);
+}
+.w2-site .sc-home .sc-directory {
+  padding: clamp(18px, 4vw, 44px);
+  border-color: var(--w2-line);
+  border-radius: 30px;
+  background: linear-gradient(165deg, var(--w2-white) 58%, var(--w2-cloud));
+}
+.w2-site .sc-directory-heading {
+  margin-bottom: clamp(16px, 3vw, 28px);
+}
+.w2-site .sc-directory-heading h2 {
+  font-family: var(--w2-font);
+  font-size: clamp(27px, 4vw, 42px);
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.w2-site .sc-directory-heading p {
+  margin-top: 10px;
+  color: var(--w2-muted);
+  line-height: 1.65;
+}
+.sc-directory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 24px);
+}
+.sc-workbench,
+.sc-shortcuts {
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 26px);
+  border: 1px solid var(--w2-line);
+  border-radius: 22px;
+}
+.sc-workbench { background: var(--w2-white); }
+.sc-shortcuts { background: linear-gradient(150deg, var(--w2-lilac), var(--w2-cloud)); }
+.w2-site .sc-workbench .sc-form {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  gap: 12px;
+}
+.w2-site .sc-workbench :is(.sc-keyword, .sc-submit) {
+  grid-column: 1 / -1;
+}
+.w2-site .sc-workbench .sc-country {
+  width: fit-content;
+  padding: 4px 10px;
+  border: 1px solid var(--w2-line);
+  border-radius: 999px;
+  background: var(--w2-cloud);
+  color: var(--w2-primary-dark);
+  font-weight: 650;
+}
+.w2-site .sc-form :is(input, select) { min-height: 50px; }
+.w2-site .sc-workbench .sc-submit { margin-top: 2px; min-height: 50px; }
+.w2-site .sc-workbench .sc-submit:disabled {
+  color: var(--w2-muted) !important;
+  background: var(--w2-lilac);
+  border-color: var(--w2-line);
+}
+.sc-coverage {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--w2-line);
+}
+.w2-site .sc-coverage summary {
+  color: var(--w2-primary-dark);
+  font-size: 14px;
+}
+.sc-coverage .sc-hint + .sc-hint { margin-top: 8px; }
+.sc-shortcuts-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-bottom: 10px;
+}
+.w2-site .sc-shortcuts-heading h3 { font-size: clamp(18px, 2vw, 22px); }
+.w2-site .sc-shortcuts-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--w2-primary-dark);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.w2-site .sc-shortcuts .sc-popular {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+}
+.w2-site .sc-home .sc-shortcuts .sc-popular a {
+  gap: 8px;
+  min-height: 59px;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.w2-site .sc-home .sc-shortcuts .sc-popular a > span {
+  flex-basis: 33px;
+  height: 34px;
+  border-radius: 8px;
+}
+.w2-site .sc-home .sc-shortcuts .sc-popular a:hover {
+  border-color: var(--w2-border);
+  background: var(--w2-white);
+  box-shadow: 0 3px 8px #20295912;
+}
+.sc-directory-attribution {
+  margin-top: clamp(18px, 3vw, 28px);
+  padding-top: 12px;
+  border-top: 1px solid var(--w2-line);
+}
+.sc-directory-attribution .sc-notice p { margin-block: 6px; }
+.w2-site .sc-directory-attribution .sc-back { min-height: 36px; }
+
+@media (max-width: 699px) {
+  .w2-site .sc-home.w2-section { padding-inline: 0; }
+  .w2-site .sc-home .sc-directory { border-radius: 23px; }
+}
+@media (max-width: 380px) {
+  .w2-site .sc-home .sc-directory { padding-inline: 14px; }
+  .w2-site .sc-home .sc-shortcuts { padding-inline: 10px; }
+  .w2-site .sc-home .sc-shortcuts .sc-popular a { gap: 6px; }
+  .w2-site .sc-home .sc-shortcuts .sc-popular a > span { flex-basis: 27px; height: 30px; }
+  .w2-site .sc-home .sc-shortcuts .sc-popular svg { width: 20px; height: 20px; }
+}
+@media (min-width: 900px) {
+  .sc-directory-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .w2-site .sc-workbench .sc-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
