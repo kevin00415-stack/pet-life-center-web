@@ -2,7 +2,7 @@ import { localeSchema } from './routes'
 const zh = {
  rescuePopular: '救援認養', rescueHint: '已加入農業部公立收容所公示資料；可依縣市及名稱搜尋。這是收容所資訊，不是即時待認養動物名單。',
  homeCareHint: '到府照護目前僅顯示具有可辨識地址與縣市的地點資料，不保證涵蓋無公開營業地址的業者。請向業者確認實際到府服務範圍。',
- title: '毛孩搜尋中心', intro: '從生活所需，到每一次安心陪伴。', placeholder: '搜尋政府登記與公示服務、店家或公園…',
+ title: '毛孩搜尋中心', intro: '依服務分類與地區，查找台灣的動物醫院、寄宿與照護服務。', placeholder: '輸入店家、服務或公園名稱…',
  keyword: '關鍵字', city: '搜尋範圍', country: '國家／地區', invalidCountry: '此國家／地區尚未開放', allCities: '請選擇縣市', cityRequired: '24H 急診醫院 請先選擇縣市，才能搜尋。',
  locationHint: '各分類已加入政府開放資料或可核實公示紀錄；涵蓋地區與資料性質不同，不是全台完整名錄。登記名稱不等於專業資格或目前接案。',
  countrySearch: '全台搜尋', countryHint: '可選全台或指定縣市；結果依來源名冊範圍篩選，不會把未涵蓋地區誤當成沒有服務。公示資料整理日：2026-11-30。',
@@ -19,7 +19,7 @@ export type SearchCopy = typeof zh
 const en: SearchCopy = {
  rescuePopular: 'Rescue & adoption', rescueHint: 'Search published MOA public shelter records by city and name. These are shelter contacts, not a live list of adoptable animals.',
  homeCareHint: 'In-home care currently shows places with identifiable addresses and cities. Providers without a public business address may be absent. Confirm the actual service area with each provider.',
- title: 'Pet Search Center', intro: 'Find everyday resources for a life together.', placeholder: 'Search registration and public service notices…',
+ title: 'Pet Search Center', intro: 'Find animal hospitals, boarding and pet care in Taiwan by category and area.', placeholder: 'Enter a business, service or park name…',
  keyword: 'Keywords', city: 'Search area', country: 'Country / region', invalidCountry: 'Country / region not available yet', allCities: 'Select a city / county', cityRequired: 'Select a city / county before searching for 24H emergency vets.',
  locationHint: 'Categories include government data and verifiable public notices. Geographic coverage and record types vary; this is not a complete national directory or certification of qualifications or availability.',
  countrySearch: 'Search all Taiwan', countryHint: 'Search Taiwan or a city within the published source coverage. Missing coverage does not mean no services exist. Public notices compiled: 2026-11-30.',

@@ -94,7 +94,13 @@ body { margin: 0; }
 .w2-download-note { color: var(--w2-muted); font-size: 12px; margin-top: 12px !important; }
 .w2-download-art .w2-image { border-radius: 32px 80% 32px 32px / 32px 64% 32px 32px; width: 100%; }
 .w2-download-art p { color: var(--w2-primary-dark); text-align: center; margin-top: 10px; font-size: 13px; }
-.w2-footer { max-width: var(--w2-content); width: calc(100% - 40px); margin: auto; padding: 36px 0 18px; background: white; }
+.w2-footer { max-width: var(--w2-content); width: calc(100% - 40px); margin: 32px auto 0; padding: 36px clamp(20px, 4vw, 46px) 24px; border-radius: 26px 26px 0 0; background: linear-gradient(120deg, var(--w2-ink), var(--w2-primary-dark)); color: var(--w2-white); }
+.w2-site .w2-footer .w2-brand em,
+.w2-site .w2-footer .platform-footer-groups a,
+.w2-site .w2-footer-message,
+.w2-site .w2-footer-bottom { color: var(--w2-on-brand-muted); }
+.w2-site .w2-footer a:hover { color: var(--w2-white); text-decoration: underline; text-underline-offset: 4px; }
+.w2-site .w2-footer a:focus-visible { outline-color: var(--w2-white); }
 .w2-footer-top { display: grid; gap: 24px; align-items: start; }
 .w2-footer .w2-brand { font-size: 21px; }
 .w2-footer nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }

@@ -26,7 +26,7 @@ export function AccommodationBreadcrumb({ category, locale, detail = false }: { 
  const label = searchCopy[locale][id]
  return <nav className="sc-breadcrumb" aria-label={locale==='zh-TW'?'麵包屑導覽':'Breadcrumb'}><a href={internalHref('home',locale)}>{locale==='zh-TW'?'首頁':'Home'}</a><span aria-hidden="true"> / </span><a href={internalHref('services',locale)}>{searchCopy[locale].allServices}</a><span aria-hidden="true"> / </span>{detail?<a href={internalHref('search',locale)+'?category='+id+'&scope=country&countryCode=TW'}>{label}</a>:<span aria-current="page">{label}</span>}</nav>
 }
-export function SearchForm({ locale, initial = emptyQuery }: { locale: LiveLocale; initial?: SearchQuery }) {
+export function SearchForm({ locale, initial = emptyQuery, compact = false }: { locale: LiveLocale; initial?: SearchQuery; compact?: boolean }) {
  const c = searchCopy[locale]
  const [admin1, setAdmin1] = useState(initial.admin1)
  const [category, setCategory] = useState(canonicalCategory(initial.category))
@@ -34,6 +34,7 @@ export function SearchForm({ locale, initial = emptyQuery }: { locale: LiveLocal
  const cityMissing = category === 'sos' && !admin1.trim()
  const scope = admin1 || category === 'sos' ? 'admin1' : 'country'
  const canSubmit = governmentCategory(category) && validQuery({...emptyQuery, countryCode: initial.countryCode, scope, category, admin1})
+ const coverage = <><p className="sc-hint">{c.locationHint}</p>{scope==='country' && <p className="sc-hint">{c.countryHint}</p>}</>
  return <form className="sc-form" method="get" action={internalHref('search',locale)} role="search" aria-label={c.title} onSubmit={event=>{
    event.preventDefault()
    const fields = new FormData(event.currentTarget)
@@ -52,16 +53,37 @@ export function SearchForm({ locale, initial = emptyQuery }: { locale: LiveLocal
   {!category && <p id={validationId} className="sc-hint" role="status">{c.allCategories}</p>}
   {cityMissing && <p id={validationId} className="sc-hint" role="alert">{c.cityRequired}</p>}
   {category==='park'&&<p className="sc-hint">{locale==='zh-TW'?'公園候選依場所類型篩選；請確認現場是否允許攜帶毛孩及牽繩規定。':'Park candidates are filtered by place type. Confirm pet access and leash rules locally.'}</p>}
-  <p className="sc-hint">{c.locationHint}</p>{scope==='country' && <p className="sc-hint">{c.countryHint}</p>}{category==='pet-boarding' && <p className="sc-hint">{c.boardingHint}</p>}{category==='pet-friendly-stay' && <p className="sc-hint">{c.stayHint}</p>}{category==='home-care' && <p className="sc-hint">{c.homeCareHint}</p>}
+  {category==='pet-boarding' && <p className="sc-hint">{c.boardingHint}</p>}{category==='pet-friendly-stay' && <p className="sc-hint">{c.stayHint}</p>}{category==='home-care' && <p className="sc-hint">{c.homeCareHint}</p>}
+  {compact ? <details className="sc-coverage"><summary>{locale==='zh-TW'?'搜尋範圍與資料說明':'Search coverage and sources'}</summary>{coverage}</details> : coverage}
  </form>
 }
 export function SearchCenter({ locale }: {locale: LiveLocale}) {
  const c=searchCopy[locale]
- return <section id="search-center" className="w2-section sc-home" data-section="search" aria-labelledby="sc-title"><div className="sc-panel">
-  <p className="w2-eyebrow">PET LIFE CENTER</p><h2 id="sc-title">{c.title}</h2><p>{c.intro}</p><SearchForm locale={locale}/>
-  <nav className="sc-popular" aria-label={c.popular}>{popularCategoryIds.map((id,index)=>{const Icon=icons[index];return <a key={id} href={internalHref('search',locale)+'?category='+id+'&countryCode=TW&scope='+(id==='sos'?'admin1':'country')}><span><Icon size={28} weight="duotone" aria-hidden="true"/></span><div className="sc-category-text">{id==='rescue-shelter'?c.rescuePopular:id==='pet-boarding'?c.boardingShort:c[id]}{!governmentCategory(id) && <small>{locale==='zh-TW'?'政府資料未接入':'Government data unavailable'}</small>}</div></a>})}</nav>
-  <div className="w2-actions"><a className="w2-button w2-button--secondary" href={internalHref('services',locale)}>{c.allServices}</a></div>
-  <GovernmentAttribution locale={locale}/>
+ return <section id="search-center" className="w2-section sc-home" data-section="search" aria-labelledby="sc-title"><div className="sc-panel sc-directory">
+  <header className="sc-directory-heading">
+   <h2 id="sc-title">{c.title}</h2>
+   <p>{c.intro}</p>
+  </header>
+  <div className="sc-directory-grid">
+   <div className="sc-workbench"><SearchForm locale={locale} compact/></div>
+   <section className="sc-shortcuts" aria-labelledby="sc-popular-title">
+    <div className="sc-shortcuts-heading">
+     <h3 id="sc-popular-title">{c.popular}</h3>
+     <a href={internalHref('services',locale)}>{c.allServices}</a>
+    </div>
+    <nav className="sc-popular" aria-label={c.popular}>
+     {popularCategoryIds.map((id,index)=>{
+      const Icon=icons[index]
+      const label=id==='rescue-shelter'?c.rescuePopular:id==='pet-boarding'?c.boardingShort:c[id]
+      return <a key={id} href={internalHref('search',locale)+'?category='+id+'&countryCode=TW&scope='+(id==='sos'?'admin1':'country')}>
+       <span><Icon size={25} weight="duotone" aria-hidden="true"/></span>
+       <div className="sc-category-text">{label}{!governmentCategory(id) && <small>{locale==='zh-TW'?'政府資料未接入':'Government data unavailable'}</small>}</div>
+      </a>
+     })}
+    </nav>
+   </section>
+  </div>
+  <div className="sc-directory-attribution"><GovernmentAttribution locale={locale}/></div>
  </div></section>
 }
 export type SearchState = { status: 'loading' | 'error' | 'ready'; records: readonly SearchRecord[] }
