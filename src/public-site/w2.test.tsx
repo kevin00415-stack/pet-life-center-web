@@ -23,7 +23,7 @@ describe('W2 truthful reference implementation', () => {
     expect(sources.length).toBeGreaterThan(5)
     for (const source of sources) {
       expect(source).not.toMatch(/^https?:/)
-      expect(source).toMatch(/guardian-w2-reference|guardian-product-640|google-maps-attribution/)
+      expect(source).toMatch(/guardian-w2-reference|guardian-paw\.svg|guardian-os-poster\.webp|google-maps-attribution/)
     }
   })
 })

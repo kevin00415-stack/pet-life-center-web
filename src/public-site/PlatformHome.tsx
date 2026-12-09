@@ -35,7 +35,7 @@ function GuardianHomePreview({ locale }: { locale: LiveLocale }) {
  return (
   <section className="w2-section platform-product platform-product--preview" data-section="guardian" aria-labelledby="guardian-home-title">
    <div className="platform-product-copy">
-    <div className="platform-product-brand"><span aria-hidden="true"><GuardianLogo sizes="52px"/></span><span>Guardian／守望天使</span></div>
+    <div className="platform-product-brand"><span aria-hidden="true"><GuardianLogo/></span><span>Guardian／守望天使</span></div>
     <h2 id="guardian-home-title">{en ? 'Here for them, every day.' : '今天也陪著牠。'}</h2>
     <p>{en ? 'Keep everyday care, health records, and favorite photos together on your device.' : '把毛孩的日常、健康和回憶，收在同一個地方。'}</p>
     <dl className="platform-product-features">
