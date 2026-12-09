@@ -1,0 +1,202 @@
+.w2-site .platform-hero.platform-hero--portrait {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: 28px;
+  background: linear-gradient(125deg, #faf6ff 8%, #eee7ff 100%);
+}
+
+.w2-site .platform-hero--portrait .platform-hero-visual {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 7 / 5;
+  overflow: hidden;
+  border: 4px solid #fff;
+  border-radius: 24px;
+  background: #e8d7cb;
+  box-shadow: 0 12px 28px #43206b1a;
+}
+
+.platform-hero--portrait .platform-hero-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 43%;
+}
+
+.w2-site .platform-product.platform-product--preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 66px);
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--w2-line);
+  border-radius: 28px;
+  background: linear-gradient(130deg, #fff 10%, #f6f0ff 100%);
+}
+
+.platform-product-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--w2-primary-dark);
+  font-weight: 650;
+}
+
+.w2-site .platform-product-brand .guardian-final-logo {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+
+.w2-site .platform-product-copy h2 {
+  margin: 10px 0 6px;
+  font-size: clamp(29px, 4vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.platform-product-copy > p,
+.platform-product-features dd {
+  color: var(--w2-muted);
+}
+
+.platform-product-features {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+}
+
+.platform-product-features > div {
+  border-block-start: 1px solid var(--w2-line);
+  padding-block-start: 10px;
+}
+
+.platform-product-features dt {
+  font-weight: 700;
+}
+
+.platform-product-features dd {
+  margin: 2px 0 0;
+}
+
+.w2-site .platform-product-copy .platform-product-note {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.platform-product-visual {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 22px 16px 16px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 40% 20%, #f8f2ff, #ded4f7);
+}
+
+.platform-app-shot {
+  width: min(100%, 220px);
+  padding: 4px;
+  border: 1px solid #55467e;
+  border-radius: 22px;
+  background: #322650;
+  box-shadow: 0 12px 26px #35246132;
+  cursor: zoom-in;
+}
+
+.platform-app-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 17px;
+}
+
+.platform-product-visual figcaption {
+  color: var(--w2-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.platform-app-dialog {
+  width: min(385px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0 14px 14px;
+  border: 1px solid var(--w2-line);
+  border-radius: 18px;
+  background: #fcf9ff;
+  color: var(--w2-ink);
+}
+
+.platform-app-dialog::backdrop {
+  background: #26163dbb;
+}
+
+.platform-app-dialog form {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 8px;
+  background: #fcf9ff;
+}
+
+.platform-app-dialog button {
+  min-height: 44px;
+  padding: 5px 16px;
+  border: 1px solid var(--w2-border);
+  border-radius: 999px;
+  background: white;
+  color: var(--w2-ink);
+  cursor: pointer;
+}
+
+.platform-app-dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+@media (max-width: 699px) {
+  .w2-site .platform-hero.platform-hero--portrait {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .w2-site .platform-hero--portrait .platform-hero-visual {
+    height: clamp(142px, 44vw, 224px);
+    aspect-ratio: auto;
+    border-radius: 16px;
+  }
+
+  .w2-site .platform-product.platform-product--preview {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+    border-radius: 22px;
+  }
+
+  .platform-app-shot {
+    width: min(100%, 188px);
+  }
+}
+
+@media (max-width: 380px) {
+  .w2-site .platform-hero--portrait .w2-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .w2-site .platform-hero--portrait .w2-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .w2-site .platform-hero--portrait .w2-button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}

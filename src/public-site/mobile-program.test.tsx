@@ -41,7 +41,7 @@ test.each(['zh-TW','en-US'] as const)('%s platform CTA, Guardian preservation, p
  expect(home).toContain('href="#search-center"')
  expect(home).toContain('Pet Life Center')
  expect(home).toContain('platform-hero-visual')
- expect(home).toContain('w2-image--pets')
+ expect(home).toContain('home-pet-portrait.jpg')
  const nav=home.match(/<nav class="sc-popular"[^>]*>(.*?)<\/nav>/s)![1]
  for(const category of ['pet-boarding','pet-friendly-stay','park'])expect(nav).toContain('category='+category)
  expect(nav).not.toContain('lost-pet')
