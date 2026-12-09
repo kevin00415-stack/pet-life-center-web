@@ -1,23 +1,23 @@
 .gai { max-width: 1120px; overflow-wrap: anywhere; }
 .gai-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; }
-.w2-site .gai-entries a { display: flex; flex-direction: column; justify-content: center; gap: 6px; box-sizing: border-box; min-width: 0; min-height: 88px; padding: 12px 8px; border: 1px solid var(--w2-primary-dark); border-radius: 12px; background: #f7f2fc; color: var(--w2-primary-dark); text-align: center; overflow-wrap: anywhere; }
+.w2-site .gai-entries a { display: flex; flex-direction: column; justify-content: center; gap: 6px; box-sizing: border-box; min-width: 0; min-height: 88px; padding: 12px 8px; border: 1px solid var(--w2-primary-dark); border-radius: 12px; background: var(--w2-cloud); color: var(--w2-primary-dark); text-align: center; overflow-wrap: anywhere; }
 .gai-entries strong { font-size: 16px; line-height: 1.4; }
 .gai-entries span { font-size: 13px; line-height: 1.5; }
-.gai-entries a:hover { background: #eee5f7; }
+.gai-entries a:hover { background: var(--w2-lilac); }
 #gai-health-form { scroll-margin-top: 24px; }
 .gai-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .gai-grid > *, .gai fieldset { min-width: 0; }
-.gai fieldset { border: 1px solid #c1cfc6; border-radius: 16px; padding: 16px; margin: 0 0 16px; }
+.gai fieldset { border: 1px solid var(--w2-line); border-radius: 16px; padding: 16px; margin: 0 0 16px; }
 .gai label { display: block; font-weight: 600; margin: 12px 0; }
-.gai input, .gai select, .gai textarea { display: block; width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; border: 1px solid #728579; border-radius: 8px; padding: 10px; background: #fff; color: #203c2d; margin-top: 6px; }
+.gai input, .gai select, .gai textarea { display: block; width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; border: 1px solid var(--w2-border); border-radius: 8px; padding: 10px; background: #fff; color: var(--w2-ink); margin-top: 6px; }
 .gai textarea { resize: vertical; }
 .gai button { min-height: 44px; min-width: 44px; font: inherit; padding: 10px 16px; border: 1px solid var(--w2-primary-dark); border-radius: 10px; color: #fff; background: var(--w2-primary-dark); cursor: pointer; }
 .gai button:disabled { opacity: .65; cursor: wait; }
-.gai :focus-visible { outline: 3px solid #a15c16; outline-offset: 3px; }
+.gai :focus-visible { outline: 3px solid var(--w2-primary); outline-offset: 3px; }
 .gai-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .gai-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .gai-disclaimer, .gai-warning { padding: 16px; border-radius: 12px; background: #fff2dc; color: #693800; border: 1px solid #b87825; }
-.gai-results section { background: #fff; border: 1px solid #c1cfc6; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+.gai-results section { background: #fff; border: 1px solid var(--w2-line); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
 .w2-site .gai h2 { font-family: var(--w2-font); font-size: 22px; line-height: 1.45; margin-bottom: 12px; }
 .w2-site .gai-results h2 { font-size: 18px; }
 .w2-site .gai > p { margin-bottom: 16px; }

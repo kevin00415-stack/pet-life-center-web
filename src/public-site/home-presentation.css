@@ -3,17 +3,17 @@
   gap: clamp(24px, 4vw, 64px);
   padding: clamp(24px, 4vw, 52px);
   border-radius: 28px;
-  background: linear-gradient(125deg, #faf6ff 8%, #eee7ff 100%);
+  background: var(--w2-poster-sky);
 }
 
 .w2-site .platform-hero--portrait .platform-hero-visual {
   width: 100%;
   max-width: none;
   overflow: hidden;
-  border: 4px solid #fff;
+  border: 4px solid var(--w2-white);
   border-radius: 24px;
   background: #e8d7cb;
-  box-shadow: 0 12px 28px #43206b1a;
+  box-shadow: 0 12px 28px #20295936;
 }
 
 .platform-hero--portrait .platform-hero-visual img {
@@ -30,7 +30,7 @@
   padding: clamp(24px, 4vw, 48px);
   border: 1px solid var(--w2-line);
   border-radius: 28px;
-  background: linear-gradient(130deg, #fff 10%, #f6f0ff 100%);
+  background: var(--w2-wash);
 }
 
 .platform-product-brand {
@@ -91,16 +91,16 @@
   margin: 0;
   padding: 22px 16px 16px;
   border-radius: 22px;
-  background: radial-gradient(ellipse at 40% 20%, #f8f2ff, #ded4f7);
+  background: radial-gradient(ellipse at 40% 20%, var(--w2-cloud), var(--w2-periwinkle));
 }
 
 .platform-app-shot {
   width: min(100%, 220px);
   padding: 4px;
-  border: 1px solid #55467e;
+  border: 1px solid var(--w2-primary-dark);
   border-radius: 22px;
-  background: #322650;
-  box-shadow: 0 12px 26px #35246132;
+  background: var(--w2-ink);
+  box-shadow: 0 12px 26px #20295932;
   cursor: zoom-in;
 }
 
@@ -123,12 +123,12 @@
   padding: 0 14px 14px;
   border: 1px solid var(--w2-line);
   border-radius: 18px;
-  background: #fcf9ff;
+  background: var(--w2-cloud);
   color: var(--w2-ink);
 }
 
 .platform-app-dialog::backdrop {
-  background: #26163dbb;
+  background: #202959bb;
 }
 
 .platform-app-dialog form {
@@ -137,7 +137,7 @@
   display: flex;
   justify-content: flex-end;
   padding-block: 8px;
-  background: #fcf9ff;
+  background: var(--w2-cloud);
 }
 
 .platform-app-dialog button {

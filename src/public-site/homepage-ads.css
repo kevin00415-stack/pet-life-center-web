@@ -29,7 +29,7 @@
 /* D-00B: button feedback without autoplay or cropping advertising artwork. */
 .ads-dots button{min-width:44px;min-height:44px}.ads-dots span{background:#c9b9de;transition:width .18s ease,background .18s ease}.ads-dots [aria-current] span{width:24px;border-radius:8px;background:#774bb5}
 .ads-nav:focus-visible{outline:3px solid #774bb5;outline-offset:3px}.ads-nav:not(:disabled):hover{box-shadow:0 5px 18px #43206b26}
-.w2-site .ad-disclosure{color:#62379c;background:#f4effb;border-color:#d3c2e8}.w2-site .ad-button{background:#62379c}.w2-site .ad-copy a.ad-button:hover{background:#4c267c}.w2-site .ad-card{background:#fff;border-color:#e9e0f3}
+.w2-site .ad-disclosure{color:var(--w2-primary-dark);background:var(--w2-lilac);border-color:var(--w2-line)}.w2-site .ad-button{background:var(--w2-primary)}.w2-site .ad-copy a.ad-button:hover{background:var(--w2-primary-dark)}.w2-site .ad-card{background:var(--w2-white);border-color:var(--w2-line)}
 @media(prefers-reduced-motion:reduce){.ads-dots span{transition:none}}
 
 
@@ -37,7 +37,7 @@
 .w2-site .homepage-banner-ads{padding-top:20px;padding-bottom:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .homepage-banner-heading{margin-bottom:12px}
 .homepage-banner-heading h2{font-size:clamp(20px,3vw,26px);line-height:1.35;margin:0 0 6px}
-.homepage-banner-heading p{margin:0;color:var(--w2-muted,#69537f);font-size:14px}
+.homepage-banner-heading p{margin:0;color:var(--w2-muted,#4d5876);font-size:14px}
 .homepage-banner-ads .ads-slide>.ad-card{margin:0;max-width:none;height:100%;box-sizing:border-box}
 .homepage-banner-ads .ads-slide{padding:2px;display:flex}
 .homepage-banner-ads .ad-card{width:100%}
@@ -46,4 +46,6 @@
 .homepage-banner-ads .ads-nav{position:static;transform:none;display:flex;width:44px;height:44px}
 .homepage-banner-ads .ads-nav:hover{transform:none}
 .homepage-banner-ads :focus-visible{outline:3px solid var(--w2-primary,#774bb5);outline-offset:2px}
+.w2-site .homepage-banner-ads .ads-dots span{background:var(--w2-border)}
+.w2-site .homepage-banner-ads .ads-dots [aria-current] span{background:var(--w2-primary)}
 @media(max-width:699px){.homepage-banner-ads .ad-card img{max-height:240px}}
