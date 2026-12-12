@@ -45,3 +45,10 @@ Current branch: USD 0 (no tiles, no geocoding). With OpenFreeMap: USD 0 expected
 Until then: `MAP_BASEMAP = null`, markers only for rows that already carry valid in-Taiwan coordinates.
 
 Sources (URLs): operations.osmfoundation.org/policies/tiles/ · operations.osmfoundation.org/policies/nominatim/ · osmfoundation.org/wiki/Licence_and_Legal_FAQ · openfreemap.org and openfreemap.org/tos/ · protomaps.com/about.
+
+## 7. Reuse of the 營業戰略衛星 map module (V1.3.1 question)
+- The app's source folder (雙北戰略地圖App_Claude) was **not reachable** from this session: the connected Desktop folder, `.codex` and `/Volumes` contain no matching folder, and no Leaflet/MapKit/MapLibre usage was found there. Code reuse is therefore **not assessed**; behaviours (marker↔list, full screen, state kept on return) were re-implemented to the described operation.
+- Licence note for any future reuse: the owner has said that app depends on Google lookups for map/phone data and that storing such data may conflict with Google's terms. Its data path (Google lookups/cached results) must **not** be reused for this public site; only UI patterns could be reused, and only after the folder is shared and its map engine and data sources are listed.
+
+## 8. District filter (V1.3.1)
+`district` is accepted only together with a city and only as a Chinese district name (`…區/鄉/鎮/市`). It narrows results by matching the record's address text; it is never sent to the server and never widens a search. Records whose address does not name the district are excluded, and the form says so. No district boundary data or geocoding is used.
