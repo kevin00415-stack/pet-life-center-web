@@ -4,7 +4,7 @@ import type { ReviewerAuthEnv } from './reviewer-auth'
 import type { Database, Value } from './database'
 import { validOwnedProvider, reportReasons } from '../../src/public-site/provider-contract'
 import { validPlaceId } from '../../src/public-site/places-contract'
-import { PUBLIC_COLUMNS, publicProviderById, publicProviderByPlace, publicProviders } from './public-read'
+import { PUBLIC_COLUMNS, publicProviderById, publicProviderByPlace, publicProviders, validClaimToken } from './public-read'
 export interface Env extends ReviewerAuthEnv { PROVIDER_DB?:Database; PROVIDER_REVIEW_SECRET?:string; PROVIDER_RATE_SECRET?:string; PROVIDER_WRITES_ENABLED?:string; CF_PAGES_BRANCH?:string; CF_PAGES_URL?:string }
 export interface Context {request:Request;env:Env;waitUntil(p:Promise<unknown>):void}
 const enc=new TextEncoder()
@@ -40,7 +40,7 @@ export async function handle(c:Context):Promise<Response>{
  if(path.length===2 && uuid(path[0]) && path[1]==='mine'){
  // Owner-token read: the owner can always see their own (even unpublished) record; nothing else is exposed.
  const token=r.headers.get('Authorization')?.replace(/^Bearer /,'');if(!token||token.length>256)return reply({error:'unauthorized'},401)
- const claim=await db.prepare("SELECT id FROM provider_claims WHERE provider_id=? AND status='verified' AND owner_token_hash=? AND token_expires_at>?").bind(path[0],await digest(token),now()).first<{id:string}>();if(!claim)return reply({error:'unauthorized'},401)
+ const claim=await validClaimToken(db,path[0],await digest(token));if(!claim)return reply({error:'unauthorized'},401)
  const row=await db.prepare(`SELECT ${PUBLIC_COLUMNS.join(',')} FROM providers WHERE id=?`).bind(path[0]).first();return row?reply({provider:row}):reply({error:'not_found'},404)
  }
  if(path.length>1)return reply({error:'not_found'},404)
@@ -103,7 +103,7 @@ export async function handle(c:Context):Promise<Response>{
  }
  if(path.length===2 && uuid(path[0]) && path[1]==='updates'){
  const token=r.headers.get('Authorization')?.replace(/^Bearer /,'');if(!token||token.length>256)return reply({error:'unauthorized'},401)
- const claim=await db.prepare("SELECT id FROM provider_claims WHERE provider_id=? AND status='verified' AND owner_token_hash=? AND token_expires_at>?").bind(path[0],await digest(token),at).first<{id:string}>();if(!claim)return reply({error:'unauthorized'},401)
+ const claim=await validClaimToken(db,path[0],await digest(token));if(!claim)return reply({error:'unauthorized'},401)
  if(!validOwnedProvider(b.owned)||!Number.isInteger(b.version)||!str(b.evidence,2000))return reply({error:'invalid_input'},400)
  const p=await db.prepare('SELECT * FROM providers WHERE id=?').bind(path[0]).first<Record<string,Value>>();if(!p||p.version!==b.version)return reply({error:'conflict'},409)
  const fields=Object.entries(b.owned).map(([k,v])=>[k,typeof v==='boolean'?Number(v):Array.isArray(v)?JSON.stringify(v):v] as [string,Value])

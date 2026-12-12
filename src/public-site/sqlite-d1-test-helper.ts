@@ -3,11 +3,12 @@
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import type { Database, Statement, Value } from '../../functions/provider-data/database'
-export function openIsolated(extraSql: string[] = []): { db: Database; raw: DatabaseSync } {
+export function openIsolated(extraSql: string[] = [], rawSql: string[] = []): { db: Database; raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:')
   raw.exec('PRAGMA foreign_keys = ON')
   raw.exec(readFileSync('migrations/provider-data/0001_owned_providers.sql', 'utf8'))
   for (const f of extraSql) raw.exec(readFileSync(f, 'utf8'))
+  for (const q of rawSql) raw.exec(q)
   const stmt = (sql: string, values: Value[] = []): Statement => ({
     bind: (...v: Value[]) => stmt(sql, v),
     first: async <T>() => (raw.prepare(sql).get(...values) as T | undefined) ?? null,
