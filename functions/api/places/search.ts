@@ -32,6 +32,31 @@ export function governmentRecords(payload: unknown, category: 'hospital' | 'pet-
  }
  return [...records.values()]
 }
+export type GovernmentStage = 'timeout' | 'network' | 'redirect' | 'http_status' | 'too_large' | 'invalid_json' | 'invalid_schema' | 'unexpected'
+export class GovernmentSourceError extends Error {
+ constructor(readonly stage: GovernmentStage, readonly detail: Record<string, unknown> = {}) { super(stage) }
+}
+const GOV_TIMEOUT_MS = 15000, GOV_MAX_BYTES = 5000000
+/** Fetch + parse one registry with per-stage timings so a failure names where it happened (not just "503"). */
+export async function fetchGovernmentRegistry(category: 'hospital' | 'pet-boarding', fetcher: typeof fetch = fetch): Promise<SearchRecord[]> {
+ const t0 = Date.now(), endpoint = governmentSources[category].endpoint
+ let response: Response
+ try { response = await fetcher(endpoint, { signal:AbortSignal.timeout(GOV_TIMEOUT_MS), redirect:'manual', headers:{Accept:'application/json'} }) }
+ catch (error) { const name = error instanceof Error ? error.name : 'unknown'; throw new GovernmentSourceError(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network', { name, headersMs:Date.now()-t0, timeoutMs:GOV_TIMEOUT_MS }) }
+ const headersMs = Date.now()-t0, length = Number(response.headers.get('Content-Length'))
+ if (response.status >= 300 && response.status < 400) throw new GovernmentSourceError('redirect', { status:response.status, location:response.headers.get('Location'), headersMs })
+ if (!response.ok) throw new GovernmentSourceError('http_status', { status:response.status, contentType:response.headers.get('Content-Type'), headersMs })
+ if (length > GOV_MAX_BYTES) throw new GovernmentSourceError('too_large', { contentLength:length, limit:GOV_MAX_BYTES, headersMs })
+ let raw: string
+ try { raw = await response.text() }
+ catch (error) { const name = error instanceof Error ? error.name : 'unknown'; throw new GovernmentSourceError(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network', { name, phase:'body', headersMs, elapsedMs:Date.now()-t0, timeoutMs:GOV_TIMEOUT_MS }) }
+ const bodyMs = Date.now()-t0
+ if (raw.length > GOV_MAX_BYTES) throw new GovernmentSourceError('too_large', { chars:raw.length, limit:GOV_MAX_BYTES, headersMs, bodyMs })
+ let payload: unknown
+ try { payload = JSON.parse(raw.replace(/^\uFEFF/,'')) } catch { throw new GovernmentSourceError('invalid_json', { chars:raw.length, head:raw.slice(0,80), contentType:response.headers.get('Content-Type'), headersMs, bodyMs }) }
+ try { const records = governmentRecords(payload, category); console.info(JSON.stringify({ scope:'government-registry', event:'ok', category, rows:Array.isArray(payload)?payload.length:null, records:records.length, headersMs, bodyMs, totalMs:Date.now()-t0 })); return records }
+ catch (error) { throw new GovernmentSourceError('invalid_schema', { message:error instanceof Error ? error.message : 'unknown', rows:Array.isArray(payload)?payload.length:null, firstRowKeys:Array.isArray(payload)&&payload[0]&&typeof payload[0]==='object'?Object.keys(payload[0] as object).slice(0,30):null, headersMs, bodyMs }) }
+}
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'} })
 export async function resourceSearch(request: Request, fetcher: typeof fetch = fetch) {
  if (request.method !== 'GET') return json({error:'method_not_allowed'},405)
@@ -41,13 +66,10 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
  if (query.invalid || !query.category || query.q.length > 100 || [...url.searchParams.keys()].some(key => !['category','scope','countryCode','admin1','city','q'].includes(key))) return json({error:'invalid_query'},400)
  if (!governmentCategory(query.category)) return json({error:'category_not_available_from_government_data'},422)
  if (query.category !== 'sos' && query.category !== 'hospital' && query.category !== 'pet-boarding') return json({records:filterRecords(publicNoticeRecords(query.category),query)})
+ const started = Date.now()
  try {
   const registryCategory = query.category === 'sos' ? 'hospital' : query.category
-  const response = await fetcher(governmentSources[registryCategory].endpoint, { signal:AbortSignal.timeout(15000), redirect:'manual', headers:{Accept:'application/json'} })
-  if (!response.ok || Number(response.headers.get('Content-Length')) > 5000000) throw Error('government_unavailable')
-  const raw = await response.text()
-  if (raw.length > 5000000) throw Error('government_response_too_large')
-  const registry = governmentRecords(JSON.parse(raw.replace(/^\uFEFF/,'')),registryCategory)
+  const registry = await fetchGovernmentRegistry(registryCategory, fetcher)
   const candidates = query.category==='sos' ? publicNoticeRecords('sos').flatMap(notice=>{
    const current = registry.filter(row=>row.location.admin1===notice.location.admin1 && row.name['zh-TW']===notice.name['zh-TW'])
    if (current.length!==1) return []
@@ -55,7 +77,12 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
   }) : registry
   const records = filterRecords(candidates,query)
   return json({records})
- } catch { return json({error:'government_source_unavailable'},503) }
+ } catch (error) {
+  // Diagnosable failure: the stage is safe to expose; details go to the server log only (no user data is involved).
+  const stage = error instanceof GovernmentSourceError ? error.stage : 'unexpected'
+  console.error(JSON.stringify({ scope:'government-registry', event:'unavailable', category:query.category, stage, totalMs:Date.now()-started, ...(error instanceof GovernmentSourceError ? error.detail : { name:error instanceof Error ? error.name : typeof error, message:error instanceof Error ? error.message.slice(0,200) : undefined }) }))
+  return json({error:'government_source_unavailable',stage},503)
+ }
 }
 export const onRequest = ({request}:{request:Request}) => resourceSearch(request)
 
