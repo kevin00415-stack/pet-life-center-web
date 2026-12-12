@@ -4,3 +4,4 @@ dist-website/
 .env.*
 .wrangler/
 *.log
+dist-e2e-harness
