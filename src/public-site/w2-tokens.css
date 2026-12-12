@@ -1,24 +1,27 @@
-/* Website-only tokens: never change the existing App design tokens. */
+/* Website-only tokens: never change the existing App design tokens.
+   V1.3 brand palette (approved): page #F7F7FC, functional blocks #EAE7F6, primary #5148A5,
+   headings #292345, body #676278, warm accent #F8EBD9. Contrast (WCAG): body on page 5.47, body on block 4.80,
+   heading on block 12.15, white on primary 7.45, primary on block 6.12. */
 .w2-site {
-  --w2-white: #fdfdff;
-  --w2-ink: #202959;
-  --w2-muted: #4d5876;
-  --w2-primary: #3f4bc2;
-  --w2-primary-dark: #27338a;
-  --w2-lilac: #edf0ff;
-  --w2-cloud: #f5f7ff;
-  --w2-periwinkle: #dce4ff;
-  --w2-line: #dce2f5;
-  --w2-border: #a3afd9;
-  --w2-on-brand-muted: #f5f7ff;
-  --w2-gradient: linear-gradient(135deg, #3f4bc2, #3441b5);
-  --w2-wash: linear-gradient(115deg, var(--w2-cloud), var(--w2-lilac) 62%, var(--w2-white));
-  --w2-poster-sky: radial-gradient(ellipse at 96% 8%, #b2c4fb38, transparent 49%),
-    radial-gradient(ellipse at 3% 94%, #aa8be347, transparent 53%),
-    linear-gradient(125deg, var(--w2-primary-dark) 8%, #3441b5 55%, var(--w2-primary));
-  --w2-radius: 20px;
-  --w2-shadow: 0 4px 18px #20295912, 0 1px 4px #2029590a;
-  --w2-button-shadow: 0 5px 12px #27338a30;
+  --w2-white: #f7f7fc;          /* page background */
+  --w2-surface: #ffffff;        /* inputs and small raised chips only */
+  --w2-ink: #292345;            /* headings */
+  --w2-muted: #676278;          /* body / descriptions */
+  --w2-primary: #5148a5;        /* primary button */
+  --w2-primary-dark: #3f3785;   /* hover / pressed / focus ring */
+  --w2-lilac: #eae7f6;          /* functional blocks */
+  --w2-cloud: #f7f7fc;
+  --w2-periwinkle: #ddd8f0;     /* hover tint of a block */
+  --w2-warm: #f8ebd9;           /* warm accent */
+  --w2-line: #d9d4ec;
+  --w2-border: #8f89b5;         /* control borders (>=3:1 on page and white) */
+  --w2-on-brand-muted: #676278;
+  --w2-gradient: var(--w2-primary);
+  --w2-wash: linear-gradient(135deg, var(--w2-lilac), var(--w2-white) 85%);
+  --w2-poster-sky: radial-gradient(ellipse at 100% 0%, #f8ebd9a6, transparent 52%), linear-gradient(135deg, var(--w2-lilac), var(--w2-white) 92%);
+  --w2-radius: 24px;
+  --w2-shadow: 0 8px 28px #29234510, 0 1px 3px #2923450a;
+  --w2-button-shadow: 0 4px 14px #5148a530;
   --w2-font: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif;
   --w2-display: 'Noto Serif TC', 'PMingLiU', 'Times New Roman', serif;
   --w2-content: 1180px;

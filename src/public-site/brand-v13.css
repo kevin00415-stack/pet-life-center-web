@@ -1,0 +1,91 @@
+/* Guardian · Pet Life Center — V1.3 brand surface layer.
+   Loaded after the layout sheets. Palette tokens live in w2-tokens.css; this file only flips the formerly
+   dark-indigo surfaces (hero, footer, app preview) to the light, warm brand system and unifies cards,
+   buttons, icons and spacing. No layout structure, routes, copy or data wiring is changed here. */
+.w2-site { background: var(--w2-white); color: var(--w2-ink); }
+.w2-site h1, .w2-site h2, .w2-site h3 { color: var(--w2-ink); }
+.w2-site :is(a, button):focus-visible { outline: 3px solid var(--w2-primary); outline-offset: 3px; }
+
+/* Header: quiet, light, hairline separator */
+.w2-header { background: var(--w2-white); border-bottom: 1px solid var(--w2-line); }
+.w2-menu-toggle, .w2-nav.is-open { border-color: var(--w2-line); }
+.w2-nav a[aria-current=page] { color: var(--w2-primary); }
+.w2-language { color: var(--w2-ink); }
+
+/* Buttons: one primary, one quiet secondary, same height everywhere */
+.w2-button { background: var(--w2-primary); border-radius: 16px; min-height: 48px; font-weight: 650; box-shadow: var(--w2-button-shadow); }
+.w2-button:hover { background: var(--w2-primary-dark); }
+.w2-button--secondary { background: var(--w2-surface); color: var(--w2-primary) !important; border: 1px solid var(--w2-border); box-shadow: none; }
+.w2-button--secondary:hover { background: var(--w2-lilac); }
+
+/* Hero: light lilac wash with a warm corner; dark text, solid primary CTA */
+.w2-site :is(.w2-hero, .platform-hero--portrait) { color: var(--w2-ink); }
+.w2-site .w2-hero { background: var(--w2-poster-sky); }
+.w2-site .w2-hero :is(.w2-eyebrow, .w2-subtitle, .w2-lead, figcaption),
+.w2-site .platform-hero.platform-hero--portrait .platform-hero-copy > p:not(.w2-eyebrow) { color: var(--w2-muted); }
+.w2-site .platform-hero--portrait .w2-eyebrow, .w2-site .w2-hero .w2-eyebrow { color: var(--w2-primary); }
+.w2-site .platform-hero.platform-hero--portrait { background: var(--w2-poster-sky); border: 1px solid var(--w2-line); box-shadow: var(--w2-shadow); }
+.w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button { color: #fff !important; background: var(--w2-primary); box-shadow: var(--w2-button-shadow); }
+.w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button:hover { background: var(--w2-primary-dark); }
+.w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button--secondary { color: var(--w2-primary) !important; background: var(--w2-surface); border-color: var(--w2-border); box-shadow: none; }
+.w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button--secondary:hover { background: var(--w2-lilac); }
+.w2-site :is(.w2-hero, .platform-hero--portrait) :focus-visible { outline-color: var(--w2-primary); }
+.w2-site .w2-hero .w2-hero-links a:hover { color: var(--w2-primary); }
+.w2-site .platform-hero--portrait .platform-hero-visual { border: 0; border-radius: 22px; background: var(--w2-warm); box-shadow: 0 14px 34px #29234524; }
+.w2-hero-visual > p { color: var(--w2-muted); }
+
+/* Cards and functional blocks: soft radius, soft shadow, generous padding */
+.w2-service-card, .sc-workbench, .sc-shortcuts, .ad-card, .w2-download { box-shadow: var(--w2-shadow); }
+.w2-service-card { background: var(--w2-lilac); border-color: var(--w2-line); }
+.w2-service-card--online { background: var(--w2-white); border: 2px dashed var(--w2-border); }
+.w2-status { background: var(--w2-warm); color: var(--w2-ink); }
+.w2-soft-icon, .w2-future { background: var(--w2-warm); color: var(--w2-primary); }
+.w2-section { padding-top: clamp(36px, 6vw, 64px); }
+.w2-section h2, .w2-section-heading h2 { color: var(--w2-ink); letter-spacing: -.01em; }
+
+/* Search center */
+.w2-site .sc-home .sc-directory { background: var(--w2-lilac); border-color: var(--w2-line); box-shadow: var(--w2-shadow); }
+.w2-site .sc-panel { background: var(--w2-lilac); border-color: var(--w2-line); }
+.sc-workbench { background: var(--w2-surface); }
+.sc-shortcuts { background: var(--w2-white); }
+.w2-site .sc-form input, .w2-site .sc-form select { background: var(--w2-surface); border-color: var(--w2-border); border-radius: 14px; }
+.w2-site .sc-workbench .sc-country { background: var(--w2-warm); border-color: var(--w2-warm); color: var(--w2-ink); }
+.w2-site .sc-home .sc-popular a { background: var(--w2-surface); border: 1px solid var(--w2-line); border-radius: 16px; box-shadow: none; color: var(--w2-ink); }
+.w2-site .sc-home .sc-popular a:hover { background: var(--w2-lilac); border-color: var(--w2-border); color: var(--w2-ink); }
+/* One icon style for every category: 44px rounded tile, brand-primary glyph; tints alternate lilac / warm */
+.w2-site .sc-home .sc-popular a > span { background: var(--w2-lilac); color: var(--w2-primary); border-radius: 14px; }
+.w2-site .sc-home .sc-popular a:nth-child(4n+2) > span, .w2-site .sc-home .sc-popular a:nth-child(4n+3) > span { background: var(--w2-warm); }
+.w2-site .sc-home .sc-popular svg { color: var(--w2-primary); }
+
+/* Ads carousel */
+.ad-card { background: var(--w2-lilac); border-color: var(--w2-line); }
+.ad-card .ad-disclosure { background: var(--w2-warm); color: var(--w2-ink); }
+.ads-nav { background: var(--w2-surface); border-color: var(--w2-border); color: var(--w2-primary); }
+
+/* Guardian App introduction + real screenshot: light warm stage instead of a dark indigo block */
+.w2-site .platform-product.platform-product--preview { background: var(--w2-lilac); border-color: var(--w2-line); box-shadow: var(--w2-shadow); }
+.platform-product-visual { background: var(--w2-warm); }
+.platform-app-shot { background: var(--w2-ink); border-color: var(--w2-surface); box-shadow: 0 14px 30px #29234530; }
+.platform-product-visual figcaption { color: var(--w2-muted); }
+.w2-site .platform-product-visual :focus-visible { outline-color: var(--w2-primary); }
+.platform-app-dialog::backdrop { background: #292345b3; }
+.platform-product-brand { color: var(--w2-ink); }
+
+/* Footer: light functional block */
+.w2-footer { background: var(--w2-lilac); color: var(--w2-ink); border: 1px solid var(--w2-line); border-bottom: 0; }
+.w2-site .w2-footer .w2-brand em,
+.w2-site .w2-footer .platform-footer-groups a,
+.w2-site .w2-footer-bottom { color: var(--w2-muted); }
+.w2-site .w2-footer-message { color: var(--w2-primary); }
+.w2-site .w2-footer .platform-footer-groups h2 { color: var(--w2-ink); }
+.w2-site .w2-footer a:hover { color: var(--w2-primary); }
+.w2-site .w2-footer a:focus-visible { outline-color: var(--w2-primary); }
+.w2-footer-bottom { border-top-color: var(--w2-border); }
+
+/* Public sub-pages */
+.w2-page .w2-status, .w2-feature-grid > *, .w2-community-grid > * { border-radius: var(--w2-radius); }
+
+@media (prefers-reduced-motion: reduce) { .w2-button { transition: none; transform: none !important; } }
+
+/* The paw mark is a white glyph: give it a solid brand-primary tile (it used to sit on the dark indigo poster wash) */
+.w2-site .w2-brand-paw, .w2-site .guardian-final-logo { background: var(--w2-primary); border-color: var(--w2-primary); box-shadow: var(--w2-button-shadow); }
