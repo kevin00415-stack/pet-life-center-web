@@ -35,8 +35,8 @@ async function run(name) {
     out.status = Number.isInteger(res.status) && res.status >= 100 && res.status <= 599 ? res.status : 0; out.headersMs = Date.now() - t0
     out.contentType = typeOf(res.headers.get('content-type')); const cl = Number(res.headers.get('content-length')); out.contentLength = Number.isFinite(cl) ? cl : -1
     out.hasRedirectLocation = !!res.headers.get('location'); out.encoded = !!res.headers.get('content-encoding')
-    const raw = await res.text(); out.bodyMs = Date.now() - t0; out.chars = raw.length
-    out.prod = { timeoutMs: PROD_TIMEOUT, exceedsTimeout: out.bodyMs > PROD_TIMEOUT, exceedsMaxBytes: raw.length > PROD_MAX || cl > PROD_MAX, redirected: res.status >= 300 && res.status < 400, notOk: !res.ok }
+    const buf = Buffer.from(await res.arrayBuffer()); out.bodyMs = Date.now() - t0; out.bytes = buf.length; const raw = buf.toString('utf8'); out.chars = raw.length
+    out.prod = { timeoutMs: PROD_TIMEOUT, exceedsTimeout: out.bodyMs > PROD_TIMEOUT, exceedsMaxBytes: buf.length > PROD_MAX || cl > PROD_MAX, redirected: res.status >= 300 && res.status < 400, notOk: !res.ok }
     let data; try { data = JSON.parse(raw.replace(/^\uFEFF/, '')) } catch { out.json = 'invalid'; return out }
     out.json = Array.isArray(data) ? 'array' : 'other'; if (!Array.isArray(data)) return out
     out.rows = data.length
