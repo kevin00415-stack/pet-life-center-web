@@ -218,6 +218,10 @@ test('payment copy has locale parity and price level is not requested as payment
 import { resourceSearch, governmentRecords, publicNoticeRecords, permitDate, onRequest as registryRoute } from '../../functions/api/places/search'
 import { onRequest as retiredDetailRoute } from '../../functions/api/places/[placeId]'
 import { governmentSources } from './search-contract'
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
 const registryNow = new Date('2026-11-30T00:00:00Z')
 const vetRegistryRow = { '縣市':'台北市', '字號':'TEST-LICENSE', '執照類別':'獸醫師', '狀態':'開業', '機構名稱':'測試動物醫院', '機構地址':'臺北市測試路1號', '機構電話':'(02)00000000', '負責獸醫':'DO_NOT_PUBLISH' }
 const boardingRegistryRow = { ID:'TEST_ONLY', legaltype:'A010', legalname:'測試寄養', legaladdress:'臺北市測試路2號', busitem:'BC', state_flag:'N', validnum:'TEST-BOARDING-PERMIT', validdate:'2026/11/30 上午 12:00:00', own_name:'DO_NOT_PUBLISH', bos_name:'DO_NOT_PUBLISH' }

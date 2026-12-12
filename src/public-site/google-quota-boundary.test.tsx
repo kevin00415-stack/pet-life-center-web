@@ -3,6 +3,10 @@ import { billingMonth, GOOGLE_MONTHLY_HARD_CAP } from '../../functions/api/place
 import type { QuotaDb } from '../../functions/api/places/_quota'
 import { search } from '../../functions/api/places/_service'
 import type { Context } from '../../functions/api/places/_service'
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
 
 // Month boundary (America/Los_Angeles): 2026-12-01T08:00:00Z. Fake DB with per-query latency that advances the clock.
 function db(initial: Record<string, number>, latencyMs: number, opts: { failRelease?: boolean; failAfter?: number } = {}) {

@@ -2,6 +2,10 @@
 // Hard monthly cap = 4500 outgoing Google requests; warning at 3600. This is a cost *limiter*, not a
 // guarantee of zero charges: Google's free-usage terms/SKU pricing can change, other projects sharing the
 // key are not counted, and the counter only sees requests made by this code.
+// PHASE 1 KILL SWITCH (V1.2.4 round 2): paid Google Places requests are disabled in code, not only by config.
+// Neither PLACES_ENABLED nor an API key can turn this on. The counter below is kept for future research and its
+// month-boundary behaviour is NOT considered fully verified: re-enabling is blocked until that is independently proven.
+export const GOOGLE_PAID_REQUESTS_ENABLED: boolean = false
 export const GOOGLE_MONTHLY_HARD_CAP = 4500
 export const GOOGLE_MONTHLY_WARN_AT = 3600
 
@@ -29,6 +33,11 @@ export function userInitiated(request: Request) {
   return !/prefetch|prerender/.test(purpose)
 }
 
+// Log safety: fixed event codes, month keys, numbers and whitelisted classes only. Raw error messages and raw stored
+// values (which could carry anything a database or a tampered row returns) are never written.
+const SAFE_ERROR_CLASSES = new Set(['TimeoutError', 'AbortError', 'TypeError', 'RangeError', 'SyntaxError', 'Error'])
+const errorClassOf = (error: unknown) => (error instanceof Error && SAFE_ERROR_CLASSES.has(error.name) ? error.name : 'Other')
+const kindOf = (v: unknown) => v === null || v === undefined ? 'missing' : typeof v === 'number' ? (Number.isNaN(v) ? 'nan' : !Number.isInteger(v) ? 'non_integer' : v < 0 ? 'negative' : 'out_of_range') : 'non_number'
 const log = (level: 'warn' | 'error', event: string, data: Record<string, unknown>) =>
   console[level](JSON.stringify({ scope: 'google-places-quota', event, ...data }))
 
@@ -47,18 +56,18 @@ export async function reserveGoogleRequest(db: QuotaDb | undefined, now = new Da
       if (cur && Number.isSafeInteger(cur.count) && cur.count >= GOOGLE_MONTHLY_HARD_CAP && cur.count === GOOGLE_MONTHLY_HARD_CAP) {
         log('error', 'cap_reached', { month, cap: GOOGLE_MONTHLY_HARD_CAP }); return { ok: false, reason: 'cap_reached' }
       }
-      log('error', 'counter_anomaly', { month, stored: cur?.count ?? null }); return { ok: false, reason: 'counter_anomaly' }
+      log('error', 'counter_anomaly', { month, storedKind: kindOf(cur?.count) }); return { ok: false, reason: 'counter_anomaly' }
     }
     const count = row.count
     if (!Number.isSafeInteger(count) || count < 1 || count > GOOGLE_MONTHLY_HARD_CAP) {
-      log('error', 'counter_anomaly', { month, returned: String(count) }); return { ok: false, reason: 'counter_anomaly' }
+      log('error', 'counter_anomaly', { month, returnedKind: kindOf(count) }); return { ok: false, reason: 'counter_anomaly' }
     }
     const warned = count >= GOOGLE_MONTHLY_WARN_AT
     if (count === GOOGLE_MONTHLY_WARN_AT) log('warn', 'warn_threshold_reached', { month, count, warnAt: GOOGLE_MONTHLY_WARN_AT, cap: GOOGLE_MONTHLY_HARD_CAP })
     else if (warned && count % 100 === 0) log('warn', 'above_warn_threshold', { month, count, cap: GOOGLE_MONTHLY_HARD_CAP })
     return { ok: true, count, warned, month }
   } catch (error) {
-    log('error', 'counter_unavailable', { month, message: error instanceof Error ? error.message : 'unknown' })
+    log('error', 'counter_unavailable', { month, errorClass: errorClassOf(error) })
     return { ok: false, reason: 'counter_unavailable' }
   }
 }
@@ -75,7 +84,7 @@ export function inBoundaryBlackout(t: Date) { return billingMonth(new Date(t.get
 
 async function releaseReservation(db: QuotaDb, month: string) {
   try { await db.prepare('UPDATE google_api_usage SET count = count - 1 WHERE month = ? AND count > 0 RETURNING count').bind(month).first<{ count: number }>() }
-  catch (error) { log('error', 'release_failed', { month, message: error instanceof Error ? error.message : 'unknown' }) }
+  catch (error) { log('error', 'release_failed', { month, errorClass: errorClassOf(error) }) }
 }
 
 /** Reserve + dispatch with the month of the reservation guaranteed to equal the month of the send. */

@@ -4,7 +4,7 @@ import { categories, categoryIds, canonicalCategory, filterRecords, parseSearchQ
 import type { SearchCategory, SearchQuery } from '../../../src/public-site/search-contract'
 import { unverified24h, validPlaceId } from '../../../src/public-site/places-contract'
 import type { PlaceRecord, PaymentOptions } from '../../../src/public-site/places-contract'
-import { dispatchGoogleRequest, fieldMaskAllowed, QuotaRefused, userInitiated } from './_quota'
+import { GOOGLE_PAID_REQUESTS_ENABLED, dispatchGoogleRequest, fieldMaskAllowed, QuotaRefused, userInitiated } from './_quota'
 
 interface Statement {
   bind(...values: (string | number)[]): Statement
@@ -85,7 +85,7 @@ async function guard(context: Context): Promise<Response | null> {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405)
   const origin = request.headers.get('Origin')
   if ((origin && origin !== new URL(request.url).origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') return json({ error: 'forbidden' }, 403)
-  if (env.PLACES_ENABLED !== 'true' || !env.GOOGLE_PLACES_API_KEY || !env.PLACES_GUARD) return json({ error: 'source_unavailable' }, 503)
+  if (!GOOGLE_PAID_REQUESTS_ENABLED || env.PLACES_ENABLED !== 'true' || !env.GOOGLE_PLACES_API_KEY || !env.PLACES_GUARD) return json({ error: 'source_unavailable' }, 503)
   const ip = request.headers.get('CF-Connecting-IP')
   if (!ip) return json({ error: 'source_unavailable' }, 503)
   // Rotating digest, never raw IP or search text. Atomic shared counters, not isolate-local limits.
@@ -102,6 +102,7 @@ async function guard(context: Context): Promise<Response | null> {
 }
 export class GoogleBlocked extends Error { constructor(readonly reason: string) { super(reason) } }
 async function google(env: PlacesEnv, path: string, fields: string, body?: unknown, fetcher: typeof fetch = fetch) {
+  if (!GOOGLE_PAID_REQUESTS_ENABLED) throw new GoogleBlocked('paid_requests_disabled')
   // Every paid request passes here: field allowlist first, then the atomic monthly reservation. Fail closed.
   if (!fieldMaskAllowed(fields)) throw new GoogleBlocked('forbidden_field')
   let response: Response

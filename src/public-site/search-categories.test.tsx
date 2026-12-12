@@ -72,3 +72,7 @@ test('adoption copy has seven-locale key parity with English reserved-language f
  for(const c of Object.values(adoptionCopy)) expect(Object.keys(c)).toEqual(Object.keys(adoptionCopy['zh-TW']))
 })
 
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))

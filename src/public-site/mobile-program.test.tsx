@@ -5,6 +5,10 @@ import { SearchForm, SearchPage } from './SearchCenter'
 import { isParkPlace, normalizePlace, search, detail, LIST_FIELDS } from '../../functions/api/places/_service'
 import type { Context } from '../../functions/api/places/_service'
 import { businessInfoStatus, businessInfoBlockers } from './business-info'
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
 
 afterEach(()=>vi.unstubAllEnvs())
 const park = { id:'TEST_ONLY_PARK', displayName:{text:'合成公園測試'}, formattedAddress:'TEST ONLY', types:['dog_park','park'], location:{latitude:25,longitude:121}, addressComponents:[{shortText:'TW',types:['country']},{longText:'臺北市',types:['administrative_area_level_1']}] }
