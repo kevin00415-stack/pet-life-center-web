@@ -31,27 +31,38 @@ function km(a: readonly [number, number], b: readonly [number, number]) {
  return 12742 * Math.asin(Math.sqrt(h))
 }
 /** Candidate cities for a position, nearest first. Empty when the point is not in Taiwan's cities. */
-export function candidateRegions(lat: number, lng: number): string[] {
+export function candidateRegions(lat: number, lng: number, accuracyM = 0): string[] {
  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return []
  const ranked = regions.flatMap(region => { const c = centroids[region.id]; return c ? [{ id: region.id, d: Math.min(...c.map(a => km([lat, lng], a))) }] : [] }).sort((a, b) => a.d - b.d)
  const best = ranked[0]; if (!best) return []
  const inMainland = lat >= MAINLAND_BOX.minLat && lat <= MAINLAND_BOX.maxLat && lng >= MAINLAND_BOX.minLng && lng <= MAINLAND_BOX.maxLng
  const onIsland = ranked.some(r => ISLAND_KM[r.id] !== undefined && r.d <= ISLAND_KM[r.id])
  if (!inMainland && !onIsland) return []
- const limit = best.d * AMBIGUITY_RATIO + AMBIGUITY_EXTRA_KM
+ // The reported accuracy radius widens the uncertainty: anything the true position could be closer to is a candidate.
+ const limit = best.d * AMBIGUITY_RATIO + AMBIGUITY_EXTRA_KM + (Number.isFinite(accuracyM) && accuracyM > 0 ? accuracyM / 1000 : 0)
  return ranked.filter(r => r.d <= limit && (inMainland || ISLAND_KM[r.id] === undefined || r.d <= ISLAND_KM[r.id])).slice(0, 3).map(r => r.id)
 }
 /** Single best guess (kept for callers that only need one city); prefer candidateRegions near borders. */
 export function nearestRegion(lat: number, lng: number): string | null { return candidateRegions(lat, lng)[0] ?? null }
-export type LocateResult = { status: 'ready'; admin1: string } | { status: 'ambiguous'; candidates: string[] } | { status: 'denied' | 'unavailable' | 'timeout' | 'outside' }
-export interface GeolocationLike { getCurrentPosition(ok: (p: { coords: { latitude: number; longitude: number } }) => void, fail: (e: { code: number }) => void, options?: { enableHighAccuracy?: boolean; timeout?: number; maximumAge?: number }): void }
-/** One explicit, one-shot request (no continuous tracking, nothing persisted); low accuracy is enough for a city. */
+export type LocateResult = { status: 'suggest'; candidates: string[] } | { status: 'denied' | 'unavailable' | 'timeout' | 'outside' | 'unreliable' }
+/** Accuracy radius (metres) above which a fix is too coarse to suggest a city. */
+export const MAX_ACCURACY_M = 3000
+export const validAccuracy = (a: unknown): a is number => typeof a === 'number' && Number.isFinite(a) && a > 0 && a <= MAX_ACCURACY_M
+export interface GeolocationLike { getCurrentPosition(ok: (p: { coords: { latitude: number; longitude: number; accuracy?: number } }) => void, fail: (e: { code: number }) => void, options?: { enableHighAccuracy?: boolean; timeout?: number; maximumAge?: number }): void }
+/** One explicit, one-shot request (no continuous tracking, nothing persisted); low accuracy is enough for a city.
+ *  The result is only ever a SUGGESTION list: the caller must have the user pick/confirm a city; nothing is auto-applied.
+ *  A missing/invalid/too-coarse accuracy value means "unreliable" and no city is suggested at all. */
 export function locateOnce(geo: GeolocationLike | undefined | null): Promise<LocateResult> {
  return new Promise(resolve => {
   if (!geo) return resolve({ status: 'unavailable' })
   try {
    geo.getCurrentPosition(
-    p => { const c = candidateRegions(p.coords.latitude, p.coords.longitude); resolve(c.length === 0 ? { status: 'outside' } : c.length === 1 ? { status: 'ready', admin1: c[0] } : { status: 'ambiguous', candidates: c }) },
+    p => {
+     const { latitude, longitude, accuracy } = p.coords
+     if (!validAccuracy(accuracy)) return resolve({ status: 'unreliable' })
+     const c = candidateRegions(latitude, longitude, accuracy)
+     resolve(c.length === 0 ? { status: 'outside' } : { status: 'suggest', candidates: c })
+    },
     e => resolve({ status: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable' }),
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 })
   } catch { resolve({ status: 'unavailable' }) }
