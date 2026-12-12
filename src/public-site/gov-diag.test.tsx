@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { onRequestGet, variants } from '../../functions/api/diag/gov-source'
 
-const ask = (token: string | undefined, header?: string) => onRequestGet({ request: new Request('https://x.test/api/diag/gov-source?source=hospital', { headers: header ? { 'X-Diag-Token': header } : {} }), env: { GOV_DIAG_TOKEN: token } })
+const ask = (token: string | undefined, header?: string) => onRequestGet({ request: new Request('https://abc123.pet-life-center-web.pages.dev/api/diag/gov-source?source=hospital', { headers: header ? { 'X-Diag-Token': header } : {} }), env: { GOV_DIAG_TOKEN: token, GOV_DIAG_ALLOWED: 'true' } })
 describe('Cloudflare probe endpoint', () => {
   test('is a 404 unless the secret is configured AND presented', async () => {
     expect((await ask(undefined)).status).toBe(404); expect((await ask('s3cret')).status).toBe(404); expect((await ask('s3cret', 'wrong')).status).toBe(404)

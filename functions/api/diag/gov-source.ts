@@ -1,9 +1,16 @@
 // Cloudflare-runtime probe for the MOA open-data sources (V1.2.4 P0-01 phase 1).
-// DISABLED unless the secret GOV_DIAG_TOKEN is configured; answers 404 otherwise. Intended for preview deployments only.
+// Controlled-test tool, OFF everywhere by default. It answers 404 unless ALL of these hold:
+//   1. GOV_DIAG_ALLOWED === 'true'  (explicit opt-in var; "false" in wrangler for default and production)
+//   2. GOV_DIAG_TOKEN is configured and sent as X-Diag-Token (constant-time compare)
+//   3. the request host is a Pages *preview* host (<alias>.pet-life-center-web.pages.dev) — never the production
+//      host pet-life-center-web.pages.dev or a custom domain, so a mis-set variable/secret on production cannot expose it.
 // Fixed URLs only (no user-supplied target). Response contains numbers/flags/whitelisted codes - never upstream content.
 import { governmentSources } from '../../../src/public-site/search-contract'
 
-interface Env { GOV_DIAG_TOKEN?: string }
+interface Env { GOV_DIAG_TOKEN?: string; GOV_DIAG_ALLOWED?: string }
+const PREVIEW_HOST_SUFFIX = '.pet-life-center-web.pages.dev'
+export const isPreviewHost = (host: string) => { const h = host.toLowerCase(); return h.endsWith(PREVIEW_HOST_SUFFIX) && h.length > PREVIEW_HOST_SUFFIX.length && !h.startsWith('.') }
+function sameToken(a: string, b: string) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0 }
 const PROBE_TIMEOUT_MS = 25000
 type Variant = { id: string; init: (base: RequestInit) => RequestInit; note: string }
 // Each variant changes exactly one thing relative to the production request in search.ts.
@@ -34,8 +41,8 @@ async function probe(url: string, v: Variant) {
 }
 
 export const onRequestGet = async (context: { request: Request; env: Env }) => {
-  const token = context.env.GOV_DIAG_TOKEN
-  if (!token || context.request.headers.get('X-Diag-Token') !== token) return new Response('Not found', { status: 404 })
+  const token = context.env.GOV_DIAG_TOKEN, sent = context.request.headers.get('X-Diag-Token') ?? ''
+  if (context.env.GOV_DIAG_ALLOWED !== 'true' || !token || !sameToken(sent, token) || !isPreviewHost(new URL(context.request.url).hostname)) return new Response('Not found', { status: 404 })
   const cf = (context.request as Request & { cf?: { colo?: string; asn?: number; httpProtocol?: string } }).cf
   const want = new URL(context.request.url).searchParams.get('source')
   const results: unknown[] = []
