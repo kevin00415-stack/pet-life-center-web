@@ -11,23 +11,21 @@ Status: **proposal only. Nothing here is deployed.** Root cause is NOT yet confi
 | Source passes the 5 MB / 20,000-row limits, so size/row limits are not the cause | Codex |
 | Production code: one `AbortSignal.timeout(15000)` covers connect + headers + body; `redirect:'manual'`; default Workers User-Agent | `functions/api/places/search.ts` |
 
-## What is still unknown (the probe answers it)
+## What is still unknown
 The only signal so far is "15 s elapsed on Cloudflare, 0.6–2.2 s elsewhere". It cannot yet distinguish:
-1. **Connect/TLS never completes** from Cloudflare egress (IP-range filtering or routing) → `phase=headers`, `headersMs` absent.
-2. **Headers arrive, body stalls** (compression/chunking behaviour) → `phase=body`.
-3. **User-Agent / header based throttling** of `Cloudflare-Workers` → variant D succeeds, A fails.
-4. **Redirect/protocol behaviour** only seen from some regions → variant B differs.
-The production log already records `phase`, `headersMs`, `bodyMs` (see `fetchGovernmentRegistry`). The preview log for the Codex CF-Ray would settle 1 vs 2 immediately.
+1. **Connect/TLS never completes** from Cloudflare egress (IP-range filtering or routing) → log `phase=headers`, no `headersMs`.
+2. **Headers arrive, body stalls** (compression/chunking behaviour) → log `phase=body`.
+3. **Header-based throttling** of the default Workers User-Agent.
+4. **Redirect/protocol behaviour** seen only from some regions.
+The production code already logs `phase`, `headersMs`, `bodyMs`, `status` (whitelisted fields only; see `fetchGovernmentRegistry`). The Cloudflare Functions log for Codex's CF-Ray settles 1 vs 2. `scripts/diagnose-gov-source.mjs` (strict arguments, numbers/flags only) covers the ordinary-network side.
 
-## Phase 1 tooling added (preview only, off by default)
-`GET /api/diag/gov-source[?source=hospital|pet-boarding]` — returns 404 unless the secret `GOV_DIAG_TOKEN` is set **and** sent as `X-Diag-Token`. It runs six one-change-at-a-time variants (A production, B follow redirects, C no Accept, D browser UA, E Cloudflare edge cache, F identity encoding), 25 s each, and reports only: status, `headersMs`, `bodyMs`, bytes, row count, `colo`, error class, phase. It never returns upstream content/headers/URLs. To run (Codex, preview deployment only): set `GOV_DIAG_TOKEN` as a preview secret, `curl -H "X-Diag-Token: …" https://<preview>/api/diag/gov-source`, then delete the secret.
+The temporary Cloudflare probe endpoint that earlier rounds proposed was **removed from the code base** (round 4). If a Cloudflare-side experiment is still needed, it must be a separately reviewed, time-boxed change, not a standing route.
 
-Decision table:
-| Result | Minimal fix |
+Hypothesis → minimal fix (to be applied only when a Cloudflare log confirms it):
+| Evidence | Minimal fix |
 |---|---|
-| A fails at headers, D/C/F succeed | send the successful header set (not a longer timeout) |
-| A fails, E succeeds (edge cache fetch works) | use `cf.cacheTtl` fetch; also gives speed |
-| A fails at body, F succeeds | request identity encoding |
+| headers phase never completes, other networks fine | try the header set that works from an ordinary network; do not just raise the timeout |
+| body phase stalls | request identity encoding / stream with a bounded read |
 | everything fails from Cloudflare, works elsewhere | Cloudflare egress cannot reach the source → sync design below |
 
 ## Fallback design if Cloudflare cannot reach the source: scheduled sync
@@ -42,4 +40,4 @@ Do not implement before the table above says it is necessary.
 - **Out of scope until approved:** R2 bucket creation, workflow, secrets, any deploy.
 
 ## Rollback
-Everything above is additive: remove `functions/api/diag/gov-source.ts` and this document. The endpoint is inert (404) without the secret.
+Everything above is a proposal document only; nothing is deployed.

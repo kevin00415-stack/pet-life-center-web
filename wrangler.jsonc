@@ -6,7 +6,6 @@
     "ADS_ENV": "preview",
     "ADS_PREVIEW_WRITE_ENABLED": "true",
     "PLACES_ENABLED": "false",
-    "GOV_DIAG_ALLOWED": "false",
     "PROVIDER_WRITES_ENABLED": "true",
     "VITE_PUBLIC_SEARCH_ENABLED": "true"
   },
@@ -45,7 +44,6 @@
       },
       "vars": {
         "PLACES_ENABLED": "false",
-        "GOV_DIAG_ALLOWED": "false",
         "VITE_PUBLIC_SEARCH_ENABLED": "true"
       },
       "d1_databases": [
