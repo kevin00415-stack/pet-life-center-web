@@ -2,7 +2,7 @@
 
 Status: **specification only.** No code, no workflow, no secrets, no bucket and no deployment exist for this. Implementation needs written approval after the open items in §9 are answered. Nothing here claims the Cloudflare timeout root cause is known (see `GOV_DATA_SYNC_DESIGN.md`).
 
-**Gate status: BLOCKED.** No GitHub Actions runner has yet downloaded both government sources; local or sandbox success does not count (see §13). The status stays BLOCKED until §13 evidence exists. Revision 2 (final) fixes: rollback (§11), expiry rules (§7), permissions/credentials/cost caps/upload/rollback flow (§12), runner verification plan (§13).
+**Gate status: BLOCKED.** No GitHub Actions runner has yet downloaded both government sources; local or sandbox success does not count (see §13). The status stays BLOCKED until §13 evidence exists. Revision 3 adds: immutable versioned snapshots + ETag-conditional manifest, USD 5 as a budget alert only, R2 access cost guards (§11, §12.4). Runner probe results are recorded in §13.1. Revision 2 fixes: rollback (§11), expiry rules (§7), permissions/credentials/cost caps/upload/rollback flow (§12), runner verification plan (§13).
 
 ## 1. Purpose and trigger
 Replace the per-request live download of two MOA datasets with a periodically refreshed snapshot **only if** Cloudflare Functions logs prove Cloudflare cannot reach `data.moa.gov.tw` reliably (hypothesis table in the design doc). If a minimal outbound fix works, this spec is not implemented.
@@ -54,7 +54,7 @@ Direction for this revision: **A (GitHub Actions + R2)**, and only if §13 passe
 - GitHub Actions: one short daily run, within free minutes for a public repository.
 - R2 (if A): storage and operations far below the free tier; egress to Workers is free. D1/KV not required.
 - No paid Google API, no new paid service. Confirm current free-tier limits at approval time.
-- Hard cost caps are defined in §12.4.
+- Cost protection (budget alerts, not hard caps) is defined in §12.4.
 
 ## 9. Open items required before approval
 1. Cloudflare Functions log evidence for the CF-Ray of Codex's failing preview request (`phase`, `headersMs`, `bodyMs`).
@@ -68,39 +68,46 @@ Direction for this revision: **A (GitHub Actions + R2)**, and only if §13 passe
 Parser parity with production; row-drop rejection; atomic swap + rollback; stale-state transitions; read-time expiry using a fixed clock across the Asia/Taipei midnight; log-injection tests; proof the snapshot reader never calls the upstream during a search.
 
 ## 11. Rollback
-Rollback only ever switches to a **previously validated** snapshot. It never re-enables live government downloads.
-1. Each source has exactly two retained objects: `current` and `previous`, both fully validated (§6) when written, plus a `manifest.json` recording `{current, previous, sha256, syncedAt, rowsKept}`.
-2. **Manual rollback:** repoint the manifest so `current` ← the old `previous` (and keep the bad one as `rejected` for inspection). Sha256 of the target is re-checked before the pointer moves; a mismatch aborts the rollback.
-3. **Automatic rollback at read time:** if `current` is missing, fails its sha256/schema check or is older than 7 days, the reader tries `previous` once, applying the same age rules (§7). A `previous` older than 7 days is also unusable.
-4. **Both unusable → controlled 503:** the API answers `503` with the fixed code `government_source_unavailable`, stage `snapshot_unavailable`, no upstream content and no raw errors. It does **not** fetch from the government source and does not invent results.
-5. Removing the feature entirely (deleting workflow/objects) is a separate decision and leaves the site returning the controlled 503 for government-registry categories, not a live download.
+Rollback only ever switches to a **previously validated, immutable** snapshot version. It never re-enables live government downloads.
+1. Snapshot files are **immutable, versioned and write-once**: `gov/<source>/v<UTC timestamp>-<sha256 first 12>.json.gz`. A validated file is never overwritten, renamed or edited; a new sync always writes a *new* key. Uploads use a conditional create (`If-None-Match: *`) so an existing version can never be replaced (R2 support for conditional PutObject must be confirmed in the implementation phase; if unsupported, existence is checked with HEAD before write and the key still contains the content hash).
+2. `manifest.json` lists the retained versions per source (`current`, `previous`, older validated versions, each with sha256, bytes, `rowsKept`, `syncedAt`). It is the **only** mutable object and is updated with **ETag compare-and-swap** (`If-Match: <ETag read at the start of the run>`). A 412/precondition failure means another writer changed it: the run aborts without writing, re-reads, and at most retries once.
+3. **Manual rollback:** write a manifest revision (same ETag CAS) whose `current` points to an older validated version. The target's sha256 is re-checked first; mismatch aborts. Nothing is copied or deleted, so rollback is itself reversible.
+4. **Automatic rollback at read time:** if the manifest's `current` is missing, fails its sha256/schema check, or is older than 7 days, the reader tries the manifest's `previous` once, applying the same age rules (§7). A `previous` older than 7 days is unusable too.
+5. **Both unusable → controlled 503:** fixed code `government_source_unavailable`, stage `snapshot_unavailable`; no upstream content, no raw errors, and **no** request-time download from the government source.
+6. Retention: keep the last 7 validated versions plus anything the manifest references; older unreferenced versions may be deleted only after the new manifest is committed. Deleting the feature entirely is a separate decision and leaves the controlled 503.
 
-## 12. GitHub Actions + R2: permissions, credentials, cost caps, upload and rollback flow
+## 12. GitHub Actions + R2: permissions, credentials, cost protection, upload and rollback flow
 ### 12.1 GitHub permissions
-- Workflow `permissions: contents: read` only (no write, no `id-token`, no packages). Third-party actions pinned by full commit SHA; prefer `actions/checkout` and `actions/setup-node` only.
+- Workflow `permissions: contents: read` only (no write, no `id-token`, no packages). Third-party actions pinned by full commit SHA.
 - Scheduled runs execute from the default branch, so the production sync workflow needs a separate approved merge; this revision does not touch `main`.
-- Secrets live in a dedicated GitHub **environment** (`gov-sync`) restricted to the default branch. They are never available to pull-request or verification-branch runs.
+- Secrets live in a dedicated GitHub **environment** (`gov-sync`) restricted to the default branch; never exposed to pull-request or verification-branch runs.
 ### 12.2 Credentials (none created or added in this revision)
 | Item | Scope | Where |
 |---|---|---|
-| R2 API token | Object Read & Write, **one bucket only** (`gov-snapshots`); no account-wide or other-service permission; no TTL-less admin token | GitHub environment secret |
+| R2 API token | Object Read & Write on **one bucket only** (`gov-snapshots`); no account-wide or other-service permission | GitHub environment secret |
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, access key id/secret | as above | GitHub environment secrets |
-| Worker read access | R2 **binding** on the Pages project (read path only); no secret needed | `wrangler.jsonc` binding |
-- Never printed: workflow logs use fixed codes and numbers only (same rules as `safeDetail`); `set +x`, no `env` dumps, secrets masked. Token rotation at least every 90 days; revoke immediately on any suspected log leak.
-- No credential is added to the repository, to preview or to production by this specification.
+| Site read access | R2 **binding** on the Pages project, used read-only by code (`get`, no `put`/`delete`/`list`); no secret | `wrangler.jsonc` binding |
+- Logs print fixed codes and numbers only; secrets masked; no `env` dumps. Rotate the token at least every 90 days; revoke on any suspected leak. No credential is added anywhere by this specification.
 ### 12.3 Upload flow (future implementation)
-1. Run the already-hardened fetch (bounded timeout, 5 MB / 20,000-row caps) on the runner for each source.
-2. Parse with the production parser; apply §6 validation (schema, rows ≠ 0, ≤ 30 % drop vs `current`).
-3. Upload to `gov/<source>/candidate-<UTC timestamp>.json.gz`; read it back and verify sha256.
-4. Only then: copy `current` → `previous`, candidate → `current`, then update `manifest.json` last (the manifest write is the commit point; a crash before it leaves the old state intact).
-5. Delete candidates older than 7 days. Any failed step stops the run before the manifest write.
-### 12.4 Cost upper bounds (must be re-confirmed against current published pricing before approval)
-- Total new spend cap: **USD 0 expected; hard ceiling USD 5 / month**. Reaching it requires disabling the workflow and alerting the owner; no automatic scale-up.
-- R2: stored data ≈ 2–3 MB per source set (current + previous + ≤ 7 candidates) — a tiny fraction of the free tier; operations ≈ dozens per day. Set a Cloudflare billing/usage notification at 10 % of the free tier.
-- GitHub Actions: ~1–3 runner-minutes per day (≈ 90 min/month). Free for public repositories; for a private repository it must stay under the plan's included minutes — confirm repository visibility and plan first.
-- Retries: at most 2 per run, no tight loops; no paid Google API.
+1. Fetch each source (bounded timeout, 5 MB / 20,000-row caps) — gated by §13.
+2. Parse with the production parser; §6 validation (schema, rows ≠ 0, ≤ 30 % drop vs the manifest's `current`).
+3. Write the new immutable version with a conditional create; read it back and verify sha256.
+4. Read `manifest.json` (note ETag), build the new manifest (`previous` ← old `current`, `current` ← new version), write it with `If-Match: <ETag>`. This single write is the commit point; a crash before it leaves the old state untouched, and the old valid snapshot is **never overwritten first**.
+5. Prune per §11.6 only after step 4 succeeded.
+### 12.4 Cost protection (budget alert, NOT a hard cap)
+- **USD 5 / month is a budget alert threshold only.** Neither R2 nor GitHub Actions is configured here with a hard spending limit, and this specification does **not** claim that one exists. Reaching the threshold triggers the owner to disable the workflow and review.
+- Published R2 free tier (to be re-confirmed at approval): 10 GB-month storage, 1 M Class A, 10 M Class B operations per month, free egress; beyond that billing continues (Class B about USD 0.36 per million, Class A about USD 4.50 per million, storage about USD 0.015 per GB-month). Because there is no automatic stop, unbounded reads are the exposure.
+- **Expected usage:** a few MB of storage, tens of Class A operations per day (sync), Class B only from site reads. Worst plausible sync usage is orders of magnitude below the free tier.
+- **Site-side R2 access guards (required in the implementation):**
+  1. Bucket stays **private**: no public `r2.dev` URL, no public custom domain; the only reader is the Pages Function through the binding.
+  2. The Function reads `manifest.json` and the current version **at most once per isolate per 60 s** (in-memory cache) and also uses the Cache API for the parsed snapshot, so Class B operations scale with isolates and minutes, not with visitor requests.
+  3. Read-only code path: no `put`/`delete`/`list` in site code; the token is never present on the site.
+  4. Existing request validation/rate limiting stays in front of the snapshot read; a failed read returns the controlled 503 and is not retried in a loop.
+  5. Monitoring: Cloudflare R2 usage notification at 10 % of each free-tier metric and a billing notification; weekly check of R2 metrics during the first month.
+- **Account quota/plan to confirm before approval (unverified):** which Cloudflare plan the account is on (a plan with a payment method can bill overages, whereas the Free plan limits requests), whether R2 can be enabled without a payment method on file, and Pages Functions daily request limits. If a hard stop cannot be obtained, the approval record must say so explicitly.
+- GitHub Actions: this repository is public, so standard Linux runner minutes are free; if it ever becomes private, recompute against the plan's included minutes.
 ### 12.5 Rollback flow
-As §11; additionally a `workflow_dispatch` "rollback" job (default-branch only, environment-protected) that performs the manifest repoint with the sha256 check.
+As §11; additionally a default-branch, environment-protected `workflow_dispatch` "rollback" job performs the manifest CAS update with the sha256 check.
 
 ## 13. Runner verification plan (minimum; NOT executed — status BLOCKED)
 **Question to answer first:** can a real GitHub Actions runner download both government sources? Local, sandbox, or Cloudflare results are not evidence.
@@ -110,3 +117,10 @@ As §11; additionally a `workflow_dispatch` "rollback" job (default-branch only,
 - **Pass criteria:** every run, for both sources: HTTP 200, valid JSON, byte size and row count within ±30 % of Codex's measurements (hospital 728,411 B / 2,078 rows; pet-boarding 3,055,235 B / 6,001 rows), completes within 30 s.
 - **Fail/BLOCKED:** any non-200, timeout, redirect to another host, schema failure, or inconsistent results → Option A is not viable; report the failure codes, keep BLOCKED, and revisit Option B/C only with new evidence.
 - **Approval needed:** pushing the probe workflow is a separate step the owner must authorise; nothing was pushed, created or run in this revision. Remove the probe after use.
+
+### 13.1 Probe results (real GitHub Actions runs, standard `ubuntu-latest` runner; updated as runs complete)
+| # | Run ID | URL | UTC / Taipei start | Result |
+|---|---|---|---|---|
+| 1 | 48952759313 | https://github.com/kevin00415-stack/pet-life-center-web/actions/runs/48952759313 | 2026-12-12 ≈08:2x UTC / ≈16:2x | FAIL — both sources `TypeError` (fetch failed); no HTTP response, no bytes/rows |
+| 2 | 48952860954 | https://github.com/kevin00415-stack/pet-life-center-web/actions/runs/48952860954 | 2026-12-12 08:33:26 UTC / 16:33:26 | FAIL — Node fetch fails after 10.5 s for both; `curl` exit 28: DNS OK (1 address, 0.25–0.44 s) but **TCP connect never completes** (`connect_s=0`, 30 s timeout), so no TLS and no HTTP; `openssl s_client` got no certificate |
+**Analysis (hypothesis, not proven):** the runner resolves `data.moa.gov.tw` but cannot open a TCP connection to port 443, i.e. the failure is below TLS/HTTP. That points to the source (or its network) dropping/blocking traffic from GitHub-hosted runner address ranges (e.g. geo/IP filtering), not a parser, certificate or size problem. The same mechanism could also explain the Cloudflare preview timeouts, but that is **unconfirmed**: Cloudflare egress was not measured here. Machines in Taiwan (Codex, the owner's Mac) succeeded. Two failures with the same signature do not make Option A impossible — they show the *default* runner cannot reach the source; remaining checks: later runs on a second calendar day (the block may be intermittent or time-dependent), port 80 reachability, and whether a runner with a Taiwan-region egress is acceptable (self-hosted runner = new infrastructure and cost, needs separate approval). Status stays **BLOCKED**.
