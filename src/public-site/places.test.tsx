@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { search,detail,resolveCity,normalizePlace,LIST_FIELDS,SOS_LIST_FIELDS,DETAIL_FIELDS } from '../../functions/api/places/_service'
 import type { Context } from '../../functions/api/places/_service'
 import { isCurrent24hVerification,unverified24h,parsePlaceRoute,placesCopy } from './places-contract'
-import { productionProvider,emptyQuery,navigationLinks } from './search-contract'
+import { productionProvider,emptyQuery } from './search-contract'
 import { ResultCard, SearchPage, SearchResults } from './SearchCenter'
 import { PlaceDetails, PlaceWebsite, PlacePayments } from './PlaceDetails'
 test.each(['zh-TW','en-US'] as const)('website missing, HTTP, HTTPS and unsafe states: %s',locale=>{
@@ -359,7 +359,20 @@ test.each(['zh-TW','en-US'] as const)('%s all fourteen public categories render 
  for(const row of samples){
   const html=renderToStaticMarkup(<ResultCard row={row} locale={locale}/>)
   expect(html.match(/<dt>/g)).toHaveLength(2);expect(html).toContain('<dt>'+searchCopy[locale].phone+'</dt>');expect(html).toContain('<dt>'+searchCopy[locale].address+'</dt>')
-  expect(html.match(/target="_blank"/g)).toHaveLength(navigationLinks(row,locale)?3:1);expect(html).toContain('>'+searchCopy[locale].source+'</a>') // source + 2 free direction links when an address exists (V1.2.4 P1-02)
+  const i=samples.indexOf(row)
+  // Fixed expectations (independent of navigationLinks): every sample has a name and either a street address or a city,
+  // so each card has exactly 3 external links = 1 source + Google Maps + Apple Maps. Samples 7,8,11,13 have no street address
+  // (transport / restaurant / photography / park) and must be labelled as an approximate map SEARCH, never as directions.
+  expect(html.match(/target="_blank"/g)).toHaveLength(3);expect(html).toContain('>'+searchCopy[locale].source+'</a>')
+  const approximateLabel=locale==='zh-TW'?'地圖搜尋（位置僅供參考）':'Map search (approximate location)', directionsLabel=locale==='zh-TW'?'導航':'Directions'
+  const googleLabel=locale==='zh-TW'?'Google 地圖':'Google Maps', appleLabel=locale==='zh-TW'?'Apple 地圖':'Apple Maps'
+  const approximate=[7,8,11,13].includes(i)
+  expect(html.match(new RegExp((approximate?approximateLabel:directionsLabel).replace(/[()]/g,'\\$&')+' · ('+googleLabel+'|'+appleLabel+')</a>','g'))).toHaveLength(2)
+  expect(html.includes(approximateLabel)).toBe(approximate)
+  expect(html.match(/https:\/\/www\.google\.com\/maps\//g)).toHaveLength(1);expect(html.match(/https:\/\/maps\.apple\.com\//g)).toHaveLength(1)
+  expect(html.includes('/maps/search/?api=1')).toBe(approximate);expect(html.includes('/maps/dir/?api=1')).toBe(!approximate)
+  if(i===0)expect(html).toContain('https://www.google.com/maps/dir/?api=1&amp;destination=%E8%87%BA%E5%8C%97%E5%B8%82%E6%B8%AC%E8%A9%A6%E8%B7%AF1%E8%99%9F')
+  if(i===8)expect(html).toContain('https://www.google.com/maps/search/?api=1&amp;query=%E6%9C%88%E5%85%89%E8%B3%9E%E8%8C%B6%E6%95%85%E4%BA%8B%E9%A4%A8%20%E8%87%BA%E5%8C%97%E5%B8%82%E6%96%87%E5%B1%B1%E5%8D%80')
   expect(html).not.toContain('w2-actions')
  }
  const unsafe={...samples[0],source:{...samples[0].source,url:'javascript:alert(1)'}}
