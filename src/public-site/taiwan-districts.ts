@@ -29,3 +29,6 @@ export const taiwanDistricts: Readonly<Record<string, readonly string[]>> = {
   '金門縣': ['金城鎮','金湖鎮','金沙鎮','金寧鄉','烈嶼鄉','烏坵鄉'],
   '連江縣': ['南竿鄉','北竿鄉','莒光鄉','東引鄉'],
 }
+
+/** The district survives only while the city is unchanged. Used by the city dropdown AND the GPS-suggested city buttons. */
+export const districtAfterCityChange = (previousCity: string, nextCity: string, district: string) => (previousCity === nextCity ? district : '')

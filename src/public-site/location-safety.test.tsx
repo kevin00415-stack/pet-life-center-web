@@ -34,7 +34,7 @@ describe('P1 location safety (round 2)', () => {
     const src = fs.readFileSync('src/public-site/SearchCenter.tsx', 'utf8')
     const body = src.slice(src.indexOf('const locate=async()'), src.indexOf('}', src.indexOf('setLocState(r.status)')))
     expect(body).toContain('locateOnce('); expect(body).not.toContain('setAdmin1')
-    expect(src).toMatch(/onClick=\{\(\)=>setAdmin1\(id\)\}/)
+    expect(src).toMatch(/onClick=\{\(\)=>\{ setDistrict\(d=>districtAfterCityChange\(admin1,id,d\)\); setAdmin1\(id\) \}\}/) // V1.3.2 fix: still click-only, now also clears a stale district
   })
   test.each(['zh-TW', 'en-US'] as const)('initial form: manual select present, no suggestion buttons, nothing located on render (%s)', locale => {
     const html = renderToStaticMarkup(<SearchForm locale={locale} />)

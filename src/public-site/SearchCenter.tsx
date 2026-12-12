@@ -4,8 +4,8 @@ import { GovernmentAttribution } from './GoogleMapsAttribution'
 import { governmentCategory } from './search-contract'
 import { useEffect, useRef, useState, useId } from 'react'
 import { SearchMap, plottable, mapCopy } from './SearchMap'
-import { taiwanDistricts } from './taiwan-districts'
-import { readSearchState, writeSearchState } from './search-state'
+import { taiwanDistricts, districtAfterCityChange } from './taiwan-districts'
+import { readSearchState, writeSearchState, searchStateKey } from './search-state'
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { FirstAidKitIcon } from '@phosphor-icons/react/dist/csr/FirstAidKit'
 import { HospitalIcon } from '@phosphor-icons/react/dist/csr/Hospital'
@@ -56,9 +56,9 @@ export function SearchForm({ locale, initial = emptyQuery, compact = false }: { 
   <p className="sc-hint sc-country">{locale==='zh-TW'?'搜尋範圍：台灣':'Search coverage: Taiwan'}</p>
   <input type="hidden" name="scope" value={scope}/>
   {admin1 && <input type="hidden" name="admin1" value={admin1}/>}
-  <label>{c.city} {locale==='zh-TW'?(category==='sos'?'（必填）':'（可選全台）'):(category==='sos'?'(required)':'(all Taiwan available)')}<select required={category==='sos'} aria-invalid={cityMissing} aria-describedby={cityMissing ? validationId : undefined} value={admin1} onChange={event=>{setAdmin1(event.target.value);setDistrict('')}}><option value="" disabled={category==='sos'}>{category==='sos'?c.allCities:c.countrySearch}</option>{admin1 && !regions.some(r=>r.id===admin1) && <option value={admin1}>{admin1}</option>}{regions.map(region=><option key={region.id} value={region.id}>{region.name[locale]}</option>)}</select></label>
+  <label>{c.city} {locale==='zh-TW'?(category==='sos'?'（必填）':'（可選全台）'):(category==='sos'?'(required)':'(all Taiwan available)')}<select required={category==='sos'} aria-invalid={cityMissing} aria-describedby={cityMissing ? validationId : undefined} value={admin1} onChange={event=>{setDistrict(d=>districtAfterCityChange(admin1,event.target.value,d));setAdmin1(event.target.value)}}><option value="" disabled={category==='sos'}>{category==='sos'?c.allCities:c.countrySearch}</option>{admin1 && !regions.some(r=>r.id===admin1) && <option value={admin1}>{admin1}</option>}{regions.map(region=><option key={region.id} value={region.id}>{region.name[locale]}</option>)}</select></label>
   {admin1 && taiwanDistricts[admin1] && <label className="sc-district">{locale==='zh-TW'?'行政區（選填）':'District (optional)'}<select name="district" value={district} aria-invalid={districtBad} onChange={event=>setDistrict(event.target.value)}><option value="">{locale==='zh-TW'?'全部行政區':'All districts'}</option>{taiwanDistricts[admin1].map(name=><option key={name} value={name}>{name}</option>)}</select><small className="sc-hint">{locale==='zh-TW'?'依地址文字比對；地址未寫明行政區的紀錄不會出現在結果中。':'Matched against address text; records whose address does not name the district will not appear.'}</small></label>}
-  <div className="sc-locate"><button type="button" className="w2-button sc-locate-button" onClick={locate} disabled={locState==='locating'}>{locState==='locating'?c.locating:c.useMyLocation}</button><p className="sc-hint">{c.locationNote}</p>{locState!=='idle'&&locState!=='locating'&&<p className="sc-hint" role="status">{locState==='suggest'?c.locationSuggest:locState==='unreliable'?c.locationUnreliable:locState==='denied'?c.locationDenied:locState==='outside'?c.locationOutside:c.locationUnavailable}</p>}{locState==='suggest'&&<span className="sc-locate-choices">{candidates.map(id=><button type="button" className="w2-button sc-locate-choice" key={id} aria-pressed={admin1===id} onClick={()=>setAdmin1(id)}>{regions.find(r=>r.id===id)?.name[locale]??id}</button>)}</span>}</div>
+  <div className="sc-locate"><button type="button" className="w2-button sc-locate-button" onClick={locate} disabled={locState==='locating'}>{locState==='locating'?c.locating:c.useMyLocation}</button><p className="sc-hint">{c.locationNote}</p>{locState!=='idle'&&locState!=='locating'&&<p className="sc-hint" role="status">{locState==='suggest'?c.locationSuggest:locState==='unreliable'?c.locationUnreliable:locState==='denied'?c.locationDenied:locState==='outside'?c.locationOutside:c.locationUnavailable}</p>}{locState==='suggest'&&<span className="sc-locate-choices">{candidates.map(id=><button type="button" className="w2-button sc-locate-choice" key={id} aria-pressed={admin1===id} onClick={()=>{ setDistrict(d=>districtAfterCityChange(admin1,id,d)); setAdmin1(id) }}>{regions.find(r=>r.id===id)?.name[locale]??id}</button>)}</span>}</div>
   <label className="sc-keyword">{c.keyword} {locale==='zh-TW'?'（選填）':'(optional)'}<input type="search" name="q" maxLength={100} defaultValue={initial.q} placeholder={c.placeholder}/></label>
   <button className="w2-button sc-submit" type="submit" disabled={!canSubmit} aria-describedby={!canSubmit ? validationId : undefined}><MagnifyingGlassIcon size={20} aria-hidden="true"/>{c.submit}</button>
   {!category && <p id={validationId} className="sc-hint" role="status">{c.allCategories}</p>}
@@ -153,12 +153,12 @@ export function SearchPage({ locale, search, provider = productionProvider }: {l
  const unsupported=provider===productionProvider && !!query.category && !governmentCategory(query.category)
  const [state,setState]=useState<SearchState>({status:'loading',records:[]})
  const [attempt,setAttempt]=useState(0)
- const stateKey='pl-search-state:'+search
- const saved=readSearchState(stateKey)
+ const stateKey=searchStateKey(search)
+ const saved=stateKey?readSearchState(stateKey):null
  const [selectedId,setSelectedId]=useState<string|null>(saved?.selectedId??null)
  const [mapExpanded,setMapExpanded]=useState(false)
  const mapRef=useRef<HTMLDivElement>(null)
- const persist=(patch:{selectedId?:string|null;scrollY?:number})=>writeSearchState(stateKey,{selectedId:patch.selectedId!==undefined?patch.selectedId:selectedId,scrollY:patch.scrollY??window.scrollY})
+ const persist=(patch:{selectedId?:string|null;scrollY?:number})=>stateKey&&writeSearchState(stateKey,{selectedId:patch.selectedId!==undefined?patch.selectedId:selectedId,scrollY:patch.scrollY??window.scrollY})
  // Returning from a detail page (or full screen) keeps the search state: same URL query, selected result and scroll position.
  useEffect(()=>{ if(saved?.scrollY && state.status==='ready') window.scrollTo(0,saved.scrollY) },[state.status])
  useEffect(()=>{ let t:number; const onScroll=()=>{ window.clearTimeout(t); t=window.setTimeout(()=>persist({}),150) }; window.addEventListener('scroll',onScroll,{passive:true}); return ()=>{ window.clearTimeout(t); window.removeEventListener('scroll',onScroll) } },[selectedId,search])
