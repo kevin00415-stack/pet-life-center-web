@@ -13,6 +13,15 @@ export function plottable<T extends Pick<SearchRecord, 'gps' | 'gpsSource'>>(row
   const g = row.gps
   return !!g && !!row.gpsSource && (GPS_SOURCES as readonly string[]).includes(row.gpsSource) && Number.isFinite(g.lat) && Number.isFinite(g.lng) && g.lat >= TAIWAN_BOUNDS.south && g.lat <= TAIWAN_BOUNDS.north && g.lng >= TAIWAN_BOUNDS.west && g.lng <= TAIWAN_BOUNDS.east
 }
+/** Markers to draw: the first MAX_MAP_MARKERS plottable rows, plus the selected row if it lies beyond the cap (it replaces the
+ *  last unselected marker, so the total never exceeds the cap and "show on map" always works for a plottable row). */
+export function markerRows<T extends Pick<SearchRecord, 'id' | 'gps' | 'gpsSource'>>(records: readonly T[], selectedId: string | null, max = MAX_MAP_MARKERS): (T & { gps: Coordinates })[] {
+  const marked = records.filter(plottable), base = marked.slice(0, max)
+  const sel = selectedId ? marked.find(r => r.id === selectedId) : undefined
+  return sel && !base.some(r => r.id === sel.id) ? [...base.slice(0, Math.max(0, max - 1)), sel] : base
+}
+/** Identity of a marker set: ids AND coordinates, so a same-id record whose position changed rebuilds its marker. */
+export const markerKey = (rows: readonly { id: string; gps: Coordinates }[]) => rows.map(r => `${r.id}@${r.gps.lat},${r.gps.lng}`).join('|')
 export const mapCopy = {
   'zh-TW': { title: '地圖', expand: '全螢幕展開', collapse: '返回清單', coverage: (n: number, t: number) => `${n} / ${t} 筆有座標`,
     tilesFailed: '底圖暫時無法載入，請使用下方清單與導覽連結。',
@@ -31,7 +40,9 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
 }) {
   const c = mapCopy[locale]
   const marked = records.filter(plottable)
-  const shown = marked.slice(0, MAX_MAP_MARKERS)
+  const shown = markerRows(records, selectedId)
+  const baseKey = markerKey(marked.slice(0, MAX_MAP_MARKERS))
+  const fitted = useRef('')
   const host = useRef<HTMLDivElement>(null)
   const engine = useRef<{ map: import('leaflet').Map; layer: import('leaflet').LayerGroup; L: typeof import('leaflet'); markers: Map<string, import('leaflet').Marker> } | null>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -39,7 +50,7 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const basemap = basemapFor(countryCode)
   const [tilesFailed, setTilesFailed] = useState(false)
   const selected = selectedId ? records.find(r => r.id === selectedId) : undefined
-  const key = shown.map(r => r.id).join('|')
+  const key = markerKey(shown)
 
   // Create the map once, only when there is something to plot (Leaflet is loaded lazily; the home page never pays for it).
   useEffect(() => {
@@ -71,7 +82,8 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
       const marker = e.L.marker([row.gps.lat, row.gps.lng], { icon: e.L.divIcon({ className: '', html: '<span class="sc-pin"></span>', iconSize: [30, 30], iconAnchor: [15, 30] }), title: row.name[locale], keyboard: true, alt: row.name[locale] })
       marker.on('click', () => onSelect(row.id)).addTo(e.layer); e.markers.set(row.id, marker)
     }
-    if (shown.length) e.map.fitBounds(e.L.latLngBounds(shown.map(r => [r.gps.lat, r.gps.lng] as [number, number])), { padding: [36, 36], maxZoom: 15 })
+    // Fit only when the base set changed, not when selecting a row (which may swap one marker in).
+    if (shown.length && fitted.current !== baseKey) { fitted.current = baseKey; e.map.fitBounds(e.L.latLngBounds(shown.map(r => [r.gps.lat, r.gps.lng] as [number, number])), { padding: [36, 36], maxZoom: 15 }) }
   }, [key, ready, locale])
 
   // Selection highlight + pan.
