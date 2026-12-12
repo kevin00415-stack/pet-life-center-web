@@ -52,7 +52,10 @@ export const regions: readonly Region[] = [
 ].map(([id,en]) => ({ id, name: { 'zh-TW': id, 'en-US': en } }))
 export type SearchScope = 'country' | 'admin1'
 // Optional only for legacy in-process callers; parsed and serialized URLs always have an explicit scope.
-export interface SearchQuery { scope?: SearchScope; category: string; countryCode: string; admin1: string; q: string; invalid?: boolean }
+export interface SearchQuery { scope?: SearchScope; category: string; countryCode: string; admin1: string; q: string; district?: string; invalid?: boolean }
+/** V1.3.1: an optional district narrows a city search by address text. Chinese district names only (e.g. 大安區); valid only together with a city. */
+export const DISTRICT_PATTERN = /^[\u4e00-\u9fff]{1,5}[區鄉鎮市]$/
+export const normalizeDistrict = (s: string) => s.normalize('NFKC').trim().replaceAll('台','臺')
 export const queryScope = (query: SearchQuery): SearchScope => query.scope ?? (query.admin1.trim() || query.category === 'sos' ? 'admin1' : 'country')
 export interface SearchRecord {
  publication?: LocalizedText; serviceUrl?: string;
@@ -79,12 +82,14 @@ export function parseSearchQuery(search: string): SearchQuery {
  for (const key of ['category','admin1','q'] as const) result[key] = (params.get(key) ?? '').trim()
  result.category = canonicalCategory(result.category)
  result.countryCode = (params.get('countryCode') ?? 'TW').trim()
- // P0 city URLs remain valid. District URLs fail closed instead of silently widening.
+ // City URLs stay valid. A district is accepted only with a city, as a narrowing address-text filter; otherwise the URL fails closed.
+ const district = normalizeDistrict(params.get('district') ?? '')
+ if (district) result.district = district
  if (!params.has('admin1')) result.admin1 = (params.get('city') ?? '').trim()
  const scope = params.get('scope')
  result.scope = scope === null ? queryScope(result) : scope as SearchScope
  result.invalid = (scope !== null && scope !== 'country' && scope !== 'admin1') || ['scope','category','countryCode','admin1','city','district','q'].some(key => params.getAll(key).length > 1) ||
-  !!params.get('district')?.trim() || ['admin2','locality','postalCode','latitude','longitude','nearby','radiusKm'].some(key=>params.has(key)) ||
+  (!!district && (!result.admin1.trim() || !DISTRICT_PATTERN.test(district))) || ['admin2','locality','postalCode','latitude','longitude','nearby','radiusKm'].some(key=>params.has(key)) ||
   (params.has('city') && params.has('admin1') && regionName(params.get('city')!,result.countryCode) !== regionName(result.admin1,result.countryCode)) ||
   (params.has('city') && result.countryCode !== 'TW')
  result.invalid = !validQuery(result)
@@ -95,6 +100,7 @@ export function searchParams(query: SearchQuery) {
  const params = new URLSearchParams()
  params.set('scope',queryScope(query))
  for(const key of ['countryCode','category','admin1','q'] as const) if(query[key].trim()) params.set(key,key === 'category' ? canonicalCategory(query[key].trim()) : query[key].trim())
+ if(query.district?.trim()) params.set('district',normalizeDistrict(query.district))
  return params.toString()
 }
 export function filterRecords(records: readonly SearchRecord[], query: SearchQuery): SearchRecord[] {
@@ -104,6 +110,7 @@ export function filterRecords(records: readonly SearchRecord[], query: SearchQue
  return records.filter(row => {
   if(row.location.countryCode !== query.countryCode) return false
   if(queryScope(query) === 'admin1' && regionName(row.location.admin1,query.countryCode) !== regionName(query.admin1,query.countryCode)) return false
+  if(query.district && !regionName(row.address['zh-TW'] ?? '',query.countryCode).includes(regionName(query.district,query.countryCode))) return false
   if(category && (row.mainCategory !== category.mainCategory || (query.category === 'sos' ? row.is24h !== true && row.is24hCandidate !== true : canonicalCategory(row.subCategory) !== category.subCategory))) return false
   if (!words.length) return true
   const text = regionName([...Object.values(row.name), ...Object.values(row.address), ...row.services.flatMap(s => Object.values(s))].join(' '),query.countryCode)
@@ -115,7 +122,7 @@ export type SearchProvider = (query: SearchQuery) => Promise<readonly SearchReco
 export const productionRecords: readonly SearchRecord[] = Object.freeze([])
 export const productionProvider: SearchProvider = async query => {
  if (!validQuery(query) || !governmentCategory(canonicalCategory(query.category)) || query.q.length > 100) return []
- const response = await fetch('/api/places/search?' + searchParams(query), { signal: AbortSignal.timeout(20000), cache: 'no-store' })
+ const response = await fetch('/api/places/search?' + searchParams({ ...query, district: undefined }), { signal: AbortSignal.timeout(20000), cache: 'no-store' })
  if (!response.ok) throw new Error('source_unavailable')
  const data = await response.json() as { records?: SearchRecord[] }
  if (!Array.isArray(data.records)) throw new Error('invalid_source')

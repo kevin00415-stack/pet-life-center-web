@@ -34,6 +34,16 @@ describe('Search Center P0',()=>{
   expect(query.invalid).toBe(true)
   expect(filterRecords(records,query)).toEqual([])
  })
+ test('V1.3.1 district narrows a city search by address text; never without a city, never widening',()=>{
+  const ok=parseSearchQuery('?category=hospital&scope=admin1&admin1=臺北市&district=大安區')
+  expect(ok.invalid).toBe(false);expect(ok.district).toBe('大安區')
+  expect(parseSearchQuery(searchParams(ok)).district).toBe('大安區')
+  for(const bad of ['?district=大安區','?category=hospital&district=大安區','?category=hospital&scope=admin1&admin1=臺北市&district=大安區&district=信義區','?category=hospital&scope=admin1&admin1=臺北市&district=<b>','?category=hospital&scope=admin1&admin1=臺北市&district=大安路']) expect(parseSearchQuery(bad).invalid).toBe(true)
+  const rows=[{...records[0],address:{'zh-TW':'臺北市大安區測試路1號','en-US':'1 Test Rd'}},{...records[0],id:'x2',address:{'zh-TW':'臺北市信義區測試路2號','en-US':'2 Test Rd'}},{...records[0],id:'x3',address:{'zh-TW':'','en-US':'no address'}}] as typeof records
+  const city={...ok,district:undefined}
+  expect(filterRecords(rows,city).length).toBeGreaterThanOrEqual(filterRecords(rows,ok).length)
+  expect(filterRecords(rows,ok).map(r=>r.id)).toEqual([rows[0].id])
+ })
  test('queries round-trip and preserve unicode',()=>{
   const query={...emptyQuery,category:'hospital',admin1:'臺北市',q:'貓 & dog'}
   expect(parseSearchQuery(searchParams(query))).toEqual({...query,scope:'admin1',invalid:false})
@@ -92,7 +102,7 @@ describe('Search Center P0',()=>{
 })
 
 describe('Search P1-A location contract',()=>{
- test.each(['?countryCode=JP','?countryCode=US','?countryCode=XX','?countryCode=', '?countryCode=TW&countryCode=TW','?admin1=臺北市&admin1=臺北市','?city=新北市&admin1=臺北市','?city=臺北市&district=大安區','?admin2=大安區','?nearby=true'])('unsupported or ambiguous filter fails closed: %s',search=>{
+ test.each(['?countryCode=JP','?countryCode=US','?countryCode=XX','?countryCode=', '?countryCode=TW&countryCode=TW','?admin1=臺北市&admin1=臺北市','?city=新北市&admin1=臺北市','?city=臺北市&district=大安','?admin2=大安區','?nearby=true'])('unsupported or ambiguous filter fails closed: %s',search=>{
   const query=parseSearchQuery(search);expect(query.invalid).toBe(true);expect(filterRecords(records,query)).toEqual([])
  })
  test('legacy city URL maps to admin1 and serializes to global keys',()=>{

@@ -15,7 +15,7 @@ import { HandHeartIcon } from '@phosphor-icons/react/dist/csr/HandHeart'
 import { locateOnce } from './nearest-region'
 import { internalHref } from './routes'
 import type { LiveLocale } from './routes'
-import { validQuery, searchParams, canonicalCategory, categories, categoryIds, visibleCategoryIds, emptyQuery, regions, parseSearchQuery, productionProvider, runSearch, safeSourceUrl, phoneUrl, navigationLinks } from './search-contract'
+import { DISTRICT_PATTERN, normalizeDistrict, validQuery, searchParams, canonicalCategory, categories, categoryIds, visibleCategoryIds, emptyQuery, regions, parseSearchQuery, productionProvider, runSearch, safeSourceUrl, phoneUrl, navigationLinks } from './search-contract'
 import type { SearchQuery, SearchProvider, SearchRecord, SearchCategory } from './search-contract'
 import { searchCopy } from './search-copy'
 import './search.css'
@@ -32,6 +32,7 @@ export function AccommodationBreadcrumb({ category, locale, detail = false }: { 
 export function SearchForm({ locale, initial = emptyQuery, compact = false }: { locale: LiveLocale; initial?: SearchQuery; compact?: boolean }) {
  const c = searchCopy[locale]
  const [admin1, setAdmin1] = useState(initial.admin1)
+ const [district, setDistrict] = useState(initial.district ?? '')
  const [category, setCategory] = useState(canonicalCategory(initial.category))
  const validationId = useId()
  const [locState,setLocState]=useState<'idle'|'locating'|'suggest'|'unreliable'|'denied'|'unavailable'|'timeout'|'outside'>('idle')
@@ -39,7 +40,8 @@ export function SearchForm({ locale, initial = emptyQuery, compact = false }: { 
  const locate=async()=>{ setLocState('locating'); const r=await locateOnce(typeof navigator!=='undefined'?navigator.geolocation:undefined); setCandidates(r.status==='suggest'?r.candidates:[]); setLocState(r.status) }
  const cityMissing = category === 'sos' && !admin1.trim()
  const scope = admin1 || category === 'sos' ? 'admin1' : 'country'
- const canSubmit = governmentCategory(category) && validQuery({...emptyQuery, countryCode: initial.countryCode, scope, category, admin1})
+ const districtBad = !!district.trim() && !DISTRICT_PATTERN.test(normalizeDistrict(district))
+ const canSubmit = governmentCategory(category) && !districtBad && validQuery({...emptyQuery, countryCode: initial.countryCode, scope, category, admin1})
  const coverage = <><p className="sc-hint">{c.locationHint}</p>{scope==='country' && <p className="sc-hint">{c.countryHint}</p>}</>
  return <form className="sc-form" method="get" action={internalHref('search',locale)} role="search" aria-label={c.title} onSubmit={event=>{
    event.preventDefault()
@@ -53,7 +55,8 @@ export function SearchForm({ locale, initial = emptyQuery, compact = false }: { 
   <p className="sc-hint sc-country">{locale==='zh-TW'?'搜尋範圍：台灣':'Search coverage: Taiwan'}</p>
   <input type="hidden" name="scope" value={scope}/>
   {admin1 && <input type="hidden" name="admin1" value={admin1}/>}
-  <label>{c.city} {locale==='zh-TW'?(category==='sos'?'（必填）':'（可選全台）'):(category==='sos'?'(required)':'(all Taiwan available)')}<select required={category==='sos'} aria-invalid={cityMissing} aria-describedby={cityMissing ? validationId : undefined} value={admin1} onChange={event=>setAdmin1(event.target.value)}><option value="" disabled={category==='sos'}>{category==='sos'?c.allCities:c.countrySearch}</option>{admin1 && !regions.some(r=>r.id===admin1) && <option value={admin1}>{admin1}</option>}{regions.map(region=><option key={region.id} value={region.id}>{region.name[locale]}</option>)}</select></label>
+  <label>{c.city} {locale==='zh-TW'?(category==='sos'?'（必填）':'（可選全台）'):(category==='sos'?'(required)':'(all Taiwan available)')}<select required={category==='sos'} aria-invalid={cityMissing} aria-describedby={cityMissing ? validationId : undefined} value={admin1} onChange={event=>{setAdmin1(event.target.value);setDistrict('')}}><option value="" disabled={category==='sos'}>{category==='sos'?c.allCities:c.countrySearch}</option>{admin1 && !regions.some(r=>r.id===admin1) && <option value={admin1}>{admin1}</option>}{regions.map(region=><option key={region.id} value={region.id}>{region.name[locale]}</option>)}</select></label>
+  {admin1 && <label className="sc-district">{locale==='zh-TW'?'行政區（選填）':'District (optional)'}<input type="text" name="district" value={district} maxLength={8} inputMode="text" autoComplete="off" aria-invalid={districtBad} placeholder={locale==='zh-TW'?'例如：大安區':'Chinese name, e.g. 大安區'} onChange={event=>setDistrict(event.target.value)}/><small className="sc-hint">{districtBad ? (locale==='zh-TW'?'請輸入如「大安區」「板橋區」的行政區名稱。':'Enter a Chinese district name such as 大安區.') : (locale==='zh-TW'?'依地址文字比對；地址未寫明行政區的紀錄不會出現在結果中。':'Matched against address text; records whose address does not name the district will not appear.')}</small></label>}
   <div className="sc-locate"><button type="button" className="w2-button sc-locate-button" onClick={locate} disabled={locState==='locating'}>{locState==='locating'?c.locating:c.useMyLocation}</button><p className="sc-hint">{c.locationNote}</p>{locState!=='idle'&&locState!=='locating'&&<p className="sc-hint" role="status">{locState==='suggest'?c.locationSuggest:locState==='unreliable'?c.locationUnreliable:locState==='denied'?c.locationDenied:locState==='outside'?c.locationOutside:c.locationUnavailable}</p>}{locState==='suggest'&&<span className="sc-locate-choices">{candidates.map(id=><button type="button" className="w2-button sc-locate-choice" key={id} aria-pressed={admin1===id} onClick={()=>setAdmin1(id)}>{regions.find(r=>r.id===id)?.name[locale]??id}</button>)}</span>}</div>
   <label className="sc-keyword">{c.keyword} {locale==='zh-TW'?'（選填）':'(optional)'}<input type="search" name="q" maxLength={100} defaultValue={initial.q} placeholder={c.placeholder}/></label>
   <button className="w2-button sc-submit" type="submit" disabled={!canSubmit} aria-describedby={!canSubmit ? validationId : undefined}><MagnifyingGlassIcon size={20} aria-hidden="true"/>{c.submit}</button>
