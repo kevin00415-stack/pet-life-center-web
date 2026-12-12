@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { search,detail,resolveCity,normalizePlace,LIST_FIELDS,SOS_LIST_FIELDS,DETAIL_FIELDS } from '../../functions/api/places/_service'
 import type { Context } from '../../functions/api/places/_service'
 import { isCurrent24hVerification,unverified24h,parsePlaceRoute,placesCopy } from './places-contract'
-import { productionProvider,emptyQuery } from './search-contract'
+import { productionProvider,emptyQuery,navigationLinks } from './search-contract'
 import { ResultCard, SearchPage, SearchResults } from './SearchCenter'
 import { PlaceDetails, PlaceWebsite, PlacePayments } from './PlaceDetails'
 test.each(['zh-TW','en-US'] as const)('website missing, HTTP, HTTPS and unsafe states: %s',locale=>{
@@ -355,7 +355,7 @@ test.each(['zh-TW','en-US'] as const)('%s all fourteen public categories render 
  for(const row of samples){
   const html=renderToStaticMarkup(<ResultCard row={row} locale={locale}/>)
   expect(html.match(/<dt>/g)).toHaveLength(2);expect(html).toContain('<dt>'+searchCopy[locale].phone+'</dt>');expect(html).toContain('<dt>'+searchCopy[locale].address+'</dt>')
-  expect(html.match(/target="_blank"/g)).toHaveLength(row.address[locale]?.trim()?3:1);expect(html).toContain('>'+searchCopy[locale].source+'</a>') // source + 2 free direction links when an address exists (V1.2.4 P1-02)
+  expect(html.match(/target="_blank"/g)).toHaveLength(navigationLinks(row,locale)?3:1);expect(html).toContain('>'+searchCopy[locale].source+'</a>') // source + 2 free direction links when an address exists (V1.2.4 P1-02)
   expect(html).not.toContain('w2-actions')
  }
  const unsafe={...samples[0],source:{...samples[0].source,url:'javascript:alert(1)'}}

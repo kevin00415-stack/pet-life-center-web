@@ -134,14 +134,28 @@ export function navigationUrl(gps?: SearchRecord['gps']) {
 }
 // Free deep links only (no Directions/Routes API, no key, no paid SKU). The destination is the public
 // place coordinate or address; the user's own position is never read or sent by this site.
-export type NavigationLinks = { google: string; apple: string }
-export function navigationLinks(row: { gps?: SearchRecord['gps']; address?: Record<string, string>; name?: Record<string, string> }, locale: 'zh-TW' | 'en-US' = 'zh-TW'): NavigationLinks | null {
+export type NavigationLinks = { kind: 'precise' | 'approximate'; google: string; apple: string }
+const hasStreetAddress = (a: string) => a.length >= 6 && (/號/.test(a) || (/[路街道段巷弄]/.test(a) && /[0-9０-９]/.test(a)) || /^\d+[\w\s.,'-]*\s(st|street|rd|road|ave|avenue|blvd|ln|lane|dr|drive)\b/i.test(a))
+/** Navigation targets, best information first:
+ *  1. valid GPS → coordinates (precise);  2. a full street address → the address (precise);
+ *  3. only a district + the shop name → a map *search* for "name district" (approximate, labelled as search);
+ *  4. otherwise null (no button). Free deep links only; the user's own position is never read or sent. */
+export function navigationLinks(row: { gps?: SearchRecord['gps']; address?: Record<string, string>; name?: Record<string, string>; location?: { admin1?: string } }, locale: 'zh-TW' | 'en-US' = 'zh-TW'): NavigationLinks | null {
  const gps = row.gps
- const hasGps = !!gps && Number.isFinite(gps.lat) && Number.isFinite(gps.lng) && Math.abs(gps.lat) <= 90 && Math.abs(gps.lng) <= 180
- const address = (row.address?.[locale] ?? '').trim()
- const destination = hasGps ? gps!.lat + ',' + gps!.lng : address
- if (!destination || destination.length > 300) return null
- const q = encodeURIComponent(destination)
- return { google: 'https://www.google.com/maps/dir/?api=1&destination=' + q, apple: 'https://maps.apple.com/?daddr=' + q + '&dirflg=d' }
+ if (gps && Number.isFinite(gps.lat) && Number.isFinite(gps.lng) && Math.abs(gps.lat) <= 90 && Math.abs(gps.lng) <= 180) {
+  const q = encodeURIComponent(gps.lat + ',' + gps.lng)
+  return { kind: 'precise', google: 'https://www.google.com/maps/dir/?api=1&destination=' + q, apple: 'https://maps.apple.com/?daddr=' + q + '&dirflg=d' }
+ }
+ const address = (row.address?.[locale] ?? '').trim(), name = (row.name?.[locale] ?? '').trim()
+ if (address && address.length <= 300 && hasStreetAddress(address)) {
+  const q = encodeURIComponent(address)
+  return { kind: 'precise', google: 'https://www.google.com/maps/dir/?api=1&destination=' + q, apple: 'https://maps.apple.com/?daddr=' + q + '&dirflg=d' }
+ }
+ const area = address || (row.location?.admin1 ?? '').trim()
+ if (name && area) {
+  const text = (name + ' ' + area).slice(0, 300), q = encodeURIComponent(text)
+  return { kind: 'approximate', google: 'https://www.google.com/maps/search/?api=1&query=' + q, apple: 'https://maps.apple.com/?q=' + q }
+ }
+ return null
 }
 export function phoneUrl(phone?: string) { return phone && /^\+?[\d ()-]{5,25}$/.test(phone) ? 'tel:' + phone.replace(/[ ()-]/g,'') : null }
