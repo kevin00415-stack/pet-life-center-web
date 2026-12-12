@@ -2,26 +2,30 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { SearchRecord } from './search-contract'
 import type { LiveLocale } from './routes'
-import { MAP_BASEMAP, MAX_MAP_MARKERS, TAIWAN_BOUNDS, TAIWAN_VIEW } from './map-config'
+import { GPS_SOURCES } from './search-contract'
+import { basemapFor, TILE_ERROR_LIMIT, MAX_MAP_MARKERS, TAIWAN_BOUNDS, TAIWAN_VIEW } from './map-config'
 import 'leaflet/dist/leaflet.css'
 import './search-map.css'
 
 export type Coordinates = { lat: number; lng: number }
 /** A record is plottable only with a finite, in-Taiwan coordinate. Missing coordinates are never guessed or geocoded here. */
-export function plottable<T extends Pick<SearchRecord, 'gps'>>(row: T): row is T & { gps: Coordinates } {
+export function plottable<T extends Pick<SearchRecord, 'gps' | 'gpsSource'>>(row: T): row is T & { gps: Coordinates } {
   const g = row.gps
-  return !!g && Number.isFinite(g.lat) && Number.isFinite(g.lng) && g.lat >= TAIWAN_BOUNDS.south && g.lat <= TAIWAN_BOUNDS.north && g.lng >= TAIWAN_BOUNDS.west && g.lng <= TAIWAN_BOUNDS.east
+  return !!g && !!row.gpsSource && (GPS_SOURCES as readonly string[]).includes(row.gpsSource) && Number.isFinite(g.lat) && Number.isFinite(g.lng) && g.lat >= TAIWAN_BOUNDS.south && g.lat <= TAIWAN_BOUNDS.north && g.lng >= TAIWAN_BOUNDS.west && g.lng <= TAIWAN_BOUNDS.east
 }
 export const mapCopy = {
   'zh-TW': { title: '地圖', expand: '全螢幕展開', collapse: '返回清單', coverage: (n: number, t: number) => `${n} / ${t} 筆有座標`,
+    tilesFailed: '底圖暫時無法載入，請使用下方清單與導覽連結。',
     none: '此次結果的資料來源未提供座標，地圖暫無標記；請使用下方清單與導覽連結。', noBasemap: '底圖尚未啟用（待授權與成本確認），目前僅顯示標記位置。',
     showOnMap: '在地圖上顯示', capped: (n: number) => `僅標示前 ${n} 筆。`, label: '互動地圖', selected: '已選取', hint: '點選標記可在清單中查看詳細資料。' },
   'en-US': { title: 'Map', expand: 'Full screen', collapse: 'Back to list', coverage: (n: number, t: number) => `${n} of ${t} results have coordinates`,
+    tilesFailed: 'The basemap is temporarily unavailable; use the list and directions links below.',
     none: 'This source does not provide coordinates for these results, so the map has no markers. Use the list and directions links below.', noBasemap: 'Basemap not enabled yet (licence and cost under review); only marker positions are shown.',
     showOnMap: 'Show on map', capped: (n: number) => `Only the first ${n} are marked.`, label: 'Interactive map', selected: 'Selected', hint: 'Select a marker to see its details in the list.' },
 } as const
 
-export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected }: {
+export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected, countryCode = 'TW' }: {
+  countryCode?: string
   records: readonly SearchRecord[]; selectedId: string | null; onSelect: (id: string | null) => void; locale: LiveLocale
   expanded: boolean; onExpandedChange: (value: boolean) => void; renderSelected?: (row: SearchRecord) => ReactNode
 }) {
@@ -32,6 +36,8 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const engine = useRef<{ map: import('leaflet').Map; layer: import('leaflet').LayerGroup; L: typeof import('leaflet'); markers: Map<string, import('leaflet').Marker> } | null>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const [ready, setReady] = useState(false)
+  const basemap = basemapFor(countryCode)
+  const [tilesFailed, setTilesFailed] = useState(false)
   const selected = selectedId ? records.find(r => r.id === selectedId) : undefined
   const key = shown.map(r => r.id).join('|')
 
@@ -41,8 +47,14 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
     let cancelled = false
     void import('leaflet').then(L => {
       if (cancelled || !host.current) return
-      const map = L.map(host.current, { zoomControl: true, attributionControl: !!MAP_BASEMAP, worldCopyJump: false }).setView([TAIWAN_VIEW.lat, TAIWAN_VIEW.lng], TAIWAN_VIEW.zoom)
-      if (MAP_BASEMAP) L.tileLayer(MAP_BASEMAP.tileUrl, { attribution: MAP_BASEMAP.attribution, maxZoom: MAP_BASEMAP.maxZoom }).addTo(map)
+      const map = L.map(host.current, { zoomControl: true, attributionControl: !!basemap, worldCopyJump: false }).setView([TAIWAN_VIEW.lat, TAIWAN_VIEW.lng], TAIWAN_VIEW.zoom)
+      if (basemap) {
+        // Failure fallback: after TILE_ERROR_LIMIT consecutive tile errors drop the basemap; markers, list and navigation links stay.
+        let errors = 0
+        const tiles = L.tileLayer(basemap.tileUrl, { attribution: basemap.attribution, maxZoom: basemap.maxZoom, crossOrigin: false }).addTo(map)
+        tiles.on('tileload', () => { errors = 0 })
+        tiles.on('tileerror', () => { if (++errors >= TILE_ERROR_LIMIT) { map.removeLayer(tiles); setTilesFailed(true) } })
+      }
       engine.current = { map, layer: L.layerGroup().addTo(map), L, markers: new Map() }
       setReady(true)
     })
@@ -90,7 +102,7 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
       <button ref={toggle} type="button" className="sc-map-toggle" aria-pressed={expanded} onClick={() => onExpandedChange(!expanded)}>{expanded ? c.collapse : c.expand}</button>
     </div>
     {shown.length ? <div ref={host} className="sc-map-canvas" aria-label={c.hint}/> : <p className="sc-map-empty">{c.none}</p>}
-    {shown.length > 0 && !MAP_BASEMAP && <p className="sc-map-note">{c.noBasemap}</p>}
+    {shown.length > 0 && (!basemap || tilesFailed) && <p className="sc-map-note">{tilesFailed ? c.tilesFailed : c.noBasemap}</p>}
     {marked.length > shown.length && <p className="sc-map-note">{c.capped(MAX_MAP_MARKERS)}</p>}
     {selected && renderSelected && <div className="sc-map-selected" data-selected-id={selected.id}>{renderSelected(selected)}</div>}
   </section>

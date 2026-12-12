@@ -6,7 +6,19 @@
  * With `null` the map renders markers on a neutral brand canvas and says so; navigation uses the free deep links.
  */
 export interface Basemap { tileUrl: string; attribution: string; maxZoom: number }
-export const MAP_BASEMAP: Basemap | null = null
+/** V1.3.2: basemap follows the SEARCHED COUNTRY, never the UI language (an English-speaking visitor searching Taiwan gets the Taiwan basemap). */
+/** Gate: flip to true only after NLSC's written confirmation (docs/NLSC_INQUIRY_DRAFT.md). Until then no tile server is contacted. */
+export const NLSC_APPROVED = false
+export const BASEMAPS: Readonly<Record<string, Basemap>> = {
+  // 內政部國土測繪中心 臺灣通用電子地圖 (open-data layer, WMTS EPSG:3857, tiles to level 15). Layer id/URL to be re-verified from a networked browser.
+  TW: { tileUrl: 'https://wmts.nlsc.gov.tw/wmts/EMAP6_OPENDATA/default/GoogleMapsCompatible/{z}/{y}/{x}', attribution: '底圖：內政部國土測繪中心 臺灣通用電子地圖 · Basemap: NLSC Taiwan e-Map', maxZoom: 15 },
+  // International (OpenFreeMap, vector) is a reserved extension point: no package is installed in this phase, so no entry yet.
+}
+export function basemapFor(countryCode: string, approved: boolean = NLSC_APPROVED): Basemap | null {
+  return approved ? BASEMAPS[countryCode.toUpperCase()] ?? null : null
+}
+/** Consecutive tile errors after which the basemap is dropped and the notice shown (markers, list and navigation stay). */
+export const TILE_ERROR_LIMIT = 6
 /** Never plot an unbounded result set: the list is paged by 50, the map caps markers to keep this a lookup, not a data feed. */
 export const MAX_MAP_MARKERS = 300
 /** Taiwan incl. Penghu, Kinmen and Matsu. Coordinates outside are treated as unusable, never plotted. */

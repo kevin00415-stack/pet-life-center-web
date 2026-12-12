@@ -63,7 +63,7 @@ export interface SearchRecord {
  placeId?: string; is24hCandidate?: boolean; searchCategory?: SearchCategory;
  id: string; name: LocalizedText; mainCategory: string; subCategory: string; location: Location;
  address: LocalizedText; phone?: string; hours?: LocalizedText; is24h?: boolean; services: LocalizedText[];
- gps?: { lat: number; lng: number }; distanceKm?: number; updatedAt?: string; fetchedAt?: string;
+ gps?: { lat: number; lng: number }; gpsSource?: GpsSource; distanceKm?: number; updatedAt?: string; fetchedAt?: string;
  source: { name: LocalizedText; url?: string }; fixture?: boolean;
 }
 export const emptyQuery: SearchQuery = { category: '', countryCode: 'TW', admin1: '', q: '' }
@@ -117,6 +117,9 @@ export function filterRecords(records: readonly SearchRecord[], query: SearchQue
   return words.every(word => text.includes(word))
  })
 }
+/** Where a coordinate came from. Only these may be plotted; a point with no/unknown source (or a centroid) never is. */
+export const GPS_SOURCES = ['government', 'merchant-confirmed', 'approved-geocoder'] as const
+export type GpsSource = (typeof GPS_SOURCES)[number]
 export type SearchProvider = (query: SearchQuery) => Promise<readonly SearchRecord[]>
 // Government data only; no embedded production listings or Google fallback.
 export const productionRecords: readonly SearchRecord[] = Object.freeze([])
