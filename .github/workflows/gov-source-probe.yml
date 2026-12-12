@@ -1,5 +1,5 @@
 # TEMPORARY probe — remove after evidence is collected. No secrets, no R2, no artifacts, no deploy.
-# Runs only on pushes to the verification branch that touch this file. probe-run: 1
+# Runs only on pushes to the verification branch that touch this file. probe-run: 2
 name: gov-source-probe
 on:
   push:
@@ -23,6 +23,19 @@ jobs:
           echo "run_id=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT sha=$GITHUB_SHA"
       - name: Probe both sources (numbers only)
         run: node scripts/diagnose-gov-source.mjs all --timeout=30000 > probe.json
+      - name: Network-layer diagnosis (numbers and fixed tokens only)
+        if: always()
+        run: |
+          H=data.moa.gov.tw
+          echo "dns_addrs=$(getent ahosts $H | awk '{print $1}' | sort -u | wc -l)"
+          for U in "/Service/OpenData/DataFileService.aspx?IsTransData=1&UnitId=078" "/Service/OpenData/TransService.aspx?IsTransData=1&UnitId=fNT9RMo8PQRO"; do
+            set +e
+            curl -sS -o /dev/null --max-time 30 -w "curl_http=%{http_code} size=%{size_download} dns_s=%{time_namelookup} connect_s=%{time_connect} tls_s=%{time_appconnect} ttfb_s=%{time_starttransfer} total_s=%{time_total} ssl_verify=%{ssl_verify_result} redirects=%{num_redirects}\n" "https://$H$U" 2>/dev/null
+            echo "curl_exit=$?"
+            set -e
+          done
+          echo "openssl_verify=$(echo | timeout 20 openssl s_client -connect $H:443 -servername $H 2>/dev/null | grep -E '^Verify return code' | head -1)"
+          echo "chain_certs_sent=$(echo | timeout 20 openssl s_client -connect $H:443 -servername $H -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE')"
       - name: Evaluate against acceptance criteria
         run: |
           node -e '
@@ -36,7 +49,7 @@ jobs:
               within30s:r.bodyMs<30000,noErr:!r.error};
             const ok=Object.values(c).every(Boolean); if(!ok)bad++;
             console.log(JSON.stringify({source:r.source,status:r.status,bytes:r.bytes,rows:r.rows,json:r.json,
-              badSchemaRows:r.badSchemaRows,headersMs:r.headersMs,bodyMs:r.bodyMs,contentType:r.contentType,error:r.error,checks:c,PASS:ok}));
+              badSchemaRows:r.badSchemaRows,headersMs:r.headersMs,bodyMs:r.bodyMs,contentType:r.contentType,error:r.error,failedAfterMs:r.failedAfterMs,checks:c,PASS:ok}));
           }
           console.log(bad===0&&raw.length===2?"PROBE_RESULT=PASS":"PROBE_RESULT=FAIL");
           process.exit(bad===0&&raw.length===2?0:1)'
