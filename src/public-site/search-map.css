@@ -31,3 +31,10 @@
 
 .w2-site .sc-entry { padding-bottom: clamp(16px, 3vw, 32px); }
 .w2-site .sc-page > .sc-panel + * , .w2-site .sc-page .sc-source-note { margin-top: 12px; }
+
+/* Data-source notice: one visible credit line + a collapsible full notice (nothing removed) */
+.w2-site .sc-source-note { margin-block: 12px; padding: 12px 16px; border-radius: 16px; background: var(--w2-lilac); border: 1px solid var(--w2-line); font-size: 14px; color: var(--w2-muted); }
+.w2-site .sc-source-note p { margin: 4px 0; }
+.w2-site .sc-source-details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--w2-primary); font-weight: 650; }
+.w2-site .sc-district { display: grid; gap: 6px; }
+.w2-site .sc-district input[aria-invalid=true] { border-color: #a1362b; }
