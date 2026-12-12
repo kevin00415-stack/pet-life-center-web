@@ -1,14 +1,27 @@
 #!/usr/bin/env node
 // Diagnose the MOA open-data sources used by /api/places/search (hospital, pet-boarding).
-// Usage: node scripts/diagnose-gov-source.mjs [hospital|pet-boarding|all] [--timeout=60000]
+// Usage: node scripts/diagnose-gov-source.mjs [hospital|pet-boarding|all] [--timeout=1000..120000]
 // Reports per-stage timing, redirect/status, size, JSON validity, field names and how many rows survive the
 // same checks as functions/api/places/search.ts. Read-only; sends no user data.
 const SOURCES = { // fixed official endpoints; never printed
   hospital: 'https://data.moa.gov.tw/Service/OpenData/DataFileService.aspx?IsTransData=1&UnitId=078',
   'pet-boarding': 'https://data.moa.gov.tw/Service/OpenData/TransService.aspx?IsTransData=1&UnitId=fNT9RMo8PQRO',
 }
-const arg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all'
-const timeout = Number((process.argv.find(a => a.startsWith('--timeout=')) ?? '--timeout=60000').split('=')[1])
+// Strict argument parsing. Anything unexpected is rejected with a FIXED error code; the offending input is never echoed.
+const fail = code => { console.error(JSON.stringify({ error: code })); process.exit(2) }
+const MIN_TIMEOUT = 1000, MAX_TIMEOUT = 120000
+let arg = 'all', timeout = 60000, seenSource = false, seenTimeout = false
+for (const a of process.argv.slice(2)) {
+  if (a.startsWith('--')) {
+    const m = /^--timeout=(\d{1,6})$/.exec(a)
+    if (!m || seenTimeout) fail('INVALID_ARGUMENT')
+    timeout = Number(m[1]); seenTimeout = true
+    if (!Number.isSafeInteger(timeout) || timeout < MIN_TIMEOUT || timeout > MAX_TIMEOUT) fail('INVALID_TIMEOUT')
+  } else {
+    if (seenSource || !['hospital', 'pet-boarding', 'all'].includes(a)) fail('INVALID_SOURCE')
+    arg = a; seenSource = true
+  }
+}
 const PROD_TIMEOUT = 15000, PROD_MAX = 5_000_000
 // Output safety: only numbers, booleans and fixed tokens are printed. Never upstream bodies/headers/URLs/messages,
 // and not the upstream's field names either (they are upstream content).

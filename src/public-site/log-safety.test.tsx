@@ -5,7 +5,6 @@ import path from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { dispatchGoogleRequest, reserveGoogleRequest } from '../../functions/api/places/_quota'
 import type { QuotaDb } from '../../functions/api/places/_quota'
-import { onRequestGet } from '../../functions/api/diag/gov-source'
 
 const SECRETS = ['SECRET_MSG_1', 'SECRET_VALUE_2', 'SECRET_URL_3', 'sk-LIVE-KEY-4', 'SECRET_HEAD_5']
 const captured = () => (['error', 'info', 'warn', 'log'] as const).flatMap(m => (console[m] as unknown as { mock: { calls: unknown[][] } }).mock.calls).map(c => JSON.stringify(c)).join('\n')
@@ -57,18 +56,44 @@ describe('log safety: diagnostic script (run for real in a child process with a 
   })
 })
 
-describe('diagnostic endpoint is not usable on production', () => {
-  const call = (host: string, env: Record<string, string | undefined>, token = 'tok') => onRequestGet({ request: new Request(`https://${host}/api/diag/gov-source`, { headers: { 'X-Diag-Token': token } }), env })
-  test('production host, custom domains and look-alikes are 404 even with the variable AND the secret set', async () => {
-    for (const h of ['pet-life-center-web.pages.dev', 'www.example.com', 'evil-pet-life-center-web.pages.dev', 'pet-life-center-web.pages.dev.evil.test', '.pet-life-center-web.pages.dev'])
-      expect((await call(h, { GOV_DIAG_ALLOWED: 'true', GOV_DIAG_TOKEN: 'tok' })).status).toBe(404)
+describe('diagnostic script: strict arguments (fixed error codes, no echo, no network on rejection)', () => {
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'diag-args-'))
+  const marker = path.join(dir2, 'fetched')
+  const pre = path.join(dir2, 'pre.mjs')
+  fs.writeFileSync(pre, `import fs from 'node:fs'; globalThis.fetch = async () => { fs.writeFileSync(${JSON.stringify(marker)}, '1'); return Response.json([]) }`)
+  const run = (args: string[]) => { try { execFileSync('node', ['--import', pre, 'scripts/diagnose-gov-source.mjs', ...args], { encoding: 'utf8', stdio: 'pipe', timeout: 20000 }); return { code: 0, stderr: '' } } catch (e) { const x = e as { status: number; stderr: string }; return { code: x.status, stderr: x.stderr } } }
+  const cases: [string[], string][] = [
+    [['SECRET_VALUE_2'], 'INVALID_SOURCE'], [['hospital;rm -rf /'], 'INVALID_SOURCE'], [['../../etc/passwd'], 'INVALID_SOURCE'], [['HOSPITAL'], 'INVALID_SOURCE'], [['hospital', 'all'], 'INVALID_SOURCE'], [[''], 'INVALID_SOURCE'],
+    [['--timeout=SECRET_VALUE_2'], 'INVALID_ARGUMENT'], [['--timeout='], 'INVALID_ARGUMENT'], [['--timeout=1e3'], 'INVALID_ARGUMENT'], [['--timeout=-5'], 'INVALID_ARGUMENT'], [['--timeout=1.5'], 'INVALID_ARGUMENT'], [['--timeout=1000', '--timeout=2000'], 'INVALID_ARGUMENT'],
+    [['--SECRET_FLAG_5=1'], 'INVALID_ARGUMENT'], [['--url=https://evil.test'], 'INVALID_ARGUMENT'],
+    [['--timeout=999'], 'INVALID_TIMEOUT'], [['--timeout=0'], 'INVALID_TIMEOUT'], [['--timeout=120001'], 'INVALID_TIMEOUT'], [['--timeout=999999'], 'INVALID_TIMEOUT'],
+  ]
+  test.each(cases)('%j → %s', (args, code) => {
+    if (fs.existsSync(marker)) fs.unlinkSync(marker)
+    const r = run(args)
+    expect(r.code).toBe(2); expect(JSON.parse(r.stderr)).toEqual({ error: code })
+    for (const s of ['SECRET_VALUE_2', 'SECRET_FLAG_5', 'evil.test', 'passwd', 'rm -rf']) expect(r.stderr).not.toContain(s)
+    expect(fs.existsSync(marker)).toBe(false)
   })
-  test('preview host but variable off / missing / secret missing / wrong token → 404', async () => {
-    const h = 'abc.pet-life-center-web.pages.dev'
-    for (const env of [{ GOV_DIAG_ALLOWED: 'false', GOV_DIAG_TOKEN: 'tok' }, { GOV_DIAG_TOKEN: 'tok' }, { GOV_DIAG_ALLOWED: 'true' }, { GOV_DIAG_ALLOWED: 'TRUE', GOV_DIAG_TOKEN: 'tok' }]) expect((await call(h, env)).status).toBe(404)
-    expect((await call(h, { GOV_DIAG_ALLOWED: 'true', GOV_DIAG_TOKEN: 'tok' }, 'tok2')).status).toBe(404)
+  test.each([[['hospital']], [['pet-boarding']], [['all']], [[]], [['hospital', '--timeout=1000']], [['--timeout=120000', 'all']]])('valid arguments %j run', args => {
+    if (fs.existsSync(marker)) fs.unlinkSync(marker)
+    expect(run(args as string[]).code).toBe(0); expect(fs.existsSync(marker)).toBe(true)
   })
-  test('wrangler default and production both set GOV_DIAG_ALLOWED=false', () => {
-    const flags = [...fs.readFileSync('wrangler.jsonc', 'utf8').matchAll(/"GOV_DIAG_ALLOWED":\s*"(\w+)"/g)].map(m => m[1]); expect(flags).toEqual(['false', 'false'])
+})
+
+describe('diagnostic endpoint is removed from the build, official search is kept', () => {
+  test('no source, config or doc references the removed endpoint or its variables', () => {
+    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])
+    const files = [...walk('functions'), 'wrangler.jsonc', 'docs/GOV_DATA_SYNC_DESIGN.md']
+    expect(fs.existsSync('functions/api/diag')).toBe(false)
+    for (const f of files) { const t = fs.readFileSync(f, 'utf8'); expect(t, f).not.toMatch(/GOV_DIAG|api\/diag|X-Diag-Token/) }
   })
+  test('the compiled Pages Functions route table has no /api/diag route and still has /api/places/search', () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fn-'))
+    execFileSync('npx', ['wrangler', 'pages', 'functions', 'build', '--outdir', out], { encoding: 'utf8', stdio: 'pipe', timeout: 90000, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } })
+    const bundle = fs.readFileSync(path.join(out, 'index.js'), 'utf8')
+    const routes = [...bundle.matchAll(/routePath:\s*"([^"]*)"/g)].map(m => m[1])
+    expect(routes.length).toBeGreaterThan(10)
+    expect(routes.filter(r => /diag/i.test(r))).toEqual([]); expect(routes).toContain('/api/places/search')
+  }, 120000)
 })
