@@ -2,7 +2,9 @@ import { BusinessHours } from './BusinessHours'
 import { getDetailGuidance } from './detail-guidance'
 import { GovernmentAttribution } from './GoogleMapsAttribution'
 import { governmentCategory } from './search-contract'
-import { useEffect, useState, useId } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
+import { SearchMap, plottable, mapCopy } from './SearchMap'
+import { readSearchState, writeSearchState } from './search-state'
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { FirstAidKitIcon } from '@phosphor-icons/react/dist/csr/FirstAidKit'
 import { HospitalIcon } from '@phosphor-icons/react/dist/csr/Hospital'
@@ -62,15 +64,9 @@ export function SearchForm({ locale, initial = emptyQuery, compact = false }: { 
   {compact ? <details className="sc-coverage"><summary>{locale==='zh-TW'?'搜尋範圍與資料說明':'Search coverage and sources'}</summary>{coverage}</details> : coverage}
  </form>
 }
-export function SearchCenter({ locale }: {locale: LiveLocale}) {
+export function PopularCategories({ locale }: { locale: LiveLocale }) {
  const c=searchCopy[locale]
- return <section id="search-center" className="w2-section sc-home" data-section="search" aria-labelledby="sc-title"><div className="sc-panel sc-directory">
-  <header className="sc-directory-heading">
-   <h2 id="sc-title">{c.title}</h2>
-   <p>{c.intro}</p>
-  </header>
-  <div className="sc-directory-grid">
-   <div className="sc-workbench"><SearchForm locale={locale} compact/></div>
+ return (
    <section className="sc-shortcuts" aria-labelledby="sc-popular-title">
     <div className="sc-shortcuts-heading">
      <h3 id="sc-popular-title">{c.popular}</h3>
@@ -87,6 +83,31 @@ export function SearchCenter({ locale }: {locale: LiveLocale}) {
      })}
     </nav>
    </section>
+ )
+}
+/** Home-page entry: V1.3 positions the home as brand + advertising; search itself lives on /search/. */
+export function SearchEntry({ locale }: {locale: LiveLocale}) {
+ const c=searchCopy[locale], en=locale==='en-US'
+ return <section id="search-center" className="w2-section sc-entry" data-section="search" aria-labelledby="sc-title"><div className="sc-entry-card">
+  <div className="sc-entry-copy">
+   <p className="w2-eyebrow">PET LIFE CENTER</p>
+   <h2 id="sc-title">{c.title}</h2>
+   <p>{c.intro}</p>
+   <a className="w2-button sc-entry-cta" href={internalHref('search',locale)}><MagnifyingGlassIcon size={22} aria-hidden="true"/>{en?'Open the Pet Search Center':'進入毛孩搜尋中心'}</a>
+  </div>
+  <PopularCategories locale={locale}/>
+ </div></section>
+}
+export function SearchCenter({ locale }: {locale: LiveLocale}) {
+ const c=searchCopy[locale]
+ return <section id="search-center" className="w2-section sc-home" data-section="search" aria-labelledby="sc-title"><div className="sc-panel sc-directory">
+  <header className="sc-directory-heading">
+   <h2 id="sc-title">{c.title}</h2>
+   <p>{c.intro}</p>
+  </header>
+  <div className="sc-directory-grid">
+   <div className="sc-workbench"><SearchForm locale={locale} compact/></div>
+   <PopularCategories locale={locale}/>
   </div>
   <div className="sc-directory-attribution"><GovernmentAttribution locale={locale}/></div>
  </div></section>
@@ -116,11 +137,11 @@ export function ResultCard({ row, locale, detail=false, query }: {row: SearchRec
   {detail && Number.isFinite(row.distanceKm) && row.distanceKm!>=0 && <><dt>{c.distance}</dt><dd>{row.distanceKm} km</dd></>}
  </dl>{row.publication && <p>{row.publication[locale]}</p>}{row.serviceUrl && safeSourceUrl(row.serviceUrl) && <p><a href={safeSourceUrl(row.serviceUrl)!} target="_blank" rel="noopener noreferrer">{locale==='zh-TW'?'業者服務公示（非政府認證）':'Provider service notice (not government certification)'}</a></p>}{(row.is24hCandidate || row.is24h) && <p>{isCurrent24hVerification((row as PlaceRecord).verification24h) ? placesCopy[locale].verified : placesCopy[locale].candidate}</p>}<div className="w2-actions">{showPhone && (tel?<a href={tel}>{c.contact}</a>:!row.placeId && <span>{c.contact} · {c.unknown}</span>)}{row.placeId && !detail && <a href={placeHref(row.placeId,locale)+'?'+(query && validQuery(query) ? searchParams(query) : 'category='+(category??'hospital'))}>{placesCopy[locale].details}</a>}{links?<NavigationLinks links={links} locale={locale} label={row.name[locale]}/>:!row.registration && <span>{c.navigate} · {c.unknown}</span>}</div>{(row.registration || row.publication) && <p>{safeSourceUrl(row.source.url) && <a href={safeSourceUrl(row.source.url)!} target="_blank" rel="noopener noreferrer">{row.source.name[locale]}</a>}{row.fetchedAt && <> · {locale==='zh-TW'?'取得時間（非來源更新時間）':'Retrieved (not source update time)'}: {row.fetchedAt}</>}{row.updatedAt && <> · {locale==='zh-TW'?'來源版本日期':'Source edition date'}: {row.updatedAt}</>}</p>}{'attribution' in row && (row as PlaceRecord).attribution.map((a,i)=><p key={i}>{safeSourceUrl(a.uri)?<a href={safeSourceUrl(a.uri)!} target="_blank" rel="noopener noreferrer">{a.provider}</a>:a.provider}</p>)}</article>
 }
-export function SearchResults({ state, locale, retry, query }: { state: SearchState; locale: LiveLocale; retry: ()=>void; query?: SearchQuery }) {
+export function SearchResults({ state, locale, retry, query, selectedId = null, onSelect }: { state: SearchState; locale: LiveLocale; retry: ()=>void; query?: SearchQuery; selectedId?: string | null; onSelect?: (id: string, source: 'list')=>void }) {
  const c=searchCopy[locale]
  const [visibleCount,setVisibleCount]=useState(50)
  return <div className="sc-results" aria-live="polite" aria-busy={state.status==='loading'}>
-  {state.status==='loading'?<p role="status">{c.loading}</p>:state.status==='error'?<div role="alert"><p>{c.error}</p><button className="w2-button" onClick={retry}>{c.retry}</button></div>:state.records.length===0?<div className="sc-empty"><MagnifyingGlassIcon size={36} aria-hidden="true"/><h2>{c.empty}</h2><p>{c.emptyBody}</p></div>:<><h2>{state.records.length} {c.count}</h2>{state.records.slice(0,visibleCount).map(row=><ResultCard key={row.id} row={row} locale={locale} query={query}/>)}{state.records.length>visibleCount && <button className="w2-button" onClick={()=>setVisibleCount(n=>n+50)}>{locale==='zh-TW'?'顯示更多':'Show more'} ({state.records.length-visibleCount})</button>}</>}
+  {state.status==='loading'?<p role="status">{c.loading}</p>:state.status==='error'?<div role="alert"><p>{c.error}</p><button className="w2-button" onClick={retry}>{c.retry}</button></div>:state.records.length===0?<div className="sc-empty"><MagnifyingGlassIcon size={36} aria-hidden="true"/><h2>{c.empty}</h2><p>{c.emptyBody}</p></div>:<><h2>{state.records.length} {c.count}</h2>{state.records.slice(0,Math.max(visibleCount,selectedId?state.records.findIndex(r=>r.id===selectedId)+1:0)).map(row=><div key={row.id} id={'result-'+row.id} data-result-id={row.id} className={'sc-result-wrap'+(row.id===selectedId?' is-selected':'')} aria-current={row.id===selectedId?'true':undefined}><ResultCard row={row} locale={locale} query={query}/>{onSelect && plottable(row) && <button type="button" className="sc-show-on-map" onClick={()=>onSelect(row.id,'list')} aria-label={mapCopy[locale].showOnMap+' · '+row.name[locale]}>{mapCopy[locale].showOnMap}</button>}</div>)}{state.records.length>visibleCount && <button className="w2-button" onClick={()=>setVisibleCount(n=>n+50)}>{locale==='zh-TW'?'顯示更多':'Show more'} ({state.records.length-visibleCount})</button>}</>}
  </div>
 }
 export function SearchPage({ locale, search, provider = productionProvider }: {locale: LiveLocale; search: string; provider?: SearchProvider}) {
@@ -128,6 +149,22 @@ export function SearchPage({ locale, search, provider = productionProvider }: {l
  const unsupported=provider===productionProvider && !!query.category && !governmentCategory(query.category)
  const [state,setState]=useState<SearchState>({status:'loading',records:[]})
  const [attempt,setAttempt]=useState(0)
+ const stateKey='pl-search-state:'+search
+ const saved=readSearchState(stateKey)
+ const [selectedId,setSelectedId]=useState<string|null>(saved?.selectedId??null)
+ const [mapExpanded,setMapExpanded]=useState(false)
+ const mapRef=useRef<HTMLDivElement>(null)
+ const persist=(patch:{selectedId?:string|null;scrollY?:number})=>writeSearchState(stateKey,{selectedId:patch.selectedId!==undefined?patch.selectedId:selectedId,scrollY:patch.scrollY??window.scrollY})
+ // Returning from a detail page (or full screen) keeps the search state: same URL query, selected result and scroll position.
+ useEffect(()=>{ if(saved?.scrollY && state.status==='ready') window.scrollTo(0,saved.scrollY) },[state.status])
+ useEffect(()=>{ let t:number; const onScroll=()=>{ window.clearTimeout(t); t=window.setTimeout(()=>persist({}),150) }; window.addEventListener('scroll',onScroll,{passive:true}); return ()=>{ window.clearTimeout(t); window.removeEventListener('scroll',onScroll) } },[selectedId,search])
+ const reduce=()=>typeof window!=='undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ const select=(id:string|null,source:'map'|'list'|'clear'='clear')=>{
+  setSelectedId(id); persist({selectedId:id})
+  if(!id) return
+  if(source==='map' && !mapExpanded) setTimeout(()=>document.getElementById('result-'+id)?.scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'}),0)
+  if(source==='list') mapRef.current?.scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'})
+ }
  useEffect(()=>{
   let active=true
   if(parseSearchQuery(search).invalid || unsupported) return
@@ -138,6 +175,7 @@ export function SearchPage({ locale, search, provider = productionProvider }: {l
   {provider===productionProvider && <GovernmentAttribution locale={locale} category={query.category}/>}{(query.category==='hospital'||query.category==='sos') && <p className="sc-notice">{c.emergency}</p>}
   {unsupported && <p role="status" data-government-coverage>{locale==='zh-TW'?'此分類尚無已接入且可核對有效登記的政府資料，本站不提供搜尋結果；請改選動物醫院或寵物寄宿。':'No connected government dataset verifies registration for this category. No search results are provided; choose animal hospitals or pet boarding.'}</p>}
   {query.category==='rescue-shelter' && <aside className="sc-notice"><p>{c.rescueHint}</p><p>{getDetailGuidance('rescue-shelter',locale)}</p><a href={internalHref('adoption',locale)}>{c.adoption}</a></aside>}
-  {unsupported?null:query.category==='sos' && !query.admin1.trim()?null:query.invalid?<p role="alert">{c.invalid}</p>:!query.category?null:<SearchResults state={state} locale={locale} query={query} retry={()=>{setState({status:'loading',records:[]});setAttempt(n=>n+1)}}/>}
+  {unsupported?null:query.category==='sos' && !query.admin1.trim()?null:query.invalid?<p role="alert">{c.invalid}</p>:!query.category?null:<>{state.status==='ready' && <div ref={mapRef}><SearchMap records={state.records} selectedId={selectedId} onSelect={id=>select(id,'map')} locale={locale} expanded={mapExpanded} onExpandedChange={setMapExpanded} renderSelected={row=><><h3>{row.name[locale]}</h3><p>{row.address[locale]}</p><NavigationLinks links={navigationLinks(row,locale)} locale={locale} label={row.name[locale]}/></>}/></div>}<SearchResults state={state} locale={locale} query={query} selectedId={selectedId} onSelect={(id,source)=>select(id,source)} retry={()=>{setState({status:'loading',records:[]});setAttempt(n=>n+1)}}/></>}
+  {!query.category && !query.invalid && <PopularCategories locale={locale}/>}
  </section>
 }
