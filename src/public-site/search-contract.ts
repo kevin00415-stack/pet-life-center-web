@@ -58,7 +58,7 @@ export const DISTRICT_PATTERN = /^[\u4e00-\u9fff]{1,5}[區鄉鎮市]$/
 export const normalizeDistrict = (s: string) => s.normalize('NFKC').trim().replaceAll('台','臺')
 export const queryScope = (query: SearchQuery): SearchScope => query.scope ?? (query.admin1.trim() || query.category === 'sos' ? 'admin1' : 'country')
 export interface SearchRecord {
- publication?: LocalizedText; serviceUrl?: string;
+ publication?: LocalizedText; serviceUrl?: string; governmentRefs?: string[];
  registration?: { licenseNumber: string; status: LocalizedText; expiresOn?: string };
  placeId?: string; is24hCandidate?: boolean; searchCategory?: SearchCategory;
  id: string; name: LocalizedText; mainCategory: string; subCategory: string; location: Location;
@@ -121,15 +121,29 @@ export function filterRecords(records: readonly SearchRecord[], query: SearchQue
 export const GPS_SOURCES = ['government', 'merchant-confirmed', 'approved-geocoder'] as const
 export type GpsSource = (typeof GPS_SOURCES)[number]
 export type SearchProvider = (query: SearchQuery) => Promise<readonly SearchRecord[]>
-// Government data only; no embedded production listings or Google fallback.
+// Live government and reviewed business data; no embedded listings or Google fallback.
 export const productionRecords: readonly SearchRecord[] = Object.freeze([])
 export const productionProvider: SearchProvider = async query => {
  if (!validQuery(query) || !governmentCategory(canonicalCategory(query.category)) || query.q.length > 100) return []
- const response = await fetch('/api/places/search?' + searchParams({ ...query, district: undefined }), { signal: AbortSignal.timeout(20000), cache: 'no-store' })
- if (!response.ok) throw new Error('source_unavailable')
- const data = await response.json() as { records?: SearchRecord[] }
- if (!Array.isArray(data.records)) throw new Error('invalid_source')
- return data.records
+ const sources = await Promise.allSettled(['/api/places/search?', '/api/providers/search?'].map(async path => {
+  const response = await fetch(path + searchParams({ ...query, district: undefined }), { signal: AbortSignal.timeout(20000), cache: 'no-store' })
+  if (!response.ok) throw new Error('source_unavailable')
+  const data = await response.json() as { records?: SearchRecord[] }
+  if (!Array.isArray(data.records)) throw new Error('invalid_source')
+  return data.records
+ }))
+ const government = sources[0].status === 'fulfilled' ? sources[0].value : []
+ const merchants = sources[1].status === 'fulfilled' ? sources[1].value : []
+ if (sources[0].status === 'rejected' && !merchants.length) throw new Error('source_unavailable')
+ const remaining = new Set(merchants)
+ const records = government.map(row => {
+  const merchant = merchants.find(p => p.governmentRefs?.includes(row.id))
+  if (!merchant) return row
+  remaining.delete(merchant)
+  return { ...row, phone: merchant.phone || row.phone, publication: merchant.publication, serviceUrl: merchant.serviceUrl,
+   ...(!row.gps && merchant.gps ? { gps: merchant.gps, gpsSource: merchant.gpsSource } : {}) }
+ })
+ return [...records, ...remaining]
 }
 export async function runSearch(query: SearchQuery, provider: SearchProvider = productionProvider) {
  if (!validQuery(query)) return []

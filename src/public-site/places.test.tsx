@@ -163,7 +163,7 @@ describe('Places production boundary',()=>{
 })
 
 test.each(['hospital'])('Taipei %s provider contract returns records through proxy',async category=>{
- const fetcher=vi.fn(async(_url:string)=>Response.json({records:[normalizePlace(raw,category as 'hospital'|'sos',new Date().toISOString())]}))
+ const fetcher=vi.fn(async(url:string)=>Response.json({records:url.startsWith('/api/providers/')?[]:[normalizePlace(raw,category as 'hospital'|'sos',new Date().toISOString())]}))
  vi.stubGlobal('fetch',fetcher)
  const records=await productionProvider({...emptyQuery,category,admin1:'臺北市'})
  expect(records).toHaveLength(1)

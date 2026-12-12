@@ -205,7 +205,8 @@ describe('R3-6 server-side district validation (22 cities, 368 districts)', () =
     const f = openIsolated(); const env = { PROVIDER_DB: f.db, PROVIDER_WRITES_ENABLED: 'true', CF_PAGES_BRANCH: 'homepage-ads-p0-preview', CF_PAGES_URL: 'https://t.pet-life-center-web.pages.dev', PROVIDER_RATE_SECRET: 'r'.repeat(32) }
     const post = async (o: unknown, place = 'ChIJ_district_test_1') => (await handle({ request: new Request('https://t.pet-life-center-web.pages.dev/api/providers/claims', { method: 'POST', headers: { Origin: 'https://t.pet-life-center-web.pages.dev', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' }, body: JSON.stringify({ place_id: place, owned: o, contact_name: 'A', contact_email: 'a@example.com', contact_phone: '0912', ownership_confirmed: true }) }), env, waitUntil: () => {} })).status
     const rows = () => count(f.raw, 'SELECT (SELECT count(*) FROM providers)+(SELECT count(*) FROM provider_claims)+(SELECT count(*) FROM provider_source_refs) c')
-    for (const bad of [owned('火星市', ''), owned('臺北市', '板橋區'), owned('', '大安區'), owned('台北市', '')]) { expect(await post(bad)).toBe(400); expect(rows()).toBe(0) }
-    expect(await post(owned('臺北市', '大安區'))).toBe(202); expect(rows()).toBe(3)
+    for (const bad of [owned('火星市', ''), owned('臺北市', '板橋區'), owned('', '大安區')]) { expect(await post(bad)).toBe(400); expect(rows()).toBe(0) }
+    expect(await post(owned('台北市', '大安區'))).toBe(202); expect(rows()).toBe(3)
+    expect(JSON.parse((f.raw.prepare('SELECT proposed_fields FROM provider_claims').get() as { proposed_fields: string }).proposed_fields).city).toBe('臺北市')
   })
 })

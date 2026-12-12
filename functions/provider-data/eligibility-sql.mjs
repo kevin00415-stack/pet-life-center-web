@@ -28,7 +28,7 @@ export function strictUtc(value) {
   const t = Date.parse(value)
   return Number.isFinite(t) && new Date(t).toISOString().slice(0, 19) === value.slice(0, 19) ? t : null
 }
-export const timeOkSql = x => `(typeof(${x})='text' AND (${x} GLOB ${G1} OR ${x} GLOB ${G2}) AND julianday(${x}) IS NOT NULL AND strftime('%Y-%m-%dT%H:%M:%S',${x})=substr(${x},1,19))`
+export const timeOkSql = x => `(typeof(${x})='text' AND (${x} GLOB ${G1} OR ${x} GLOB ${G2}) AND substr(${x},12,2) BETWEEN '00' AND '23' AND substr(${x},15,2) BETWEEN '00' AND '59' AND substr(${x},18,2) BETWEEN '00' AND '59' AND julianday(${x}) IS NOT NULL AND strftime('%Y-%m-%dT%H:%M:%S',${x})=substr(${x},1,19))`
 /** Both accepted forms normalised to ".fffZ" so plain string comparison is an exact millisecond comparison. Only valid after timeOkSql. */
 export const timeNormSql = x => `(substr(${x},1,19)||'.'||CASE WHEN length(${x})=20 THEN '000' ELSE substr(${x},21,3) END||'Z')`
 export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"

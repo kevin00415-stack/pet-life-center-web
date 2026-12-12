@@ -32,6 +32,12 @@ export function adminAreaError(p: Pick<OwnedProvider,'country_code'|'admin_level
  if(districts.length===2&&districts[0]!==districts[1])return 'district_mismatch'
  return null
 }
+export function normalizeOwnedProvider(value: unknown): unknown {
+ if(!value || typeof value!=='object' || Array.isArray(value))return value
+ const p={...value} as Record<string,unknown>
+ if(p.country_code==='TW')for(const key of ['admin_level_1','admin_level_2','city','district'])if(typeof p[key]==='string')p[key]=p[key].replaceAll('台','臺')
+ return p
+}
 export function validOwnedProvider(v: unknown): v is OwnedProvider {
  if(!v || typeof v!=='object' || Array.isArray(v))return false
  const p=v as OwnedProvider

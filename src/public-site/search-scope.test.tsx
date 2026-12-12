@@ -22,9 +22,12 @@ test.each(categories)('%s country URLs and legacy empty URLs normalize without e
  }
  const fetcher = vi.fn(async(_url:string)=>Response.json({records:[]})); vi.stubGlobal('fetch',fetcher)
  await productionProvider({...emptyQuery,scope:'country',category})
- expect(fetcher).toHaveBeenCalledTimes(1)
- const url = new URL(String(fetcher.mock.calls[0][0]),'https://example.test')
- expect(url.searchParams.get('scope')).toBe('country'); expect(url.searchParams.has('admin1')).toBe(false)
+ expect(fetcher).toHaveBeenCalledTimes(2)
+ expect(fetcher.mock.calls.map(([url])=>new URL(url,'https://example.test').pathname)).toEqual(['/api/places/search','/api/providers/search'])
+ for(const [path] of fetcher.mock.calls) {
+  const url = new URL(path,'https://example.test')
+  expect(url.searchParams.get('scope')).toBe('country'); expect(url.searchParams.has('admin1')).toBe(false)
+ }
  expect(new URLSearchParams(searchParams({...emptyQuery,scope:'country',category,admin1:'  '})).has('admin1')).toBe(false)
 })
 test.each(regions)('$id explicit and legacy city URLs remain strict',region=>{

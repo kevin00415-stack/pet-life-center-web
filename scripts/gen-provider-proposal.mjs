@@ -67,9 +67,9 @@ BEGIN SELECT RAISE(ABORT,'published_content_invalid'); END;
 CREATE TRIGGER providers_upd_published_dedupe_keys BEFORE UPDATE OF dedupe_key_strong,dedupe_key_street ON providers
 WHEN NEW.publication_status='published' AND OLD.publication_status='published' AND (OLD.dedupe_key_strong IS NOT NEW.dedupe_key_strong OR OLD.dedupe_key_street IS NOT NEW.dedupe_key_street)
 BEGIN SELECT RAISE(ABORT,'published_dedupe_key_immutable'); END;
--- INSERT OR REPLACE of a published row may not smuggle in different dedupe keys either
+-- INSERT OR REPLACE must preserve a published identity as well as its dedupe keys; unpublish first.
 CREATE TRIGGER providers_ins_replace_dedupe_keys BEFORE INSERT ON providers
-WHEN EXISTS(SELECT 1 FROM providers o WHERE o.id=NEW.id AND o.publication_status='published' AND (o.dedupe_key_strong IS NOT NEW.dedupe_key_strong OR o.dedupe_key_street IS NOT NEW.dedupe_key_street))
+WHEN EXISTS(SELECT 1 FROM providers o WHERE o.id=NEW.id AND o.publication_status='published' AND (o.dedupe_key_strong IS NOT NEW.dedupe_key_strong OR o.dedupe_key_street IS NOT NEW.dedupe_key_street OR o.name_owned IS NOT NEW.name_owned OR o.address_owned IS NOT NEW.address_owned OR o.phone_owned IS NOT NEW.phone_owned))
 BEGIN SELECT RAISE(ABORT,'published_dedupe_key_immutable'); END;
 -- claim tokens: expiry must be a strict UTC time or NULL
 CREATE TRIGGER provider_claims_ins_token BEFORE INSERT ON provider_claims WHEN NEW.token_expires_at IS NOT NULL AND NOT COALESCE(${timeOkSql('NEW.token_expires_at')},0)

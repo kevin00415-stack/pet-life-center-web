@@ -2,11 +2,10 @@
 // Cross-checks src/public-site/taiwan-districts.ts against the official 內政部/NLSC 代碼服務-鄉鎮市區清單(戶政)
 // (data.gov.tw/dataset/102011, API https://api.nlsc.gov.tw/other/ListTown1/<縣市代碼>, free, 政府資料開放授權條款-第1版).
 // Needs network access to api.nlsc.gov.tw (blocked in the Claude workspace). Read-only: prints differences, never edits files.
-// County letter codes are the 戶政 codes; they were NOT verified from a live response — fix this table if the API disagrees.
 import { readFileSync } from 'node:fs'
-const CODES = { 臺北市: 'A', 臺中市: 'B', 基隆市: 'C', 臺南市: 'D', 高雄市: 'E', 新北市: 'F', 宜蘭縣: 'G', 桃園市: 'H', 嘉義市: 'I', 新竹縣: 'J', 苗栗縣: 'K', 南投縣: 'M', 彰化縣: 'N', 新竹市: 'O', 雲林縣: 'P', 嘉義縣: 'Q', 屏東縣: 'T', 花蓮縣: 'U', 臺東縣: 'V', 金門縣: 'W', 澎湖縣: 'X', 連江縣: 'Z' }
-const src = readFileSync(new URL('../src/public-site/taiwan-districts.ts', import.meta.url), 'utf8')
-const ours = Object.fromEntries([...src.matchAll(/'([^']+)': \[([^\]]*)\]/g)].map(m => [m[1], [...m[2].matchAll(/'([^']+)'/g)].map(x => x[1])]))
+const roster = JSON.parse(readFileSync(new URL('../src/public-site/taiwan-administrative-areas.json', import.meta.url), 'utf8'))
+const CODES = Object.fromEntries(roster.counties.map(c => [c.countyname, c.countycode]))
+const ours = Object.fromEntries(roster.counties.map(c => [c.countyname, c.districts.map(t => t.townname)]))
 const norm = s => s.replace(/台/g, '臺').trim()
 let diffs = 0
 for (const [city, code] of Object.entries(CODES)) {

@@ -24,9 +24,10 @@ describe('SQL proposal v2 — INSERT / INSERT OR REPLACE cannot publish an ineli
   const states: [string, Record<string, V>][] = [['unverified', { verification_status: 'unverified' }], ['rejected', { verification_status: 'rejected' }], ['claim pending', { claim_status: 'pending' }], ['claim rejected', { claim_status: 'rejected' }], ['dedupe unchecked', { dedupe_status: 'unchecked' }], ['dedupe needs_review', { dedupe_status: 'needs_review' }], ['no strong key', { dedupe_key_strong: null }], ['short key', { dedupe_key_strong: 'abc' }]]
   test.each(states)('%s cannot be inserted as published (INSERT and REPLACE)', (_n, patch) => { expect(bad(patch)).toThrow(/publish_not_eligible/); expect(bad(patch, 'INSERT OR REPLACE')).toThrow(/publish_not_eligible/) })
   test('non-published states are insertable without eligibility (they are not public)', () => { const f = fresh(); for (const [i, s] of ['unpublished', 'withdrawn', 'suspended'].entries()) ins(f.raw, base(i + 1, { publication_status: s, verification_status: 'unverified' })); expect(f.raw.prepare('SELECT count(*) c FROM public_providers').get()).toEqual({ c: 0 }) })
-  test('INSERT OR REPLACE of a valid published row over an existing id works; of an invalid one is blocked and keeps the old row', () => {
-    const f = fresh(); ins(f.raw, base(1)); ins(f.raw, base(1, { name_owned: '新名' }), 'INSERT OR REPLACE')
-    expect(() => ins(f.raw, base(1, { name_owned: '  ' }), 'INSERT OR REPLACE')).toThrow(); expect(f.raw.prepare('SELECT name_owned n FROM providers WHERE id=?').get(ID(1))).toEqual({ n: '新名' })
+  test('identical REPLACE works; changed or invalid published identity is blocked and keeps the old row', () => {
+    const f = fresh(); ins(f.raw, base(1)); ins(f.raw, base(1), 'INSERT OR REPLACE')
+    expect(() => ins(f.raw, base(1, { name_owned: '新名' }), 'INSERT OR REPLACE')).toThrow()
+    expect(() => ins(f.raw, base(1, { name_owned: '  ' }), 'INSERT OR REPLACE')).toThrow(); expect(f.raw.prepare('SELECT name_owned n FROM providers WHERE id=?').get(ID(1))).toEqual({ n: '店1' })
   })
 })
 

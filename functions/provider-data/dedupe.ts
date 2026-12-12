@@ -15,7 +15,7 @@ function cnNumber(s: string): string {
 export function normalizeAddress(address: string): string {
   let a = address.normalize('NFKC').toLowerCase().replace(BLANK, '').replace(/[,，.。;；:：\-－‐–—_()（）\[\]【】]/g, '').replace(/台/g, '臺')
   a = a.replace(/(\d+|[零〇一二三四五六七八九十]+)(?:樓|層|f)/g, (_m, n: string) => cnNumber(n) + '樓')
-  a = a.replace(/b(\d+)/g, '地下$1樓').replace(/地下(\d+|[一二三四五六七八九十]+)(?:樓|層)?/g, (_m, n: string) => '地下' + cnNumber(n) + '樓')
+  a = a.replace(/b(\d+)樓?/g, '地下$1樓').replace(/地下(\d+|[一二三四五六七八九十]+)(?:樓|層)?/g, (_m, n: string) => '地下' + cnNumber(n) + '樓')
   a = a.replace(/之(\d+|[一二三四五六七八九十]+)/g, (_m, n: string) => '之' + cnNumber(n))
   return a
 }

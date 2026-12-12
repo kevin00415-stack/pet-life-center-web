@@ -1,3 +1,4 @@
+import { ProviderPanel } from './ProviderData'
 import { GovernmentAttribution } from './GoogleMapsAttribution'
 import { businessInfo, businessInfoBlockers, businessInfoStatus } from './business-info'
 import { ServiceDirectory } from './ServiceDirectory'
@@ -22,6 +23,7 @@ export function ExtendedPage({page,locale}:{page:ExtendedPageKey;locale:LiveLoca
   {page!=='services' && t.sections.map(([title,cards],i)=><section id={'section-'+i} aria-labelledby={'heading-'+i} key={title}><h2 id={'heading-'+i}>{title}</h2><div className={legal?'extended-legal':'product-grid'}>{cards.map(([heading,body])=><section className="product-card" key={heading}><h3>{heading}</h3><p>{body}</p></section>)}</div></section>)}
   {page!=='services' && t.faq.length>0&&<section id="faq"><h2>{en?'Frequently asked questions':'常見問題'}</h2>{t.faq.map(([q,a])=><details className="product-faq" key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>}
   {page==='business'&&<section className="product-panel"><h2>{en?'Partnership contact':'合作聯絡'}</h2><p>{en?'The support page provides the official email. This link does not send an enquiry.':'支援頁提供正式聯絡信箱。此連結不會送出洽詢。'}</p><div className="w2-actions"><SiteButton route="support" locale={locale}>{en?'View contact status':'查看聯絡管道狀態'}</SiteButton></div></section>}
+  {page==='business'&&<ProviderPanel locale={locale}/>}
   {page==='support'&&<section className="product-panel"><h2>{en?'Download availability':'下載開放狀態'}</h2><p>{en?'Check the download page for confirmed release information.':'前往下載頁確認正式發布資訊。'}</p><div className="w2-actions"><SiteButton route="download" locale={locale}>{c.pages.download.title}</SiteButton></div></section>}
   <section className="product-related"><h2>{en?'Explore next':'接著了解'}</h2><div className="w2-actions">{relatedLinks[page].map(route=><SiteButton key={route} route={route} locale={locale} secondary>{c.pages[route].label??c.pages[route].title}</SiteButton>)}</div></section>
  </article>
