@@ -89,11 +89,23 @@ describe('P1-03 month-boundary race (Codex FAIL #1)', () => {
     await Promise.all(Array.from({ length: 12 }, () => search(ctx(impl), upstream)))
     for (const m of ['2026-11', '2026-12']) expect(rows.get(m)!).toBeLessThanOrEqual(GOOGLE_MONTHLY_HARD_CAP)
   })
-  test('D1 failure mid-flight (after reserve, during release/verify) sends nothing extra', async () => {
+  test('D1 unavailable before any reservation: nothing is sent and nothing is counted', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     at('2026-12-15T12:00:00.000Z')
-    const { impl } = db({}, 0, { failAfter: 0 })
+    const { impl, rows } = db({}, 0, { failAfter: 0 })
     const upstream = vi.fn(async () => Response.json({ places: [] }))
-    expect((await search(ctx(impl), upstream)).status).toBe(503); expect(upstream).not.toHaveBeenCalled()
+    expect((await search(ctx(impl), upstream)).status).toBe(503); expect(upstream).not.toHaveBeenCalled(); expect(rows.size).toBe(0)
+  })
+  test('mid-flight: reservation SUCCEEDS, the clock then crosses the boundary, and D1 fails during release/re-reserve → nothing is sent; the old month stays over-counted', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    at('2026-12-01T07:59:54.000Z')
+    // op 1 = the reservation (succeeds; 6 s latency pushes the clock past 08:00:00Z); every later D1 operation throws.
+    const { impl, rows } = db({ '2026-11': 100 }, 6000, { failAfter: 1 })
+    const upstream = vi.fn(async () => Response.json({ places: [] }))
+    const res = await search(ctx(impl), upstream)
+    expect(res.status).toBe(503); expect(upstream).not.toHaveBeenCalled()
+    expect(rows.get('2026-11')).toBe(101) // reserved and could not be released: safe-side over-count
+    expect(rows.has('2026-12')).toBe(false)
+    expect(billingMonth(new Date())).toBe('2026-12') // the clock really did cross the boundary
   })
 })
