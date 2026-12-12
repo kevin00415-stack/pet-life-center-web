@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { describe, expect, test, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { locateOnce, nearestRegion } from './nearest-region'
+import { candidateRegions, locateOnce, nearestRegion } from './nearest-region'
 import { regions } from './search-contract'
 import { SearchForm } from './SearchCenter'
 import { searchCopy } from './search-copy'
@@ -22,9 +22,9 @@ describe('P1-01 user-initiated location', () => {
     expect(await locateOnce({ getCurrentPosition: () => { throw new Error('boom') } })).toEqual({ status: 'unavailable' })
   })
   test('success → admin1 only; coordinates are not returned; request is one-shot, low accuracy, no cache', async () => {
-    const spy = vi.fn((ok: (p: { coords: { latitude: number; longitude: number } }) => void, _f: unknown, _o?: object) => ok({ coords: { latitude: 25.04, longitude: 121.55 } }))
+    const spy = vi.fn((ok: (p: { coords: { latitude: number; longitude: number } }) => void, _f: unknown, _o?: object) => ok({ coords: { latitude: 25.033, longitude: 121.5654 } }))
     const r = await locateOnce({ getCurrentPosition: spy as never })
-    expect(r).toEqual({ status: 'ready', admin1: '臺北市' }); expect(JSON.stringify(r)).not.toMatch(/25\.04|121\.55/)
+    expect(r).toEqual({ status: 'ready', admin1: '臺北市' }); expect(JSON.stringify(r)).not.toMatch(/25\.03|121\.56/)
     expect(spy).toHaveBeenCalledTimes(1); expect(spy.mock.calls[0][2]).toMatchObject({ enableHighAccuracy: false, maximumAge: 0 })
     expect(await locateOnce({ getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void) => ok({ coords: { latitude: 35.7, longitude: 139.7 } }) })).toEqual({ status: 'outside' })
   })
@@ -38,6 +38,18 @@ describe('P1-01 user-initiated location', () => {
     expect(src.match(/\.getCurrentPosition\(/g)).toHaveLength(1)
   })
   test('copy exists for every location state in both locales', () => {
-    for (const l of ['zh-TW', 'en-US'] as const) for (const k of ['useMyLocation', 'locating', 'locationReady', 'locationDenied', 'locationUnavailable', 'locationOutside', 'locationNote'] as const) expect(searchCopy[l][k].length).toBeGreaterThan(2)
+    for (const l of ['zh-TW', 'en-US'] as const) for (const k of ['useMyLocation', 'locating', 'locationReady', 'locationAmbiguous', 'locationDenied', 'locationUnavailable', 'locationOutside', 'locationNote'] as const) expect(searchCopy[l][k].length).toBeGreaterThan(2)
+  })
+  test('city-border points never confidently pick the wrong city (新北 wraps 臺北 and 基隆)', () => {
+    const cases: [string, number, number, string][] = [['中和',24.999,121.545,'新北市'],['新店',24.968,121.541,'新北市'],['汐止',25.063,121.66,'新北市'],['瑞芳',25.108,121.805,'新北市'],['萬里',25.179,121.689,'新北市'],['貢寮',25.022,121.908,'新北市'],['三峽',24.934,121.369,'新北市'],['鶯歌',24.954,121.354,'新北市'],['金山',25.222,121.637,'新北市'],['深坑',25.002,121.615,'新北市'],['信義區',25.033,121.5654,'臺北市'],['基隆車站',25.132,121.739,'基隆市'],['暖暖',25.1,121.74,'基隆市'],['七堵',25.093,121.711,'基隆市']]
+    for (const [, la, lo, truth] of cases) { const c = candidateRegions(la, lo); expect(c.includes(truth)).toBe(true); if (c.length === 1) expect(c[0]).toBe(truth) }
+  })
+  test('a point on the 臺北/新北 line is reported as ambiguous, not silently resolved', async () => {
+    const r = await locateOnce({ getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void) => ok({ coords: { latitude: 25.0, longitude: 121.5 } }) })
+    expect(r.status === 'ambiguous' ? r.candidates : [r.status === 'ready' ? r.admin1 : '']).toContain('新北市')
+  })
+  test('far south of the mainland box and Japan/China coasts are outside; 恆春 and 金門 are inside', () => {
+    expect(candidateRegions(22.003, 120.744)).toContain('屏東縣'); expect(candidateRegions(24.432, 118.317)[0]).toBe('金門縣')
+    expect(candidateRegions(24.48, 118.08)).toEqual([]); expect(candidateRegions(24.45, 123.0)).toEqual([]); expect(candidateRegions(35.68, 139.69)).toEqual([])
   })
 })

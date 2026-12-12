@@ -32,8 +32,9 @@ export function SearchForm({ locale, initial = emptyQuery, compact = false }: { 
  const [admin1, setAdmin1] = useState(initial.admin1)
  const [category, setCategory] = useState(canonicalCategory(initial.category))
  const validationId = useId()
- const [locState,setLocState]=useState<'idle'|'locating'|'ready'|'denied'|'unavailable'|'timeout'|'outside'>('idle')
- const locate=async()=>{ setLocState('locating'); const r=await locateOnce(typeof navigator!=='undefined'?navigator.geolocation:undefined); if(r.status==='ready')setAdmin1(r.admin1); setLocState(r.status) }
+ const [locState,setLocState]=useState<'idle'|'locating'|'ready'|'ambiguous'|'denied'|'unavailable'|'timeout'|'outside'>('idle')
+ const [candidates,setCandidates]=useState<string[]>([])
+ const locate=async()=>{ setLocState('locating'); const r=await locateOnce(typeof navigator!=='undefined'?navigator.geolocation:undefined); setCandidates(r.status==='ambiguous'?r.candidates:[]); if(r.status==='ready')setAdmin1(r.admin1); setLocState(r.status) }
  const cityMissing = category === 'sos' && !admin1.trim()
  const scope = admin1 || category === 'sos' ? 'admin1' : 'country'
  const canSubmit = governmentCategory(category) && validQuery({...emptyQuery, countryCode: initial.countryCode, scope, category, admin1})
@@ -51,7 +52,7 @@ export function SearchForm({ locale, initial = emptyQuery, compact = false }: { 
   <input type="hidden" name="scope" value={scope}/>
   {admin1 && <input type="hidden" name="admin1" value={admin1}/>}
   <label>{c.city} {locale==='zh-TW'?(category==='sos'?'（必填）':'（可選全台）'):(category==='sos'?'(required)':'(all Taiwan available)')}<select required={category==='sos'} aria-invalid={cityMissing} aria-describedby={cityMissing ? validationId : undefined} value={admin1} onChange={event=>setAdmin1(event.target.value)}><option value="" disabled={category==='sos'}>{category==='sos'?c.allCities:c.countrySearch}</option>{admin1 && !regions.some(r=>r.id===admin1) && <option value={admin1}>{admin1}</option>}{regions.map(region=><option key={region.id} value={region.id}>{region.name[locale]}</option>)}</select></label>
-  <div className="sc-locate"><button type="button" className="w2-button sc-locate-button" onClick={locate} disabled={locState==='locating'}>{locState==='locating'?c.locating:c.useMyLocation}</button><p className="sc-hint">{c.locationNote}</p>{locState!=='idle'&&locState!=='locating'&&<p className="sc-hint" role="status">{locState==='ready'?c.locationReady:locState==='denied'?c.locationDenied:locState==='outside'?c.locationOutside:c.locationUnavailable}</p>}</div>
+  <div className="sc-locate"><button type="button" className="w2-button sc-locate-button" onClick={locate} disabled={locState==='locating'}>{locState==='locating'?c.locating:c.useMyLocation}</button><p className="sc-hint">{c.locationNote}</p>{locState!=='idle'&&locState!=='locating'&&<p className="sc-hint" role="status">{locState==='ready'?c.locationReady:locState==='ambiguous'?c.locationAmbiguous+' '+candidates.map(id=>regions.find(r=>r.id===id)?.name[locale]??id).join(' / '):locState==='denied'?c.locationDenied:locState==='outside'?c.locationOutside:c.locationUnavailable}</p>}</div>
   <label className="sc-keyword">{c.keyword} {locale==='zh-TW'?'（選填）':'(optional)'}<input type="search" name="q" maxLength={100} defaultValue={initial.q} placeholder={c.placeholder}/></label>
   <button className="w2-button sc-submit" type="submit" disabled={!canSubmit} aria-describedby={!canSubmit ? validationId : undefined}><MagnifyingGlassIcon size={20} aria-hidden="true"/>{c.submit}</button>
   {!category && <p id={validationId} className="sc-hint" role="status">{c.allCategories}</p>}
