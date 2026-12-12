@@ -171,7 +171,7 @@ export async function detail(context: Context, placeId: string, fetcher: typeof 
 export async function ownedMedical(rows:PlaceRecord[],env:PlacesEnv,category:string,filter=true):Promise<PlaceRecord[]> {
  if(!env.PROVIDER_DB||!rows.length)return rows
  try {
- const refs=await env.PROVIDER_DB.prepare(`SELECT s.source_id,p.is_24h,p.emergency_available,p.emergency_status,p.temporary_closed,p.verified_at,p.verification_expires_at,p.verification_status FROM providers p JOIN provider_source_refs s ON s.provider_id=p.id WHERE s.source='google_place_id' AND s.source_id IN (${rows.map(()=>'?').join(',')}) AND p.name_owned IS NOT NULL`).bind(...rows.map(r=>r.placeId)).all<any>()
+ const refs=await env.PROVIDER_DB.prepare(`SELECT s.source_id,p.is_24h,p.emergency_available,p.emergency_status,p.temporary_closed,p.verified_at,p.verification_expires_at,p.verification_status FROM providers p JOIN provider_source_refs s ON s.provider_id=p.id WHERE s.source='google_place_id' AND s.source_id IN (${rows.map(()=>'?').join(',')}) AND p.name_owned IS NOT NULL AND p.verification_status='verified' AND p.claim_status='verified'`).bind(...rows.map(r=>r.placeId)).all<any>()
  const data=new Map(refs.results.map(p=>[p.source_id,p]))
  return rows.flatMap(row=>{const p=data.get(row.placeId);if(!p)return [row]
  const current=medicalVerificationCurrent(p),notEmergency=p.temporary_closed===1||p.is_24h===0||p.emergency_available===0

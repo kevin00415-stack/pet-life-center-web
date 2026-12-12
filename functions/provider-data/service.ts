@@ -4,6 +4,7 @@ import type { ReviewerAuthEnv } from './reviewer-auth'
 import type { Database, Value } from './database'
 import { validOwnedProvider, reportReasons } from '../../src/public-site/provider-contract'
 import { validPlaceId } from '../../src/public-site/places-contract'
+import { PUBLIC_COLUMNS, publicProviderById, publicProviderByPlace, publicProviders } from './public-read'
 export interface Env extends ReviewerAuthEnv { PROVIDER_DB?:Database; PROVIDER_REVIEW_SECRET?:string; PROVIDER_RATE_SECRET?:string; PROVIDER_WRITES_ENABLED?:string; CF_PAGES_BRANCH?:string; CF_PAGES_URL?:string }
 export interface Context {request:Request;env:Env;waitUntil(p:Promise<unknown>):void}
 const enc=new TextEncoder()
@@ -30,18 +31,24 @@ export async function limit(c:Context){
 }
 const str=(v:unknown,n=500):v is string=>typeof v==='string' && v.trim().length>0 && v.length<=n
 const uuid=(v:unknown):v is string=>typeof v==='string' && /^[0-9a-f-]{36}$/.test(v)
-const publicColumns='id,country_code,admin_level_1,admin_level_2,city,district,postal_code,latitude,longitude,timezone,locale,category,name_owned,phone_owned,address_owned,website_owned,is_24h,emergency_status,emergency_available,emergency_rule,opening_hours_owned,temporary_closed,verified_at,verification_expires_at,verification_status,claim_status,version,updated_at'
 export async function handle(c:Context):Promise<Response>{
  const {request:r,env}=c,db=env.PROVIDER_DB?operationDatabase(env.PROVIDER_DB):undefined,u=new URL(r.url),path=u.pathname.replace(/^\/api\/providers\/?/,'').split('/').filter(Boolean)
  if(r.method==='GET' && path.join('/')==='status')return reply({readable:!!db,writable:!!db && previewWriteAllowed(c) && (env.PROVIDER_RATE_SECRET?.length??0)>=32});
  if(!db)return reply({error:'provider_data_unavailable'},503)
  try{
  if(r.method==='GET' && path[0]!=='review'){
+ if(path.length===2 && uuid(path[0]) && path[1]==='mine'){
+ // Owner-token read: the owner can always see their own (even unpublished) record; nothing else is exposed.
+ const token=r.headers.get('Authorization')?.replace(/^Bearer /,'');if(!token||token.length>256)return reply({error:'unauthorized'},401)
+ const claim=await db.prepare("SELECT id FROM provider_claims WHERE provider_id=? AND status='verified' AND owner_token_hash=? AND token_expires_at>?").bind(path[0],await digest(token),now()).first<{id:string}>();if(!claim)return reply({error:'unauthorized'},401)
+ const row=await db.prepare(`SELECT ${PUBLIC_COLUMNS.join(',')} FROM providers WHERE id=?`).bind(path[0]).first();return row?reply({provider:row}):reply({error:'not_found'},404)
+ }
  if(path.length>1)return reply({error:'not_found'},404)
- if(path.length===1){if(!uuid(path[0]))return reply({error:'not_found'},404);const row=await db.prepare(`SELECT ${publicColumns} FROM providers WHERE id=? AND name_owned IS NOT NULL AND verification_status<>'rejected'`).bind(path[0]).first();return row?reply({provider:row}):reply({error:'not_found'},404)}
- const place=u.searchParams.get('place_id');if(place){if(!validPlaceId(place))return reply({error:'invalid_input'},400);const row=await db.prepare(`SELECT ${publicColumns.split(',').map(x=>'p.'+x).join(',')} FROM providers p JOIN provider_source_refs s ON s.provider_id=p.id WHERE s.source='google_place_id' AND s.source_id=? AND p.name_owned IS NOT NULL AND p.verification_status<>'rejected'`).bind(place).first();return reply({provider:row})}
+ // Public readers: one eligibility rule (public-read.ts), fail-closed. Unverified/unpublished/withdrawn/suspended/expired are never returned.
+ if(path.length===1){if(!uuid(path[0]))return reply({error:'not_found'},404);const row=await publicProviderById(db,path[0]);return row?reply({provider:row}):reply({error:'not_found'},404)}
+ const place=u.searchParams.get('place_id');if(place){if(!validPlaceId(place))return reply({error:'invalid_input'},400);return reply({provider:await publicProviderByPlace(db,place)})}
  const country=u.searchParams.get('country')??'TW';if(!/^[A-Z]{2}$/.test(country))return reply({error:'invalid_country'},400)
- return reply({providers:(await db.prepare(`SELECT ${publicColumns} FROM providers WHERE country_code=? AND name_owned IS NOT NULL AND verification_status<>'rejected' ORDER BY updated_at DESC,id LIMIT 100`).bind(country).all()).results})
+ return reply({providers:await publicProviders(db,country)})
  }
  if(!previewWriteAllowed(c))return reply({error:'writes_not_configured'},503)
  if(path[0]==='review'){
