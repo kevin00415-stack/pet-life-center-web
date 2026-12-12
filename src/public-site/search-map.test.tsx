@@ -4,13 +4,13 @@ import { describe, expect, test, vi, beforeEach } from 'vitest'
 import { SearchMap, plottable } from './SearchMap'
 import { SearchResults } from './SearchCenter'
 import W1Website from './W1Website'
-import { MAP_BASEMAP, MAX_MAP_MARKERS } from './map-config'
+import { basemapFor, NLSC_APPROVED, MAX_MAP_MARKERS } from './map-config'
 import { readSearchState, writeSearchState } from './search-state'
 import { resolveRoute } from './routes'
 import type { SearchRecord } from './search-contract'
 
 const src = (f: string) => readFileSync('src/public-site/' + f, 'utf8')
-const rec = (id: string, gps?: { lat: number; lng: number }): SearchRecord => ({ id, name: { 'zh-TW': '測試店' + id, 'en-US': 'Test ' + id }, address: { 'zh-TW': '臺北市測試路1號', 'en-US': '1 Test Rd, Taipei' }, mainCategory: 'life', subCategory: 'grooming', location: { countryCode: 'TW', admin1: '臺北市' }, services: [], source: { name: { 'zh-TW': 's', 'en-US': 's' }, url: 'https://data.gov.tw/dataset/1' }, ...(gps ? { gps } : {}) } as unknown as SearchRecord)
+const rec = (id: string, gps?: { lat: number; lng: number }): SearchRecord => ({ id, ...(gps ? { gpsSource: 'merchant-confirmed' as const } : {}), name: { 'zh-TW': '測試店' + id, 'en-US': 'Test ' + id }, address: { 'zh-TW': '臺北市測試路1號', 'en-US': '1 Test Rd, Taipei' }, mainCategory: 'life', subCategory: 'grooming', location: { countryCode: 'TW', admin1: '臺北市' }, services: [], source: { name: { 'zh-TW': 's', 'en-US': 's' }, url: 'https://data.gov.tw/dataset/1' }, ...(gps ? { gps } : {}) } as unknown as SearchRecord)
 
 describe('V1.3 search page and map module', () => {
   test('only finite in-Taiwan coordinates are plottable; nothing is guessed', () => {
@@ -53,7 +53,7 @@ describe('V1.3 search page and map module', () => {
     expect(home).toContain('sc-entry-card'); expect(home).not.toContain('sc-map')
   })
   test('map uses no paid or Google mapping service and contacts no tile server until approved', () => {
-    expect(MAP_BASEMAP).toBeNull()
+    expect(NLSC_APPROVED).toBe(false); expect(basemapFor('TW')).toBeNull(); expect(basemapFor('JP')).toBeNull()
     for (const f of ['SearchMap.tsx', 'map-config.ts']) expect(src(f)).not.toMatch(/maps\.googleapis|google\.com\/maps|AIza|mapbox|api\.maptiler|tile\.openstreetmap/i)
     expect(src('SearchMap.tsx')).toContain("import('leaflet')") // lazy: the home page never loads the map engine
   })
