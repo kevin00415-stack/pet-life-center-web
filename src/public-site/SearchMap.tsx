@@ -52,10 +52,13 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const selected = selectedId ? records.find(r => r.id === selectedId) : undefined
   const key = markerKey(shown)
 
-  // Create the map once, only when there is something to plot (Leaflet is loaded lazily; the home page never pays for it).
+  // Map lifecycle: one Leaflet map per "has something to plot" run. When the data empties (canvas unmounts) or the component
+  // unmounts, the map and its markers are destroyed and the engine reference cleared; new data builds a fresh map on the new canvas.
+  const hasShown = shown.length > 0
   useEffect(() => {
-    if (!shown.length || !host.current || engine.current) return
+    if (!hasShown || !host.current) return
     let cancelled = false
+    let created: NonNullable<typeof engine.current> | null = null
     void import('leaflet').then(L => {
       if (cancelled || !host.current) return
       const map = L.map(host.current, { zoomControl: true, attributionControl: !!basemap, worldCopyJump: false }).setView([TAIWAN_VIEW.lat, TAIWAN_VIEW.lng], TAIWAN_VIEW.zoom)
@@ -66,12 +69,17 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
         tiles.on('tileload', () => { errors = 0 })
         tiles.on('tileerror', () => { if (++errors >= TILE_ERROR_LIMIT) { map.removeLayer(tiles); setTilesFailed(true) } })
       }
-      engine.current = { map, layer: L.layerGroup().addTo(map), L, markers: new Map() }
+      created = { map, layer: L.layerGroup().addTo(map), L, markers: new Map() }
+      engine.current = created; fitted.current = ''
       setReady(true)
     })
-    return () => { cancelled = true }
-  }, [shown.length > 0])
-  useEffect(() => () => { engine.current?.map.remove(); engine.current = null }, [])
+    return () => {
+      cancelled = true
+      if (created) { created.layer.clearLayers(); created.markers.clear(); created.map.remove() }
+      if (engine.current === created) engine.current = null
+      fitted.current = ''; setReady(false)
+    }
+  }, [hasShown])
 
   // Markers follow the result set; the view fits them.
   useEffect(() => {
