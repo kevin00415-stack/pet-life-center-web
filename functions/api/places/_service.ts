@@ -4,6 +4,7 @@ import { categories, categoryIds, canonicalCategory, filterRecords, parseSearchQ
 import type { SearchCategory, SearchQuery } from '../../../src/public-site/search-contract'
 import { unverified24h, validPlaceId } from '../../../src/public-site/places-contract'
 import type { PlaceRecord, PaymentOptions } from '../../../src/public-site/places-contract'
+import { fieldMaskAllowed, reserveGoogleRequest, userInitiated } from './_quota'
 
 interface Statement {
   bind(...values: (string | number)[]): Statement
@@ -33,10 +34,10 @@ export const terms: Record<SearchCategory, string> = {
   supplies: '寵物用品', training: '寵物訓練', photography: '寵物攝影',
   grooming: '寵物美容', transport: '寵物接送', restaurant: '寵物友善餐廳',
 }
-// General lists use Text Search Pro; only SOS requests Enterprise phone fields.
+// Cost guard: only Essentials/Pro fields. Phone, hours, website and payment fields are Enterprise SKUs and are never requested.
 export const LIST_FIELDS = 'places.id,places.displayName,places.formattedAddress,places.addressComponents,places.location,places.types,places.businessStatus,places.attributions'
-export const SOS_LIST_FIELDS = LIST_FIELDS + ',places.internationalPhoneNumber,places.nationalPhoneNumber'
-export const DETAIL_FIELDS = 'id,displayName,formattedAddress,addressComponents,location,types,businessStatus,attributions,internationalPhoneNumber,nationalPhoneNumber,regularOpeningHours,websiteUri,paymentOptions'
+export const SOS_LIST_FIELDS = LIST_FIELDS
+export const DETAIL_FIELDS = 'id,displayName,formattedAddress,addressComponents,location,types,businessStatus,attributions'
 const normalize = (s: string) => s.normalize('NFKC').trim().replaceAll('台', '臺')
 const text = (s: string) => ({ 'zh-TW': s, 'en-US': s })
 export function json(body: unknown, status = 200) {
@@ -99,7 +100,12 @@ async function guard(context: Context): Promise<Response | null> {
   context.waitUntil(env.PLACES_GUARD.prepare('DELETE FROM request_limits WHERE window < ?').bind(window - 2).run().catch(() => undefined))
   return null
 }
+export class GoogleBlocked extends Error { constructor(readonly reason: string) { super(reason) } }
 async function google(env: PlacesEnv, path: string, fields: string, body?: unknown, fetcher: typeof fetch = fetch) {
+  // Every paid request passes here: field allowlist first, then the atomic monthly reservation. Fail closed.
+  if (!fieldMaskAllowed(fields)) throw new GoogleBlocked('forbidden_field')
+  const reservation = await reserveGoogleRequest(env.PLACES_GUARD)
+  if (!reservation.ok) throw new GoogleBlocked(reservation.reason)
   const response = await fetcher('https://places.googleapis.com/v1/' + path, {
     method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY!, 'X-Goog-FieldMask': fields },
     ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(8000), redirect: 'manual',
@@ -110,6 +116,7 @@ async function google(env: PlacesEnv, path: string, fields: string, body?: unkno
 export async function search(context: Context, fetcher: typeof fetch = fetch) {
   const query = requestQuery(new URL(context.request.url))
   if (!query) return json({ error: 'invalid_query' }, 400)
+  if (!userInitiated(context.request)) return json({ error: 'background_request_refused' }, 403)
   try {
     const blocked = await guard(context); if (blocked) return blocked
     const category = query.category as SearchCategory
@@ -130,7 +137,7 @@ export async function search(context: Context, fetcher: typeof fetch = fetch) {
     const unique = [...new Map(results.map(r => [r.id,r])).values()]
     await Promise.all(unique.map(row => context.env.PLACES_GUARD!.prepare('INSERT OR IGNORE INTO admitted_places (place_id, category) VALUES (?, ?)').bind(row.id,category).run()))
     return json({ records: await ownedMedical(unique as PlaceRecord[],context.env,category), fetchedAt: now, retrievedAt: now })
-  } catch { return json({ error: 'source_unavailable' }, 503) }
+  } catch (error) { return error instanceof GoogleBlocked ? json({ error: 'quota_guard_blocked', reason: error.reason }, 503) : json({ error: 'source_unavailable' }, 503) }
 }
 export async function detail(context: Context, placeId: string, fetcher: typeof fetch = fetch) {
   const url = new URL(context.request.url), rawCategory = url.searchParams.get('category') ?? 'hospital'
@@ -138,6 +145,7 @@ export async function detail(context: Context, placeId: string, fetcher: typeof 
   // Old dog-park admissions refer to parks, so never relabel those places as shelters.
   if (category === 'dog-park' && validPlaceId(placeId) && [...url.searchParams.keys()].every(k => k === 'category') && url.searchParams.getAll('category').length === 1) return Response.redirect(new URL('/api/places/search?category=rescue-shelter&scope=country&countryCode=TW', url).href, 307)
   if (!validPlaceId(placeId) || !categoryIds.includes(category as SearchCategory) || [...url.searchParams.keys()].some(k => k !== 'category') || url.searchParams.getAll('category').length > 1) return json({ error: 'invalid_query' }, 400)
+  if (!userInitiated(context.request)) return json({ error: 'background_request_refused' }, 403)
   try {
     const blocked = await guard(context); if (blocked) return blocked
     let admitted = await context.env.PLACES_GUARD!.prepare('SELECT place_id FROM admitted_places WHERE place_id = ? AND category = ?').bind(placeId,category).first<{place_id:string}>()
@@ -154,7 +162,7 @@ export async function detail(context: Context, placeId: string, fetcher: typeof 
     row.paymentOptions = raw.paymentOptions
     // Google opening hours never create a Guardian verification record.
     return json({ record: (await ownedMedical([row],context.env,category,false))[0] })
-  } catch { return json({ error: 'source_unavailable' }, 503) }
+  } catch (error) { return error instanceof GoogleBlocked ? json({ error: 'quota_guard_blocked', reason: error.reason }, 503) : json({ error: 'source_unavailable' }, 503) }
 }
 
 // Read-only enrichment. Never persist or overwrite Google content as owned data.

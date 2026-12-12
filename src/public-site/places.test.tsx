@@ -105,12 +105,9 @@ describe('Places production boundary',()=>{
   expect((await detail(context(id),id,upstream)).status).toBe(503)
   expect(upstream).toHaveBeenCalledTimes(1)
  })
- test('one list request retrieves phones without hours or website',()=>{
-  expect(SOS_LIST_FIELDS).toContain('places.internationalPhoneNumber')
-  expect(SOS_LIST_FIELDS).toContain('places.nationalPhoneNumber')
-  expect(LIST_FIELDS).not.toMatch(/Phone|Hours|website|payment|price/)
-  expect(DETAIL_FIELDS).toContain('paymentOptions')
-  expect(DETAIL_FIELDS).toContain('internationalPhoneNumber')
+ test('V1.2.4 P1-03: no field mask contains a high-price (Enterprise/Atmosphere) SKU field',()=>{
+  for (const mask of [LIST_FIELDS,SOS_LIST_FIELDS,DETAIL_FIELDS]) expect(mask).not.toMatch(/Phone|Hours|website|payment|price|rating|review/i)
+  expect(SOS_LIST_FIELDS).toBe(LIST_FIELDS)
  })
  test('city uses explicit Taiwan components and fails closed for conflicting or missing region',()=>{
   expect(resolveCity(raw)).toBe('臺北市')
