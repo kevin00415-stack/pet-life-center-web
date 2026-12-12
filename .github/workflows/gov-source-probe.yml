@@ -1,5 +1,5 @@
 # TEMPORARY probe — remove after evidence is collected. No secrets, no R2, no artifacts, no deploy.
-# Runs only on pushes to the verification branch that touch this file. probe-run: 2
+# Runs only on pushes to the verification branch that touch this file. probe-run: 3
 name: gov-source-probe
 on:
   push:
@@ -34,6 +34,7 @@ jobs:
             echo "curl_exit=$?"
             set -e
           done
+          for P in 443 80; do (timeout 8 bash -c "exec 3<>/dev/tcp/$H/$P" 2>/dev/null && echo "tcp_$P=open" || echo "tcp_$P=fail_or_timeout"); done
           echo "openssl_verify=$(echo | timeout 20 openssl s_client -connect $H:443 -servername $H 2>/dev/null | grep -E '^Verify return code' | head -1)"
           echo "chain_certs_sent=$(echo | timeout 20 openssl s_client -connect $H:443 -servername $H -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE')"
       - name: Evaluate against acceptance criteria
