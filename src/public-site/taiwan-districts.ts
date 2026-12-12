@@ -1,8 +1,9 @@
 /**
  * City → district (區/鄉/鎮/市) options for the cascading dropdown (V1.3.2).
- * SOURCE STATUS: typed from the public administrative-division list; NOT yet cross-checked against the
- * 營業戰略衛星 data (folder not reachable from this workspace) or the 內政部 official table. Owner/Codex must verify
- * before release. Names only — no coordinates, no centroids.
+ * SOURCE STATUS (V1.3.3): counts match the published 368-district total and per-county counts (secondary source, tests
+ * enforce them). Name-by-name check against the official 內政部/NLSC 代碼服務-鄉鎮市區清單(戶政)
+ * (data.gov.tw/dataset/102011) is scripted in scripts/verify-districts.mjs but could NOT be run here (api.nlsc.gov.tw is
+ * blocked in this workspace) — run it from a networked machine before release. Names only — no coordinates, no centroids.
  */
 export const taiwanDistricts: Readonly<Record<string, readonly string[]>> = {
   '臺北市': ['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'],

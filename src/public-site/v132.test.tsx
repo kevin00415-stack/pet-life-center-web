@@ -26,6 +26,8 @@ describe('V1.3.2 decisions', () => {
   test('district data: every city has options, names are valid, unique per city, no coordinates', () => {
     expect(Object.keys(taiwanDistricts).sort()).toEqual(regions.map(r => r.id).sort())
     for (const [city, list] of Object.entries(taiwanDistricts)) { expect(list.length, city).toBeGreaterThan(1); expect(new Set(list).size, city).toBe(list.length); for (const d of list) expect(DISTRICT_PATTERN.test(d), city + d).toBe(true) }
+    expect(Object.values(taiwanDistricts).flat()).toHaveLength(368)
+    expect(Object.fromEntries(Object.entries(taiwanDistricts).map(([k, v]) => [k, v.length]))).toEqual({ 臺北市: 12, 新北市: 29, 桃園市: 13, 臺中市: 29, 臺南市: 37, 高雄市: 38, 基隆市: 7, 新竹市: 3, 嘉義市: 2, 新竹縣: 13, 苗栗縣: 18, 彰化縣: 26, 南投縣: 13, 雲林縣: 20, 嘉義縣: 18, 屏東縣: 33, 宜蘭縣: 12, 花蓮縣: 13, 臺東縣: 16, 澎湖縣: 6, 金門縣: 6, 連江縣: 4 })
     expect(taiwanDistricts['臺北市']).toHaveLength(12); expect(taiwanDistricts['新北市']).toHaveLength(29); expect(taiwanDistricts['高雄市']).toHaveLength(38)
   })
   test.each(['zh-TW', 'en-US'] as const)('district is a dropdown that appears only after a city is chosen and lists that city (%s)', locale => {
