@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { GuardianLogo } from './GuardianLogo'
 import type { LiveLocale, RouteKey } from './routes'
 import { internalHref } from './routes'
-import { SearchCenter } from './SearchCenter'
+import { SearchEntry } from './SearchCenter'
 import { SearchUnavailable } from './SearchUnavailable'
 import { HeroAds, HomepageProducts } from './HomepageAds'
 import type { AdAudience, HomepageAd } from './homepage-ads'
@@ -85,7 +85,7 @@ export function PlatformHome({locale,searchEnabled,ads,adAudience = {country:'TW
    }/>
   </div>
   {onAdAudienceChange && <details className="ad-audience-picker"><summary>{en?'Ad display region':'廣告顯示地區'}{adAudience.city ? ` · ${adAudience.city}` : ''}</summary><AdRegionFields value={adAudience} onChange={onAdAudienceChange} english={en}/><p>{en?'Only changes advertising. Service search keeps its own region settings.':'僅調整廣告顯示；服務搜尋使用自己的地區條件。'}</p></details>}
-  {searchEnabled?<SearchCenter locale={locale}/>:<SearchUnavailable locale={locale}/>}
+  {searchEnabled?<SearchEntry locale={locale}/>:<SearchUnavailable locale={locale}/>}
   <GuardianHomePreview locale={locale}/>
   <HomepageProducts ads={activeAds} english={en}/>
   <section className="w2-section platform-planned" data-status="planned"><details><summary>{en?'In preparation · services not open':'建置中／即將推出 · 尚未開放'}</summary><p>{en?'Knowledge and broader partnership services are not open.':'知識專區與完整商家合作服務尚未開放。'}</p><nav>{(['online','knowledge','business'] as const).map(key=><a key={key} href={internalHref(key,locale)}>{copy[locale].pages[key].title} · {en?'Not open':'準備中'}</a>)}</nav></details></section>

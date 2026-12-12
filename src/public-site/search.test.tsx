@@ -61,7 +61,10 @@ describe('Search Center P0',()=>{
    expect(positions.every((n,i)=>n>=0 && (!i || n>positions[i-1]))).toBe(true)
    expect(html.match(/\?category=/g)).toHaveLength(8)
    expect(html).toContain('aria-label="'+searchCopy[locale].popular+'"')
-   expect(html).toContain('data-government-source="true"')
+   // V1.3: home is brand/advertising with one search doorway; the form and the government-source attribution live on /search/.
+   expect(html).not.toContain('role="search"'); expect(html).toContain('href="'+(locale==='zh-TW'?'/search':'/en-US/search')+'"')
+   const page=renderToStaticMarkup(<W1Website pathname={locale==='zh-TW'?'/search':'/en-US/search'}/>)
+   expect(page).toContain('role="search"'); expect(page).toContain('data-government-source="true"')
   })
   test(locale+' loading/error/zero/result states and complete card fields',()=>{
    for(const status of ['loading','error','ready'] as const) {
