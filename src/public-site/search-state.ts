@@ -8,10 +8,27 @@ export function searchStateKey(search: string): string | null {
   let q
   try { q = parseSearchQuery(search) } catch { return null }
   if (q.invalid) return null
-  const text = [q.category, q.scope, q.countryCode, q.admin1, q.district ?? ''].join('|')
-  let h = 2166136261
-  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 }
-  return 'pl-search-ui-' + h.toString(36)
+  // The keyword takes part ONLY as a one-way digest, so different keywords restore different state (no collisions on
+  // selected result / scroll) while the text itself never appears in a key or value.
+  const text = [q.category, q.scope, q.countryCode, q.admin1, q.district ?? '', (q.q ?? '').normalize('NFKC').trim().toLowerCase()].join('\u0001')
+  return 'pl-search-ui-' + digest53(text).toString(36)
+}
+/** cyrb53: 53-bit non-cryptographic one-way digest (collision-resistant enough for a per-tab UI-state key). */
+function digest53(str: string): number {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677) }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0)
+}
+/** One-time, idempotent removal of the OLD key family ('pl-search-state:' + raw URL). Touches nothing else; never throws. */
+export const LEGACY_STATE_PREFIX = 'pl-search-state:'
+export function clearLegacySearchState(): void {
+  try {
+    const doomed: string[] = []
+    for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); if (k && k.startsWith(LEGACY_STATE_PREFIX)) doomed.push(k) }
+    for (const k of doomed) sessionStorage.removeItem(k)
+  } catch { /* storage disabled or blocked: nothing to clear, nothing breaks */ }
 }
 export interface SearchUiState { selectedId: string | null; scrollY: number }
 const SAFE_ID = /^[\w.:-]{1,120}$/

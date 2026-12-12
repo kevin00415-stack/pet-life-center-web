@@ -29,11 +29,13 @@ describe('Codex P0 — location privacy of the stored search state', () => {
       expect(k).toMatch(/^pl-search-ui-[0-9a-z]+$/)
     }
   })
-  test('invalid or location-bearing queries get no key at all (nothing stored); equal filters share a key; keyword/location never change it', () => {
+  test('invalid or location-bearing queries get no key at all (nothing stored); identical queries share a key; different keywords never do', () => {
     expect(searchStateKey('?category=hospital&countryCode=TW&scope=country&latitude=25&longitude=121')).toBeNull()
     expect(searchStateKey('?latitude=25&longitude=121')).toBeNull()
     const a = searchStateKey('?category=hospital&countryCode=TW&scope=country'), b = searchStateKey('?category=hospital&countryCode=TW&scope=country&q=%E6%9D%BF%E6%A9%8B')
-    expect(a).not.toBeNull(); expect(a).toBe(b)
+    expect(a).not.toBeNull(); expect(b).not.toBeNull(); expect(a).not.toBe(b) // a keyword is part of the identity (as a digest)
+    expect(b).toBe(searchStateKey('?q=%E6%9D%BF%E6%A9%8B&scope=country&countryCode=TW&category=hospital')) // same query, any param order => same key (reload restores)
+    expect(searchStateKey('?category=hospital&countryCode=TW&scope=country&q=%E6%9D%BF%E6%A9%8B')).not.toBe(searchStateKey('?category=hospital&countryCode=TW&scope=country&q=%E4%B8%AD%E5%92%8C'))
     expect(searchStateKey('?category=park&countryCode=TW&scope=country')).not.toBe(a)
   })
   test('the page no longer derives its storage key from the raw URL', () => {

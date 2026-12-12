@@ -5,7 +5,7 @@ import { governmentCategory } from './search-contract'
 import { useEffect, useRef, useState, useId } from 'react'
 import { SearchMap, plottable, mapCopy } from './SearchMap'
 import { taiwanDistricts, districtAfterCityChange } from './taiwan-districts'
-import { readSearchState, writeSearchState, searchStateKey } from './search-state'
+import { readSearchState, writeSearchState, searchStateKey, clearLegacySearchState } from './search-state'
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { FirstAidKitIcon } from '@phosphor-icons/react/dist/csr/FirstAidKit'
 import { HospitalIcon } from '@phosphor-icons/react/dist/csr/Hospital'
@@ -153,6 +153,7 @@ export function SearchPage({ locale, search, provider = productionProvider }: {l
  const unsupported=provider===productionProvider && !!query.category && !governmentCategory(query.category)
  const [state,setState]=useState<SearchState>({status:'loading',records:[]})
  const [attempt,setAttempt]=useState(0)
+ useEffect(()=>{ clearLegacySearchState() },[])
  const stateKey=searchStateKey(search)
  const saved=stateKey?readSearchState(stateKey):null
  const [selectedId,setSelectedId]=useState<string|null>(saved?.selectedId??null)
