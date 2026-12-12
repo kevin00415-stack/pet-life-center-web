@@ -132,4 +132,16 @@ export function navigationUrl(gps?: SearchRecord['gps']) {
  return gps && Number.isFinite(gps.lat) && Number.isFinite(gps.lng) && Math.abs(gps.lat) <= 90 && Math.abs(gps.lng) <= 180
   ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(gps.lat + ',' + gps.lng) : null
 }
+// Free deep links only (no Directions/Routes API, no key, no paid SKU). The destination is the public
+// place coordinate or address; the user's own position is never read or sent by this site.
+export type NavigationLinks = { google: string; apple: string }
+export function navigationLinks(row: { gps?: SearchRecord['gps']; address?: Record<string, string>; name?: Record<string, string> }, locale: 'zh-TW' | 'en-US' = 'zh-TW'): NavigationLinks | null {
+ const gps = row.gps
+ const hasGps = !!gps && Number.isFinite(gps.lat) && Number.isFinite(gps.lng) && Math.abs(gps.lat) <= 90 && Math.abs(gps.lng) <= 180
+ const address = (row.address?.[locale] ?? '').trim()
+ const destination = hasGps ? gps!.lat + ',' + gps!.lng : address
+ if (!destination || destination.length > 300) return null
+ const q = encodeURIComponent(destination)
+ return { google: 'https://www.google.com/maps/dir/?api=1&destination=' + q, apple: 'https://maps.apple.com/?daddr=' + q + '&dirflg=d' }
+}
 export function phoneUrl(phone?: string) { return phone && /^\+?[\d ()-]{5,25}$/.test(phone) ? 'tel:' + phone.replace(/[ ()-]/g,'') : null }

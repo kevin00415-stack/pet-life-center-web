@@ -291,7 +291,8 @@ test.each(['zh-TW','en-US'] as const)('%s government list card keeps only name, 
  expect(html).toContain('<dt>'+searchCopy[locale].phone+'</dt>');expect(html).toContain(searchCopy[locale].unknown)
  expect(html).toContain('https://data.gov.tw/dataset/97070');expect(html).toContain('>'+searchCopy[locale].source+'</a>')
  expect(html).not.toContain('TEST-BOARDING-PERMIT');expect(html).not.toContain('2026-11-30')
- expect(html).not.toMatch(/google.com|\/places\/|business-hours-label|w2-actions/)
+ expect(html).not.toMatch(/\/places\/|business-hours-label|w2-actions/) // V1.2.4 P1-02: free Google/Apple Maps direction links are the only maps hosts allowed
+ expect(html.match(/https:\/\/(www\.google\.com\/maps\/dir\/|maps\.apple\.com\/)/g)).toHaveLength(2)
 })
 test.each(['zh-TW','en-US'] as const)('%s public park category is enabled with its source and loading state',locale=>{
  const html=renderToStaticMarkup(<SearchPage locale={locale} search="?category=park&scope=country"/>)
@@ -331,7 +332,7 @@ test.each(['zh-TW','en-US'] as const)('%s public card removes duplicate notices 
  const row=publicNoticeRecords('home-care')[0]
  const html=renderToStaticMarkup(<ResultCard row={row} locale={locale}/>)
  expect(html).toContain(row.name[locale]);expect(html).toContain(row.address[locale]);expect(html).toContain('data.gcis.nat.gov.tw')
- expect(html.match(/target="_blank"/g)).toHaveLength(1)
+ expect(html.match(/target="_blank"/g)).toHaveLength(3) // one source link + Google Maps + Apple Maps directions (V1.2.4 P1-02)
  expect(html).not.toContain('83799298');expect(html).not.toContain(row.publication![locale]);expect(html).not.toContain(row.fetchedAt!)
  expect(html).not.toContain('fluv.com');expect(html).not.toContain('w2-actions');expect(html).not.toContain(placesCopy[locale].verified)
 })
@@ -354,7 +355,7 @@ test.each(['zh-TW','en-US'] as const)('%s all fourteen public categories render 
  for(const row of samples){
   const html=renderToStaticMarkup(<ResultCard row={row} locale={locale}/>)
   expect(html.match(/<dt>/g)).toHaveLength(2);expect(html).toContain('<dt>'+searchCopy[locale].phone+'</dt>');expect(html).toContain('<dt>'+searchCopy[locale].address+'</dt>')
-  expect(html.match(/target="_blank"/g)).toHaveLength(1);expect(html).toContain('>'+searchCopy[locale].source+'</a>')
+  expect(html.match(/target="_blank"/g)).toHaveLength(row.address[locale]?.trim()?3:1);expect(html).toContain('>'+searchCopy[locale].source+'</a>') // source + 2 free direction links when an address exists (V1.2.4 P1-02)
   expect(html).not.toContain('w2-actions')
  }
  const unsafe={...samples[0],source:{...samples[0].source,url:'javascript:alert(1)'}}
