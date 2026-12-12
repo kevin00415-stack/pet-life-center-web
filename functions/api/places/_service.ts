@@ -4,7 +4,7 @@ import { categories, categoryIds, canonicalCategory, filterRecords, parseSearchQ
 import type { SearchCategory, SearchQuery } from '../../../src/public-site/search-contract'
 import { unverified24h, validPlaceId } from '../../../src/public-site/places-contract'
 import type { PlaceRecord, PaymentOptions } from '../../../src/public-site/places-contract'
-import { fieldMaskAllowed, reserveGoogleRequest, userInitiated } from './_quota'
+import { dispatchGoogleRequest, fieldMaskAllowed, QuotaRefused, userInitiated } from './_quota'
 
 interface Statement {
   bind(...values: (string | number)[]): Statement
@@ -104,12 +104,13 @@ export class GoogleBlocked extends Error { constructor(readonly reason: string) 
 async function google(env: PlacesEnv, path: string, fields: string, body?: unknown, fetcher: typeof fetch = fetch) {
   // Every paid request passes here: field allowlist first, then the atomic monthly reservation. Fail closed.
   if (!fieldMaskAllowed(fields)) throw new GoogleBlocked('forbidden_field')
-  const reservation = await reserveGoogleRequest(env.PLACES_GUARD)
-  if (!reservation.ok) throw new GoogleBlocked(reservation.reason)
-  const response = await fetcher('https://places.googleapis.com/v1/' + path, {
-    method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY!, 'X-Goog-FieldMask': fields },
-    ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(8000), redirect: 'manual',
-  })
+  let response: Response
+  try {
+    response = await dispatchGoogleRequest(env.PLACES_GUARD, () => fetcher('https://places.googleapis.com/v1/' + path, {
+      method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY!, 'X-Goog-FieldMask': fields },
+      ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(8000), redirect: 'manual',
+    }))
+  } catch (error) { if (error instanceof QuotaRefused) throw new GoogleBlocked(error.reason); throw error }
   if (!response.ok) throw new Error('upstream_unavailable')
   return response.json()
 }

@@ -7,7 +7,7 @@ export const GOOGLE_MONTHLY_WARN_AT = 3600
 
 interface Statement { bind(...values: (string | number)[]): Statement; first<T>(): Promise<T | null>; run(): Promise<unknown> }
 export interface QuotaDb { prepare(sql: string): Statement }
-export type QuotaDecision = { ok: true; count: number; warned: boolean } | { ok: false; reason: 'cap_reached' | 'counter_anomaly' | 'counter_unavailable' | 'background_request' | 'forbidden_field' }
+export type QuotaDecision = { ok: true; count: number; warned: boolean; month: string } | { ok: false; reason: 'cap_reached' | 'counter_anomaly' | 'counter_unavailable' | 'background_request' | 'forbidden_field' | 'month_boundary' }
 
 // Google bills/resets by calendar month in Pacific time; using it (not UTC) never resets earlier than Google.
 export function billingMonth(now = new Date()) {
@@ -56,9 +56,39 @@ export async function reserveGoogleRequest(db: QuotaDb | undefined, now = new Da
     const warned = count >= GOOGLE_MONTHLY_WARN_AT
     if (count === GOOGLE_MONTHLY_WARN_AT) log('warn', 'warn_threshold_reached', { month, count, warnAt: GOOGLE_MONTHLY_WARN_AT, cap: GOOGLE_MONTHLY_HARD_CAP })
     else if (warned && count % 100 === 0) log('warn', 'above_warn_threshold', { month, count, cap: GOOGLE_MONTHLY_HARD_CAP })
-    return { ok: true, count, warned }
+    return { ok: true, count, warned, month }
   } catch (error) {
     log('error', 'counter_unavailable', { month, message: error instanceof Error ? error.message : 'unknown' })
     return { ok: false, reason: 'counter_unavailable' }
   }
 }
+
+// ---- Month-boundary safety -------------------------------------------------------------------------
+// A reservation is made for month M, but the HTTP request leaves later (after D1 round-trips). If the clock
+// crosses the month boundary in between, the request would be billed to M+1 while counted in M. So:
+//  1. no paid request is started within BOUNDARY_BLACKOUT_MS before a month ends (it could arrive after);
+//  2. the month is re-read at the moment of dispatch (same tick as the send); a reservation made for a
+//     different month is released and the request is re-reserved ONCE in the current month;
+//  3. if the release fails the old month stays over-counted (the safe side) and the request is not sent twice.
+export const BOUNDARY_BLACKOUT_MS = 5000
+export function inBoundaryBlackout(t: Date) { return billingMonth(new Date(t.getTime() + BOUNDARY_BLACKOUT_MS)) !== billingMonth(t) }
+
+async function releaseReservation(db: QuotaDb, month: string) {
+  try { await db.prepare('UPDATE google_api_usage SET count = count - 1 WHERE month = ? AND count > 0 RETURNING count').bind(month).first<{ count: number }>() }
+  catch (error) { log('error', 'release_failed', { month, message: error instanceof Error ? error.message : 'unknown' }) }
+}
+
+/** Reserve + dispatch with the month of the reservation guaranteed to equal the month of the send. */
+export async function dispatchGoogleRequest<T>(db: QuotaDb | undefined, send: () => Promise<T>, clock: () => Date = () => new Date()): Promise<T> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const t1 = clock()
+    if (inBoundaryBlackout(t1)) throw new QuotaRefused('month_boundary')
+    const reservation = await reserveGoogleRequest(db, t1)
+    if (!reservation.ok) throw new QuotaRefused(reservation.reason)
+    const t2 = clock() // read immediately before the send; nothing awaited between this check and send()
+    if (billingMonth(t2) === reservation.month && !inBoundaryBlackout(t2)) return send()
+    await releaseReservation(db!, reservation.month)
+  }
+  throw new QuotaRefused('month_boundary')
+}
+export class QuotaRefused extends Error { constructor(readonly reason: string) { super(reason) } }
