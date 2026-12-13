@@ -86,7 +86,7 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
  const url = new URL(request.url), origin = request.headers.get('Origin')
  if ((origin && origin !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') return json({error:'forbidden'},403)
  const query = parseSearchQuery(url.search)
- if (query.invalid || !query.category || query.q.length > 100 || [...url.searchParams.keys()].some(key => !['category','scope','countryCode','admin1','city','q'].includes(key))) return json({error:'invalid_query'},400)
+ if (query.invalid || !query.category || query.q.length > 100 || [...url.searchParams.keys()].some(key => !['category','scope','countryCode','admin1','city','district','q'].includes(key))) return json({error:'invalid_query'},400)
  if (!governmentCategory(query.category)) return json({error:'category_not_available_from_government_data'},422)
  if (query.category !== 'sos' && query.category !== 'hospital' && query.category !== 'pet-boarding') return json({records:filterRecords(publicNoticeRecords(query.category),query)})
  const started = Date.now()
@@ -109,7 +109,7 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
 }
 // V1.3.4: the public route reads the deployed snapshot only (no per-visitor government download). resourceSearch above stays as the
 // live-fetch reference path used by the sync/diagnostics and the existing regression tests.
-export const onRequest = ({request, env}:{request:Request; env:GovSearchEnv}) => snapshotSearch(request, env, { cache: typeof caches !== 'undefined' ? (caches as unknown as { default?: CacheLike }).default ?? null : null })
+export const onRequest = ({request, env, waitUntil}:{request:Request; env:GovSearchEnv; waitUntil?:(promise:Promise<unknown>)=>void}) => snapshotSearch(request, env, { waitUntil, cache: typeof caches !== 'undefined' ? (caches as unknown as { default?: CacheLike }).default ?? null : null })
 
 // shortcut: these public notices are a dated snapshot, refresh from the attributed files before the next data release.
 export function publicNoticeRecords(category: GovernmentCategory): SearchRecord[] {

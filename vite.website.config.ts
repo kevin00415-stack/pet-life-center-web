@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
       }
       writeFileSync(resolve(output, '404.html'), html)
       // V1.3.4: ship only validated government snapshots (input dir: GOV_SNAPSHOT_DIR or ./data/gov-snapshots). Build-only; no deploy.
-      await stageGovernmentSnapshots(process.env.GOV_SNAPSHOT_DIR ?? 'data/gov-snapshots', output)
+      await stageGovernmentSnapshots(process.env.GOV_SNAPSHOT_DIR ?? 'data/gov-snapshots', output, new Date(), console.warn, { required: process.env.GOV_SNAPSHOT_REQUIRED === '1' })
     },
   }],
   server: { host: '127.0.0.1', fs: { allow: [process.cwd()] } },

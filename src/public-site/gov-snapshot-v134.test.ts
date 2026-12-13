@@ -335,7 +335,7 @@ describe('build gate: only validated snapshots reach the build output', () => {
     expect(await stageGovernmentSnapshots(input, output, T0, warn)).toEqual(['hospital']); expect(existsSync(join(output, 'gov-snapshots', 'hospital.json'))).toBe(true)
     await place('pet-boarding', { ...(await snapshotOf('pet-boarding', boardingRows(5))), records: [] }, input)
     await expect(stageGovernmentSnapshots(input, output, T0, warn)).rejects.toThrow(/refusing to build/)
-    await place('pet-boarding', '{ broken', input); await expect(stageGovernmentSnapshots(input, output, T0, warn)).rejects.toThrow(/not valid JSON/)
+    await place('pet-boarding', '{ broken', input); await expect(stageGovernmentSnapshots(input, output, T0, warn)).rejects.toThrow(/rejected/)
     await place('pet-boarding', await snapshotOf('pet-boarding', boardingRows(5)), input); warn.mockClear()
     await stageGovernmentSnapshots(input, output, asDays(9), warn); expect(warn.mock.calls.some((c) => String(c[0]).includes('older than 7 days'))).toBe(true)
   })

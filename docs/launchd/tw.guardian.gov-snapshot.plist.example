@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PROPOSAL / TEMPLATE ONLY. Not installed, not tested on a real Mac. Contains no credentials and must never be given any.
+     Copy to ~/Library/LaunchAgents/ only after the operator approves the schedule, replace __REPO__ and __OUT__, then
+     `launchctl bootstrap gui/$(id -u) <plist>`. A Mac that is OFF at 03:23 does not run calendar jobs when it boots, so this
+     asks launchd to tick hourly AND at login; the tool itself skips unless the last full success is older than 20 hours
+     (--min-interval-hours 20). A failed run is retried at the next hourly tick (bounded: one attempt per hour). -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>tw.guardian.gov-snapshot</string>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/local/bin/node</string><string>scripts/gov-snapshot-sync.mjs</string>
+    <string>--out</string><string>__OUT__</string><string>--min-interval-hours</string><string>20</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>3600</integer>
+  <key>StandardOutPath</key><string>__OUT__/launchd.log</string>
+  <key>StandardErrorPath</key><string>__OUT__/launchd.log</string>
+</dict></plist>
