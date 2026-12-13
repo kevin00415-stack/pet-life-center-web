@@ -1,5 +1,5 @@
 # TEMPORARY probe — remove after evidence is collected. No secrets, no R2, no artifacts, no deploy.
-# Runs only on pushes to the verification branch that touch this file. probe-run: 4
+# Runs only on pushes to the verification branch that touch this file. probe-run: 5
 name: gov-source-probe
 on:
   push:
