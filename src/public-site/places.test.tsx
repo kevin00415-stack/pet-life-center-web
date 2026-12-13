@@ -284,9 +284,16 @@ test.each([{},[null],[{}],'not an array'])('malformed government source is an er
 })
 test('old Google detail endpoint is gone and active search route accepts no Google configuration',async()=>{
  expect((await retiredDetailRoute()).status).toBe(410)
+ // V1.3.4: the public route reads the deployed snapshot only. It must answer 200 WITHOUT any outgoing request
+ // (government or Google), and Google configuration present in the environment is still ignored.
  const upstream=vi.fn(async(_input:RequestInfo|URL)=>Response.json([vetRegistryRow]));vi.stubGlobal('fetch',upstream)
- expect((await registryRoute({request:registryRequest('category=hospital')})).status).toBe(200)
- expect(upstream.mock.calls[0][0]).toBe(governmentSources.hospital.endpoint)
+ const { buildSnapshot }=await import('../../functions/api/places/gov-snapshot-contract');const { resetSnapshotMemoryForTests }=await import('../../functions/api/places/gov-snapshot-reader');resetSnapshotMemoryForTests()
+ const snapshot=await buildSnapshot('hospital',governmentRecords([vetRegistryRow],'hospital',new Date()),{rawRows:1,upstreamFetchedAt:new Date().toISOString(),publishedAt:new Date().toISOString()})
+ const env={ASSETS:{fetch:async()=>Response.json(snapshot)},PLACES_ENABLED:'true',GOOGLE_PLACES_API_KEY:'must-be-ignored'}
+ const response=await registryRoute({request:registryRequest('category=hospital'),env} as never)
+ expect(response.status).toBe(200)
+ expect((await response.json() as {records:unknown[]}).records).toHaveLength(1)
+ expect(upstream).not.toHaveBeenCalled()
 })
 test.each(['zh-TW','en-US'] as const)('%s government list card keeps only name, phone, address and source link',locale=>{
  const row=governmentRecords([boardingRegistryRow],'pet-boarding',registryNow)[0]

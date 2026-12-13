@@ -2,6 +2,8 @@ import { parseSearchQuery, filterRecords, regions } from '../../../src/public-si
 import type { SearchRecord } from '../../../src/public-site/search-contract'
 import { governmentSources, governmentCategory } from '../../../src/public-site/search-contract'
 import type { GovernmentCategory } from '../../../src/public-site/search-contract'
+import { snapshotSearch } from './gov-snapshot-reader'
+import type { CacheLike, GovSearchEnv } from './gov-snapshot-reader'
 
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : ''
 const localized = (value: string) => ({ 'zh-TW': value, 'en-US': value })
@@ -51,12 +53,15 @@ export function safeDetail(detail: Record<string, unknown>) {
  return out
 }
 export class GovernmentSourceError extends Error {
- constructor(readonly stage: GovernmentStage, detail: Record<string, unknown> = {}) { super(stage); this.detail = safeDetail(detail) }
+ readonly stage: GovernmentStage
  readonly detail: Record<string, number | boolean | string>
+ constructor(stage: GovernmentStage, detail: Record<string, unknown> = {}) { super(stage); this.stage = stage; this.detail = safeDetail(detail) }
 }
 const GOV_TIMEOUT_MS = 15000, GOV_MAX_BYTES = 5000000
 /** Fetch + parse one registry with per-stage timings so a failure names where it happened (not just "503"). */
-export async function fetchGovernmentRegistry(category: 'hospital' | 'pet-boarding', fetcher: typeof fetch = fetch): Promise<SearchRecord[]> {
+export async function fetchGovernmentRegistry(category: 'hospital' | 'pet-boarding', fetcher: typeof fetch = fetch): Promise<SearchRecord[]> { return (await fetchGovernmentRegistryDetailed(category, fetcher)).records }
+/** Same fetch/validate path, but also reports the raw row count (the snapshot manifest records it). */
+export async function fetchGovernmentRegistryDetailed(category: 'hospital' | 'pet-boarding', fetcher: typeof fetch = fetch): Promise<{ records: SearchRecord[]; rawRows: number }> {
  const t0 = Date.now(), endpoint = governmentSources[category].endpoint
  let response: Response
  try { response = await fetcher(endpoint, { signal:AbortSignal.timeout(GOV_TIMEOUT_MS), redirect:'manual', headers:{Accept:'application/json'} }) }
@@ -72,7 +77,7 @@ export async function fetchGovernmentRegistry(category: 'hospital' | 'pet-boardi
  if (raw.length > GOV_MAX_BYTES) throw new GovernmentSourceError('too_large', { chars:raw.length, limit:GOV_MAX_BYTES, headersMs, bodyMs })
  let payload: unknown
  try { payload = JSON.parse(raw.replace(/^\uFEFF/,'')) } catch { throw new GovernmentSourceError('invalid_json', { chars:raw.length, headersMs, bodyMs }) }
- try { const records = governmentRecords(payload, category); console.info(JSON.stringify({ scope:'government-registry', event:'ok', category, rows:Array.isArray(payload)?payload.length:0, records:records.length, headersMs, bodyMs, totalMs:Date.now()-t0 })); return records }
+ try { const records = governmentRecords(payload, category); console.info(JSON.stringify({ scope:'government-registry', event:'ok', category, rows:Array.isArray(payload)?payload.length:0, records:records.length, headersMs, bodyMs, totalMs:Date.now()-t0 })); return { records, rawRows:Array.isArray(payload)?payload.length:0 } }
  catch (error) { throw new GovernmentSourceError('invalid_schema', { rows:Array.isArray(payload)?payload.length:undefined, headersMs, bodyMs }) }
 }
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'} })
@@ -102,7 +107,9 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
   return json({error:'government_source_unavailable',stage},503)
  }
 }
-export const onRequest = ({request}:{request:Request}) => resourceSearch(request)
+// V1.3.4: the public route reads the deployed snapshot only (no per-visitor government download). resourceSearch above stays as the
+// live-fetch reference path used by the sync/diagnostics and the existing regression tests.
+export const onRequest = ({request, env}:{request:Request; env:GovSearchEnv}) => snapshotSearch(request, env, { cache: typeof caches !== 'undefined' ? (caches as unknown as { default?: CacheLike }).default ?? null : null })
 
 // shortcut: these public notices are a dated snapshot, refresh from the attributed files before the next data release.
 export function publicNoticeRecords(category: GovernmentCategory): SearchRecord[] {
