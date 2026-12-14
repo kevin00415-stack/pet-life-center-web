@@ -82,7 +82,10 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
             let errors = 0
             const gl = layer.getMaplibreMap()
             gl.on('data', () => { errors = 0 })
-            gl.on('error', () => { if (++errors >= TILE_ERROR_LIMIT) { map.removeLayer(layer); setTilesFailed(true) } })
+            // V135-R2: a style that never loads (HTTP error, blocked host) is a basemap failure at once; only tile errors after a good style are counted.
+            let styleLoaded = false
+            gl.on('data', () => { styleLoaded = true })
+            gl.on('error', () => { if (!styleLoaded || ++errors >= TILE_ERROR_LIMIT) { map.removeLayer(layer); setTilesFailed(true) } })
           } catch { if (!cancelled) setTilesFailed(true) }
         })()
       } else {

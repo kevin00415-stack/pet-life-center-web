@@ -15,7 +15,7 @@
 | 淺紫暖色系、首頁廣告、Guardian 介紹 | 未更動 |
 
 ## 2. OpenFreeMap 評估
-- 來源：openfreemap.org 首頁寫明公開實例「不限地圖瀏覽與請求數、免註冊、免金鑰、無 cookie」；服務條款頁（2025-02-26 版）寫明「as-is、無保證、隨時可能停止」，並禁止自動化收集資料（離線下載有上限）。**條款頁沒有明講商業使用是否允許，也沒有署名要求**（以條款頁抓取內容為準）。商業使用須再向營運方確認（info@openfreemap.org），本案**未確認**。
+- 來源：openfreemap.org 首頁寫明公開實例「不限地圖瀏覽與請求數、免註冊、免金鑰、無 cookie」；服務條款頁（2025-02-26 版）寫明「as-is、無保證、隨時可能停止」，並禁止自動化收集資料（離線下載有上限）。**更正（依 Codex 取得的 2026-12-14 官方頁面）：** 首頁 FAQ 明寫「Is commercial usage allowed? Yes.」；服務條款為 2026-11-24 版（整合方須滿 18 歲或有權代表組織、禁止自動化收集資料、離線下載每次 ≤3,000 圖磚／≤50 MB／≤4 並行並帶可辨識 User-Agent）；首頁寫明「Attribution is required」（用 MapLibre 時會自動加入署名）。先前「商業使用未明講、2025-02-26 版」的敘述已過時，以此為準。寄信確認仍列為**選擇性**（非阻擋），由你決定是否寄出。
 - 署名：已在地圖角落標示 OpenFreeMap／OpenMapTiles／OpenStreetMap（OSM 資料為 ODbL，須署名）。
 - 中文街道標示：**NOT TESTED**。沙盒連不到圖磚主機，未能實際看到台灣中文街名；須在可連網的瀏覽器驗證。
 - 手機效能：**NOT TESTED（真機）**。已確認 maplibre 為延遲載入、首頁不載入（建置後獨立 chunk）；真機 FPS、記憶體、流量未測。
@@ -71,3 +71,14 @@
 **已做（僅設定，未建立任何資源）：** 預覽預設 `ADS_PREVIEW_WRITE_ENABLED=false`、`PROVIDER_WRITES_ENABLED=false`；`PLACES_ENABLED=false`（Google 付費搜尋）維持關閉並有測試守住；設定檔不含任何 Google 地圖／Places 金鑰（有測試）。
 **需要你核定才做（會建立資源）：** 為四個綁定各建一個預覽專用 D1，預覽設定改綁新 ID，`PLACES_GUARD` 預覽獨立。
 免費額度（Cloudflare 文件）：Workers 免費方案每帳號最多 10 個 D1、每庫 500 MB、帳號總儲存 5 GB、每日讀 500 萬列、寫 10 萬列。你帳號目前已有的 D1 數量與方案我看不到；若已有 ≥7 個，新增 4 個會超過免費方案的 10 個上限，需改付費方案（Workers Paid 起 $5/月）——這是潛在額外費用，所以建立前須先在後台確認數量。
+
+
+## E. V1.3.5 R2 最終缺陷修復（Codex 驗收 82aa178 = FAIL 之後）
+| 項目 | 結果 |
+|---|---|
+| V135-F01（P1）底圖初始化 | 根因：`await import('leaflet')` 的 ESM namespace 沒有外掛註冊的 `maplibreGL`。新增 `maplibre-factory.ts` 依序從 namespace／`default`／`window.L` 取工廠，找不到就明確丟錯並走既有「底圖暫時無法載入」。**同時揭露第二個缺陷：**真正啟動後，樣式本身載入失敗（HTTP 500、主機被擋）只會產生 1 次 error，永遠到不了「連續 6 次」門檻，所以不會退場；已改為「樣式尚未載入就出錯＝立即退場」，圖磚錯誤仍維持連續 6 次。真實 build 檢查：canvas=1、worker=1、樣式請求已送出、無 page error。 |
+| V135-F02（P2）預覽共用限流 DB | `PLACES_GUARD` 自預覽（頂層）綁定移除；僅當環境宣告 `PLACES_GUARD_SCOPE` 為 `production`／`isolated-preview` 才寫共用 D1。未宣告時**限流不關閉**，改走單一 isolate 內較嚴格限流（每 IP、全域各減半）並記錄 `shared_counter_not_declared_for_environment`。其他讀 `PLACES_GUARD` 的路徑（Guardian AI、_service）本來就在沒綁定時 fail-closed。**發布檢查清單：正式環境必須有 `PLACES_GUARD_SCOPE=production`（已寫入 `env.production.vars`），否則正式站會降級為 isolate 內限流。** 日後建立預覽專用 D1 時，綁定後把 scope 設為 `isolated-preview` 即可。 |
+| 寵物友善店家 117 筆 | 臺南 77（原始 78，1 筆「喵森有限公司」經度 12.230155 在台灣範圍外，**未自動改成 120.230155**，排除並列於 `data/friendly-shops/EXCLUDED.json`）＋嘉義 40；重複 0；兩間共用座標的店保持兩筆。原始檔原樣放 `data/friendly-shops/raw/`（SHA-256 與 Codex 下載證據一致），`scripts/build-friendly-shops-data.mjs` 離線產生 `src/public-site/data/friendly-shops.json`。新分類 `pet-friendly-shop`，不經 D1、不寫任何資料庫；每筆結果卡顯示機關與資料集、擷取日期、授權連結（政府資料開放授權條款第 1 版）。 |
+| 6 項工具鏈套件警告 | `npm audit`：vite 8.1.5、vitest 4.1.10、@vitest/mocker、postcss、nanoid、source-map-js 共 6 個節點（3 high / 3 moderate）。`npm audit --omit=dev` = **0**：全在開發／建置／測試鏈，不進入 Cloudflare Pages 執行環境。**未升級。** 本沙盒的 npm 在 `npm update`／`npm install --package-lock-only` 時出現 arborist 內部錯誤（`edgesOut`），無法產生可驗證的 lockfile 變更；不盲目 `npm audit fix`。建議：由你的環境執行定點升級 `vite@^8.4.3`（同主版）並重跑全部測試與 build 後再合併；vitest 5.x 屬跨主版，另案。 |
+| 測試 | vitest 1162／1162（原 1142＋本輪新增 20）；e2e 40／40（原 32＋新增 8）；`tsc`、build 通過。 |
+| NOT TESTED／BLOCKED | 真實 OpenFreeMap 圖磚、街道與中文地名畫面（沙盒連不到 tiles.openfreemap.org，截圖為無圖磚背景＋真實標記）→ **交 Codex 線上驗證，不宣告 PASS**；真實 GPS、真機；Cloudflare 帳號方案、D1 數量、實際綁定。 |

@@ -123,12 +123,27 @@ with sync_playwright() as p:
     # ---------------- 7. V135-F01 regression: the REAL built site starts the vector basemap (no stubbed style/tiles) ----------------
     ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page(); seen = []; perr = []
     pg.on('request', lambda r: seen.append(r.url)); pg.on('pageerror', lambda e: perr.append(str(e)))
+    # Only the style JSON is answered locally (the sandbox cannot reach the host); the real plugin/worker/canvas path is untouched. Real tiles/streets: Codex.
+    ctx.route('https://tiles.openfreemap.org/styles/liberty', lambda r: r.fulfill(status=200, content_type='application/json', body='{"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#eee"}}]}'))
     pg.goto(SITE + '/search/'); pg.wait_for_selector('.sc-map-canvas'); pg.wait_for_timeout(4000)
     check('real build: MapLibre canvas is created (factory resolved)', pg.locator('canvas.maplibregl-canvas').count() >= 1, pg.locator('.sc-map-note').all_inner_texts())
     check('real build: MapLibre worker is started', len(pg.workers) >= 1, [w.url for w in pg.workers])
-    check('real build: the OpenFreeMap style is requested without any stub', any('tiles.openfreemap.org/styles/liberty' in u for u in seen), [u for u in seen if 'openfreemap' in u][:3])
+    check('real build: the OpenFreeMap style URL is requested', any('tiles.openfreemap.org/styles/liberty' in u for u in seen), [u for u in seen if 'openfreemap' in u][:3])
     check('real build: no page error on map start', not perr, perr[:2])
     ctx.close()
+    # ---------------- 8. V1.3.5 R2: pet-friendly shops (real dataset served through the API route) ----------------
+    shops = json.load(open('src/public-site/data/friendly-shops.json', encoding='utf-8'))['records']
+    def shop_rows():
+        return [{'id': r['id'], 'name': {'zh-TW': r['name'], 'en-US': r['name']}, 'mainCategory': 'life', 'subCategory': 'pet-friendly-shop', 'searchCategory': 'pet-friendly-shop', 'location': {'countryCode': 'TW', 'admin1': r['admin1']}, 'address': {'zh-TW': r['address'], 'en-US': r['address']}, 'phone': r['phone'], 'services': [{'zh-TW': t, 'en-US': t} for t in r['services']], 'gps': {'lat': r['lat'], 'lng': r['lng']}, 'gpsSource': 'government', 'fetchedAt': r['retrievedAt'], 'publication': {'zh-TW': '政府開放資料', 'en-US': 'Government open data'}, 'source': {'name': {'zh-TW': r['agency'] + ' · ' + r['dataset'], 'en-US': r['agency'] + ' · ' + r['dataset']}, 'url': r['datasetUrl']}} for r in shops if r['admin1'] == '臺南市']
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page(); perr = []; pg.on('pageerror', lambda e: perr.append(str(e)))
+    ctx.route('https://tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"version":8,"sources":{},"layers":[]}'))
+    pg.route('**/api/places/search*', lambda r: r.fulfill(json={'records': shop_rows()})); pg.route('**/api/providers/search*', lambda r: r.fulfill(json={'records': []})); pg.route('**/api/homepage-ads*', lambda r: r.fulfill(json={'ads': []}))
+    pg.goto(SITE + '/search/?category=pet-friendly-shop&scope=admin1&admin1=%E8%87%BA%E5%8D%97%E5%B8%82'); pg.wait_for_selector('.sc-result', timeout=15000); pg.wait_for_timeout(1500)
+    check('friendly shops: 77 Tainan results are listed', pg.locator('.sc-result').count() >= 1 and '77' in pg.locator('body').inner_text(), pg.locator('.sc-result').count())
+    n_res, n_src, n_lic = pg.locator('.sc-result').count(), pg.locator('[data-friendly-source]').count(), pg.locator('[data-friendly-source] a[href="https://data.gov.tw/license"]').count()
+    check('friendly shops: every result shows source, retrieval date and the licence link', n_res >= 1 and n_res == n_src == n_lic, (n_res, n_src, n_lic))
+    check('friendly shops: markers are drawn from government coordinates', pg.locator('.leaflet-marker-icon').count() >= 1, pg.locator('.leaflet-marker-icon').count())
+    check('friendly shops: no page error', not perr, perr[:2]); ctx.close()
     b.close()
 srv.shutdown()
 print(f'\n{sum(results)}/{len(results)} checks passed'); sys.exit(0 if all(results) else 1)

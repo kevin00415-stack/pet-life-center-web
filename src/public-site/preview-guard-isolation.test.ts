@@ -12,13 +12,13 @@ describe('preview rate-limit isolation (V135-F02)', () => {
   beforeEach(() => { resetSnapshotMemoryForTests(); resetSharedGuardWarningForTests(); resetGovernmentRateLimitForTests(); vi.restoreAllMocks() })
   test('a valid government GET in an environment that has not declared the shared guard writes NOTHING to it', async () => {
     const f = fakeD1(); vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const response = await snapshotSearch(request(), { ...config.vars, PLACES_GUARD: f.db, GOV_RATE_LIMIT_SECRET: 'synthetic' } as never, { waitUntil: () => undefined } as never)
+    const response = await snapshotSearch(request(), { ...config.vars, PLACES_GUARD: f.db, GOV_RATE_LIMIT_SECRET: undefined } as never, { waitUntil: () => undefined } as never)
     expect(response.status).not.toBe(500); expect(f.sqls).toEqual([])
   })
   test('the limiter is still enforced in that environment (in-isolate, stricter) — never silently bypassed', async () => {
     const f = fakeD1(); vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const statuses: number[] = []
-    for (let i = 0; i < 12; i++) statuses.push((await snapshotSearch(request(), { PLACES_GUARD: f.db, GOV_RATE_LIMIT_SECRET: 'synthetic' } as never)).status)
+    for (let i = 0; i < 12; i++) statuses.push((await snapshotSearch(request(), { PLACES_GUARD: f.db, GOV_RATE_LIMIT_SECRET: undefined } as never)).status)
     expect(statuses).toContain(429); expect(f.sqls).toEqual([])
   })
   test('the fallback is announced in the log (configuration event), not silent', async () => {
@@ -28,12 +28,12 @@ describe('preview rate-limit isolation (V135-F02)', () => {
   })
   test('production declares the scope and keeps using the shared counter', async () => {
     const f = fakeD1(); vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    await snapshotSearch(request(), { PLACES_GUARD: f.db, PLACES_GUARD_SCOPE: 'production', GOV_RATE_LIMIT_SECRET: 'synthetic' } as never, { waitUntil: () => undefined } as never)
+    await snapshotSearch(request(), { PLACES_GUARD: f.db, PLACES_GUARD_SCOPE: 'production', GOV_RATE_LIMIT_SECRET: undefined } as never, { waitUntil: () => undefined } as never)
     expect(f.sqls.some((sql) => sql.includes('INSERT INTO request_limits'))).toBe(true)
   })
   test('an unknown scope value is treated as undeclared', async () => {
     const f = fakeD1(); vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    await snapshotSearch(request(), { PLACES_GUARD: f.db, PLACES_GUARD_SCOPE: 'preview', GOV_RATE_LIMIT_SECRET: 'synthetic' } as never)
+    await snapshotSearch(request(), { PLACES_GUARD: f.db, PLACES_GUARD_SCOPE: 'preview', GOV_RATE_LIMIT_SECRET: undefined } as never)
     expect(f.sqls).toEqual([])
   })
   test('configuration: the preview (top level) binds no PLACES_GUARD; production keeps its binding and declares its scope', () => {

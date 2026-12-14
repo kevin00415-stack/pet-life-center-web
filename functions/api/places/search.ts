@@ -1,3 +1,4 @@
+import friendlyShops from '../../../src/public-site/data/friendly-shops.json'
 import { parseSearchQuery, filterRecords, regions } from '../../../src/public-site/search-contract'
 import type { SearchRecord } from '../../../src/public-site/search-contract'
 import { governmentSources, governmentCategory } from '../../../src/public-site/search-contract'
@@ -111,8 +112,21 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
 // live-fetch reference path used by the sync/diagnostics and the existing regression tests.
 export const onRequest = ({request, env, waitUntil}:{request:Request; env:GovSearchEnv; waitUntil?:(promise:Promise<unknown>)=>void}) => snapshotSearch(request, env, { waitUntil, cache: typeof caches !== 'undefined' ? (caches as unknown as { default?: CacheLike }).default ?? null : null })
 
+// V1.3.5: Tainan / Chiayi pet-friendly shop open data (government licence v1), built offline from verified raw files by
+// scripts/build-friendly-shops-data.mjs. Coordinates are the agencies' own (gpsSource 'government'); rejected rows are never published.
+function friendlyShopRecords(): SearchRecord[] {
+  return friendlyShops.records.map((r): SearchRecord => ({
+    id: r.id, name: { 'zh-TW': r.name, 'en-US': r.name }, mainCategory: 'life', subCategory: 'pet-friendly-shop', searchCategory: 'pet-friendly-shop',
+    location: { countryCode: 'TW', admin1: r.admin1 }, address: { 'zh-TW': r.address, 'en-US': r.address }, ...(r.phone ? { phone: r.phone } : {}),
+    services: r.services.map((text) => ({ 'zh-TW': text, 'en-US': text })), gps: { lat: r.lat, lng: r.lng }, gpsSource: 'government', fetchedAt: r.retrievedAt,
+    publication: { 'zh-TW': '政府開放資料 · 資料公開不代表正確或機關背書', 'en-US': 'Government open data · publication is not a guarantee of accuracy or endorsement' },
+    source: { name: { 'zh-TW': `${r.agency} · ${r.dataset}`, 'en-US': `${r.agency} · ${r.dataset}` }, url: r.datasetUrl },
+  }))
+}
+
 // shortcut: these public notices are a dated snapshot, refresh from the attributed files before the next data release.
 export function publicNoticeRecords(category: GovernmentCategory): SearchRecord[] {
+ if (category === 'pet-friendly-shop') return friendlyShopRecords()
  const meta = publicNoticeMetadata[category]
  if (!meta) return []
  const source = governmentSources[category]

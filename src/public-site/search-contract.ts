@@ -11,6 +11,7 @@ export const governmentSources = {
  "home-care": {"url": "https://data.gcis.nat.gov.tw/od/detail?oid=7B7C88D6-A2F0-4DF4-AB15-CC5D3C6F073C", "name": "經濟部商業發展署 · 公司登記／業者服務公示", "english": "Administration of Commerce · company registration / provider service notice", "metadataYear": 2026},
  "sos": {"url": "https://data.taipei/dataset/detail?id=55abae3d-57e3-4793-b68f-e4917f4e6b6a", "name": "臺北市動物保護處 · 夜間急診或24小時營業動物醫院一覽表（2024-12-25版）", "english": "Taipei Animal Protection Office · night/emergency or 24-hour clinics (2024-12-25 edition)", "metadataYear": 2026},
  "park": {"url": "https://opendata.tycg.gov.tw/datalist/cb8fac1a-31ba-4439-8712-d938dd1ae943", "name": "桃園市政府 · 寵物友善公園名單（114年資料）", "english": "Taoyuan City Government · pet-friendly park notices (2025 data)", "metadataYear": 2026},
+ "pet-friendly-shop": {"url": "https://data.gov.tw/dataset/170207", "name": "臺南市政府農業局、嘉義市政府 · 寵物友善店家公開名冊", "english": "Tainan City Agriculture Bureau and Chiayi City Government · pet-friendly shop open data", "metadataYear": 2026},
  "pet-memorial": {"url": "https://www.animal.taichung.gov.tw/1521448/1521512/1521535/2079783", "name": "臺中市動物保護防疫處 · 寵物生命紀念業許可名單", "english": "Taichung Animal Protection Office · permitted pet memorial businesses", "metadataYear": 2026},
  "transport": {"url": "https://www.traffic.taichung.gov.tw/content/index.asp?Parser=1,7,635,495", "name": "臺中市政府交通局 · 寵物友善計程車資訊", "english": "Taichung Transportation Bureau · pet-friendly taxi notice", "metadataYear": 2026},
  "restaurant": {"url": "https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6Ie65YyX5biC5YuV54mp5Y%2BL5ZaE56m66ZaT5ZCN5YaKLTExNTAzMjYucGRm&u=LzAwMS9VcGxvYWQvNDExL3JlbGZpbGUvMTgzMTgvMTIzNzk1LzJkOTZhNDYwLWVlNGItNDViNi1hODBmLTkwYTUxYWIwMTc5Yi5wZGY%3D", "name": "臺北市動物保護處 · 寵物友善店家公示名單（115-03-26）", "english": "Taipei Animal Protection Office · pet-friendly business notice (2026-03-26)", "metadataYear": 2026},
@@ -22,7 +23,7 @@ export type GovernmentCategory = keyof typeof governmentSources
 export const governmentCategory = (category: string): category is GovernmentCategory => Object.hasOwn(governmentSources, category)
 export const governmentLicense = 'https://data.gov.tw/license'
 
-export const categoryIds = ['sos', 'hospital', 'pet-boarding', 'pet-friendly-stay', 'home-care', 'rescue-shelter', 'grooming', 'transport', 'restaurant', 'supplies', 'training', 'photography', 'pet-memorial', 'park'] as const
+export const categoryIds = ['sos', 'hospital', 'pet-boarding', 'pet-friendly-stay', 'pet-friendly-shop', 'home-care', 'rescue-shelter', 'grooming', 'transport', 'restaurant', 'supplies', 'training', 'photography', 'pet-memorial', 'park'] as const
 // Parks remain distinct; old dog-park search URLs normalize to rescue.
 export const visibleCategoryIds = categoryIds
 export const canonicalCategory = (category: string) => category === 'stay' ? 'pet-friendly-stay' : category === 'dog-park' ? 'rescue-shelter' : category
@@ -37,6 +38,7 @@ export const categories: Record<SearchCategory, { mainCategory: string; subCateg
   'home-care': { mainCategory: 'life', subCategory: 'home-care' },
   'rescue-shelter': { mainCategory: 'life', subCategory: 'rescue-shelter' },
   'pet-memorial': { mainCategory: 'life', subCategory: 'pet-memorial' },
+  'pet-friendly-shop': { mainCategory: 'life', subCategory: 'pet-friendly-shop' },
   supplies: { mainCategory: 'life', subCategory: 'supplies' },
   training: { mainCategory: 'life', subCategory: 'training' },
   photography: { mainCategory: 'life', subCategory: 'photography' },
