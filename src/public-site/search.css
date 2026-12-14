@@ -140,3 +140,40 @@
 .sc-locate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .sc-locate .sc-hint{margin:0}
 .sc-locate-choices{display:flex;flex-wrap:wrap;gap:8px}
+
+/* V1.3.5-2: slim search form for the search page (mobile first). Advanced conditions and source notes are folded away. */
+.w2-site .sc-panel--slim { padding: 12px; border-radius: 20px; }
+.w2-site .sc-form--slim { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
+.w2-site .sc-form--slim > label { display: grid; gap: 4px; font-size: 13px; grid-column: 1 / -1; }
+.w2-site .sc-form--slim > label:has(+ .sc-district) { grid-column: 1; }
+.w2-site .sc-form--slim > .sc-district { grid-column: 2; }
+.w2-site .sc-form--slim :is(input, select) { min-height: 44px; font-size: 16px; }
+.w2-site .sc-form--slim .sc-locate { grid-column: 1; display: block; }
+.w2-site .sc-form--slim .sc-locate-button { width: 100%; min-height: 44px; padding-inline: 8px; }
+.w2-site .sc-form--slim .sc-submit { grid-column: 2; margin-top: 0; min-height: 44px; padding-inline: 8px; }
+.w2-site .sc-form--slim > :is(.sc-hint, .sc-advanced, details) { grid-column: 1 / -1; }
+.w2-site .sc-form--slim .sc-advanced summary { min-height: 36px; padding: 6px 8px; }
+@media (min-width: 700px) {
+  .w2-site .sc-form--slim { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+  .w2-site .sc-form--slim > label, .w2-site .sc-form--slim > label:has(+ .sc-district) { grid-column: span 1; }
+  .w2-site .sc-form--slim > .sc-district { grid-column: span 1; }
+  .w2-site .sc-form--slim .sc-locate, .w2-site .sc-form--slim .sc-submit { grid-column: span 1; }
+}
+.w2-site .sc-form--slim .sc-district-note { display: none; }
+.w2-site .sc-form--slim > label { font-size: 12px; }
+@media (max-width: 699px) {
+  .w2-site .sc-page .sc-map-head { gap: 6px 8px; }
+  .w2-site .sc-page .sc-map-head .sc-map-toggle { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+  .w2-site .sc-page .sc-map-head .sc-map-meta { font-size: 12px; }
+  .w2-site .sc-page > .w2-eyebrow { display: none; }
+}
+.w2-site .sc-form--slim > p.sc-hint[role=status] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+@media (max-width: 699px) {
+  .w2-site .sc-page .sc-map-head { display: flex; flex-wrap: wrap; align-items: center; }
+  .w2-site .sc-page .sc-map-head h2 { margin: 0; font-size: 18px; }
+  .w2-site .sc-page .sc-map-head .sc-map-meta { flex: 1 1 100%; order: 3; }
+}
+.w2-site .sc-form--slim { gap: 6px; }
+.w2-site .sc-form--slim :is(input, select), .w2-site .sc-form--slim .sc-locate-button, .w2-site .sc-form--slim .sc-submit { min-height: 42px; }
+.w2-site .sc-form--slim .sc-advanced summary { min-height: 30px; padding: 4px 8px; }
+.w2-site .sc-form--slim > label { gap: 2px; line-height: 1.25; }
