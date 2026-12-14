@@ -7,6 +7,8 @@ export const GOV_LIMIT_GLOBAL = 30
 export const GOV_WINDOW_SECONDS = 60
 export const GOV_COUNTER_TIMEOUT_MS = 1500 // a counter call that never settles is treated as a failure (-> stricter isolate limiter)
 export const GOV_COUNTER_PREFIX = 'gov-search:'
+/** Environments allowed to write the shared request_limits database (see V135-F02). */
+export const GUARD_WRITE_SCOPES = ['production', 'isolated-preview']
 
 export interface CounterStore { increment(key: string, window: number): Promise<number>; /** Deletes this feature's rows older than `beforeWindow` (bounded batch). Optional. */ cleanup?(beforeWindow: number): Promise<unknown> }
 export interface D1Like { prepare(sql: string): { bind(...values: (string | number)[]): { first<T>(): Promise<T | null>; run(): Promise<unknown> } } }

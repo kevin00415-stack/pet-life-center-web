@@ -4,7 +4,7 @@ import type { SearchRecord } from '../../../src/public-site/search-contract'
 import { currentRecords, isSnapshotCategory, kvBlobKey, kvPointerKey, sha256Hex, snapshotAssetPath, snapshotFreshness, validateSnapshotText, SNAPSHOT_MAX_BYTES, SNAPSHOT_SCHEMA_VERSION } from './gov-snapshot-contract'
 import type { PublishPointer } from './gov-snapshot-contract'
 import type { GovernmentSnapshot, SnapshotCategory } from './gov-snapshot-contract'
-import { checkGovernmentRateLimit, d1CounterStore } from './gov-rate-limit'
+import { checkGovernmentRateLimit, d1CounterStore, GUARD_WRITE_SCOPES } from './gov-rate-limit'
 import type { CounterStore } from './gov-rate-limit'
 import { publicNoticeRecords } from './search'
 
@@ -14,7 +14,7 @@ export type SnapshotStage = 'snapshot_missing' | 'snapshot_invalid' | 'snapshot_
 interface AssetsBinding { fetch(input: Request | string): Promise<Response> }
 export interface CacheLike { match(key: Request | string): Promise<Response | undefined>; put(key: Request | string, response: Response): Promise<void> }
 export interface KvLike { get(key: string, type?: 'text'): Promise<string | null> }
-export interface GovSearchEnv { ASSETS?: AssetsBinding; PLACES_GUARD?: Parameters<typeof d1CounterStore>[0]; GOV_RATE_LIMIT_SECRET?: string; GOV_SNAPSHOTS?: KvLike }
+export interface GovSearchEnv { ASSETS?: AssetsBinding; PLACES_GUARD?: Parameters<typeof d1CounterStore>[0]; GOV_RATE_LIMIT_SECRET?: string; GOV_SNAPSHOTS?: KvLike; PLACES_GUARD_SCOPE?: string }
 /** `limits` exists for tests only; production code never passes it and no env var can change the limits. */
 export interface GovSearchDeps { waitUntil?: (promise: Promise<unknown>) => void; limits?: { perIp?: number; global?: number }; now?: () => Date; counterStore?: CounterStore; cache?: CacheLike | null; loadAsset?: (category: SnapshotCategory, origin: string) => Promise<Response> }
 
@@ -115,6 +115,18 @@ async function load(category: SnapshotCategory, origin: string, env: GovSearchEn
   return work
 }
 
+/** V135-F02: the shared D1 counter may only be written by an environment that declares it owns that database
+ *  (`PLACES_GUARD_SCOPE` = production, or isolated-preview once a dedicated preview database is approved).
+ *  Anywhere else (preview, local, unset) the limiter stays ON but runs in-isolate: stricter and never persistent. Logged, never silent. */
+let sharedGuardWarned = false
+export const resetSharedGuardWarningForTests = () => { sharedGuardWarned = false }
+function sharedCounterStoreFor(env: GovSearchEnv) {
+  if (!env.PLACES_GUARD) return undefined
+  if (env.PLACES_GUARD_SCOPE && GUARD_WRITE_SCOPES.includes(env.PLACES_GUARD_SCOPE)) return d1CounterStore(env.PLACES_GUARD)
+  if (!sharedGuardWarned) { sharedGuardWarned = true; console.error(JSON.stringify({ scope: 'government-rate-limit', event: 'shared_counter_not_declared_for_environment', action: 'in_isolate_limiter_used' })) }
+  return undefined
+}
+
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra } })
 
 export async function snapshotSearch(request: Request, envIn: GovSearchEnv | undefined, deps: GovSearchDeps = {}): Promise<Response> {
@@ -128,7 +140,7 @@ export async function snapshotSearch(request: Request, envIn: GovSearchEnv | und
   if (query.invalid || !query.category || query.q.length > 100 || [...url.searchParams.keys()].some((key) => !['category', 'scope', 'countryCode', 'admin1', 'city', 'district', 'q'].includes(key))) return json({ error: 'invalid_query' }, 400)
   if (!governmentCategory(query.category)) return json({ error: 'category_not_available_from_government_data' }, 422)
   if (query.category !== 'sos' && query.category !== 'hospital' && query.category !== 'pet-boarding') return json({ records: filterRecords(publicNoticeRecords(query.category), query) })
-  const limit = await checkGovernmentRateLimit(request, { store: deps.counterStore ?? (env.PLACES_GUARD ? d1CounterStore(env.PLACES_GUARD) : undefined), secret: env.GOV_RATE_LIMIT_SECRET, now, perIp: deps.limits?.perIp, global: deps.limits?.global, waitUntil: deps.waitUntil })
+  const limit = await checkGovernmentRateLimit(request, { store: deps.counterStore ?? sharedCounterStoreFor(env), secret: env.GOV_RATE_LIMIT_SECRET, now, perIp: deps.limits?.perIp, global: deps.limits?.global, waitUntil: deps.waitUntil })
   if (!limit.ok) return json({ error: 'rate_limited' }, 429, { 'Retry-After': String(limit.retryAfter) })
   const registryCategory: SnapshotCategory = query.category === 'sos' ? 'hospital' : query.category
   if (!isSnapshotCategory(registryCategory)) return json({ error: 'government_source_unavailable', stage: 'unexpected' }, 503)

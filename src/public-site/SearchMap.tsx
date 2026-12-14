@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { SearchRecord } from './search-contract'
 import type { LiveLocale } from './routes'
 import { GPS_SOURCES } from './search-contract'
+import { resolveMaplibreFactory } from './maplibre-factory'
 import { basemapFor, TILE_ERROR_LIMIT, MAX_MAP_MARKERS, TAIWAN_BOUNDS, TAIWAN_VIEW, USER_LOCATION_ZOOM } from './map-config'
 import 'leaflet/dist/leaflet.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -75,7 +76,9 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
           try {
             const ml = await import('maplibre-gl'); ml.setWorkerUrl(workerUrl); await import('@maplibre/maplibre-gl-leaflet')
             if (cancelled) return
-            const layer = (L as unknown as { maplibreGL: (o: object) => import('leaflet').Layer & { getMaplibreMap(): { on(e: string, f: () => void): void } } }).maplibreGL({ style: basemap.styleUrl, attribution: basemap.attribution }).addTo(map)
+            const factory = resolveMaplibreFactory(L)
+            if (!factory) throw new Error('maplibre-gl-leaflet factory not found')
+            const layer = factory({ style: basemap.styleUrl, attribution: basemap.attribution }).addTo(map)
             let errors = 0
             const gl = layer.getMaplibreMap()
             gl.on('data', () => { errors = 0 })

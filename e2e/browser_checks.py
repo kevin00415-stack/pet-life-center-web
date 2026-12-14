@@ -120,6 +120,15 @@ with sync_playwright() as p:
     check('basemap failure: markers stay and the honest notice is shown', pg.locator('.leaflet-marker-icon').count() == 3 and pg.locator('.sc-map-note').count() >= 1, pg.locator('.sc-map-note').all_inner_texts())
     ctx.close()
 
+    # ---------------- 7. V135-F01 regression: the REAL built site starts the vector basemap (no stubbed style/tiles) ----------------
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page(); seen = []; perr = []
+    pg.on('request', lambda r: seen.append(r.url)); pg.on('pageerror', lambda e: perr.append(str(e)))
+    pg.goto(SITE + '/search/'); pg.wait_for_selector('.sc-map-canvas'); pg.wait_for_timeout(4000)
+    check('real build: MapLibre canvas is created (factory resolved)', pg.locator('canvas.maplibregl-canvas').count() >= 1, pg.locator('.sc-map-note').all_inner_texts())
+    check('real build: MapLibre worker is started', len(pg.workers) >= 1, [w.url for w in pg.workers])
+    check('real build: the OpenFreeMap style is requested without any stub', any('tiles.openfreemap.org/styles/liberty' in u for u in seen), [u for u in seen if 'openfreemap' in u][:3])
+    check('real build: no page error on map start', not perr, perr[:2])
+    ctx.close()
     b.close()
 srv.shutdown()
 print(f'\n{sum(results)}/{len(results)} checks passed'); sys.exit(0 if all(results) else 1)
