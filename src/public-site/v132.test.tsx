@@ -15,13 +15,13 @@ describe('V1.3.2 decisions', () => {
     expect(plottable({ gps: { lat: 0, lng: 0 }, gpsSource: 'government' })).toBe(false)
     expect(GPS_SOURCES.some(s => /cent|district|city/i.test(s))).toBe(false)
   })
-  test('basemap follows the searched country, not the UI language; gated until NLSC confirms', () => {
-    expect(basemapFor('TW')).toBeNull(); expect(basemapFor('JP')).toBeNull()
-    const tw = basemapFor('tw', true)!
+  test('basemap follows the searched country, not the UI language; NLSC raster gated until confirmed, OpenFreeMap shared default', () => {
+    expect(basemapFor('TW').kind).toBe('vector'); expect(basemapFor('JP').kind).toBe('vector')
+    const tw = basemapFor('tw', true) as Extract<ReturnType<typeof basemapFor>, { kind: 'raster' }>
     expect(tw.tileUrl).toMatch(/^https:\/\/wmts\.nlsc\.gov\.tw\//); expect(tw.attribution).toContain('國土測繪中心'); expect(tw.maxZoom).toBe(15)
-    expect(basemapFor('JP', true)).toBeNull(); expect(Object.keys(BASEMAPS)).toEqual(['TW'])
+    expect(basemapFor('JP', true).kind).toBe('vector'); expect(Object.keys(BASEMAPS)).toEqual(['TW'])
     expect(readFileSync('src/public-site/map-config.ts', 'utf8').match(/export function basemapFor[^\n]*/)![0]).not.toMatch(/locale/i)
-    expect(JSON.parse(readFileSync('package.json', 'utf8')).dependencies?.['maplibre-gl']).toBeUndefined()
+    expect(JSON.parse(readFileSync('package.json', 'utf8')).dependencies?.['maplibre-gl']).toBeDefined() // V1.3.5: loaded lazily by SearchMap only
   })
   test('district data: every city has options, names are valid, unique per city, no coordinates', () => {
     expect(Object.keys(taiwanDistricts).sort()).toEqual(regions.map(r => r.id).sort())

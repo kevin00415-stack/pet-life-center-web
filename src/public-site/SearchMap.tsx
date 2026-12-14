@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 import type { SearchRecord } from './search-contract'
 import type { LiveLocale } from './routes'
 import { GPS_SOURCES } from './search-contract'
-import { basemapFor, TILE_ERROR_LIMIT, MAX_MAP_MARKERS, TAIWAN_BOUNDS, TAIWAN_VIEW } from './map-config'
+import { basemapFor, TILE_ERROR_LIMIT, MAX_MAP_MARKERS, TAIWAN_BOUNDS, TAIWAN_VIEW, USER_LOCATION_ZOOM } from './map-config'
 import 'leaflet/dist/leaflet.css'
+import 'maplibre-gl/dist/maplibre-gl.css'
 import './search-map.css'
 
 export type Coordinates = { lat: number; lng: number }
@@ -26,11 +27,11 @@ export const mapCopy = {
   'zh-TW': { title: '地圖', expand: '全螢幕展開', collapse: '返回清單', coverage: (n: number, t: number) => `${n} / ${t} 筆有座標`,
     tilesFailed: '底圖暫時無法載入，請使用下方清單與導覽連結。',
     none: '此次結果的資料來源未提供座標，地圖暫無標記；請使用下方清單與導覽連結。', noBasemap: '底圖尚未啟用（待授權與成本確認），目前僅顯示標記位置。',
-    showOnMap: '在地圖上顯示', capped: (n: number) => `僅標示前 ${n} 筆。`, label: '互動地圖', selected: '已選取', hint: '點選標記可在清單中查看詳細資料。' },
+    locate: '我的位置', locating: '定位中…', locateDenied: '無法取得位置，請在瀏覽器允許定位後再試；地圖與清單仍可使用。', youAreHere: '您的位置', showOnMap: '在地圖上顯示', capped: (n: number) => `僅標示前 ${n} 筆。`, label: '互動地圖', selected: '已選取', hint: '點選標記可在清單中查看詳細資料。' },
   'en-US': { title: 'Map', expand: 'Full screen', collapse: 'Back to list', coverage: (n: number, t: number) => `${n} of ${t} results have coordinates`,
     tilesFailed: 'The basemap is temporarily unavailable; use the list and directions links below.',
     none: 'This source does not provide coordinates for these results, so the map has no markers. Use the list and directions links below.', noBasemap: 'Basemap not enabled yet (licence and cost under review); only marker positions are shown.',
-    showOnMap: 'Show on map', capped: (n: number) => `Only the first ${n} are marked.`, label: 'Interactive map', selected: 'Selected', hint: 'Select a marker to see its details in the list.' },
+    locate: 'My location', locating: 'Locating…', locateDenied: 'Location unavailable. Allow location access in your browser and try again; the map and list still work.', youAreHere: 'Your location', showOnMap: 'Show on map', capped: (n: number) => `Only the first ${n} are marked.`, label: 'Interactive map', selected: 'Selected', hint: 'Select a marker to see its details in the list.' },
 } as const
 
 export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected, countryCode = 'TW' }: {
@@ -46,23 +47,38 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const host = useRef<HTMLDivElement>(null)
   const engine = useRef<{ map: import('leaflet').Map; layer: import('leaflet').LayerGroup; L: typeof import('leaflet'); markers: Map<string, import('leaflet').Marker> } | null>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const userDot = useRef<import('leaflet').CircleMarker | null>(null)
   const [ready, setReady] = useState(false)
   const basemap = basemapFor(countryCode)
   const [tilesFailed, setTilesFailed] = useState(false)
+  const [locate, setLocate] = useState<'idle' | 'busy' | 'denied'>('idle')
   const selected = selectedId ? records.find(r => r.id === selectedId) : undefined
   const key = markerKey(shown)
 
   // Map lifecycle: one Leaflet map per "has something to plot" run. When the data empties (canvas unmounts) or the component
   // unmounts, the map and its markers are destroyed and the engine reference cleared; new data builds a fresh map on the new canvas.
-  const hasShown = shown.length > 0
   useEffect(() => {
-    if (!hasShown || !host.current) return
+    if (!host.current) return
     let cancelled = false
     let created: NonNullable<typeof engine.current> | null = null
     void import('leaflet').then(L => {
       if (cancelled || !host.current) return
-      const map = L.map(host.current, { zoomControl: true, attributionControl: !!basemap, worldCopyJump: false }).setView([TAIWAN_VIEW.lat, TAIWAN_VIEW.lng], TAIWAN_VIEW.zoom)
-      if (basemap) {
+      const map = L.map(host.current, { zoomControl: true, attributionControl: true, worldCopyJump: false }).setView([TAIWAN_VIEW.lat, TAIWAN_VIEW.lng], TAIWAN_VIEW.zoom)
+      map.attributionControl.setPrefix(false)
+      if (basemap.kind === 'vector') {
+        // Vector basemap (OpenFreeMap) through MapLibre. Any load/WebGL failure drops the basemap; markers, list and navigation links stay.
+        void (async () => {
+          try {
+            await import('maplibre-gl'); await import('@maplibre/maplibre-gl-leaflet')
+            if (cancelled) return
+            const layer = (L as unknown as { maplibreGL: (o: object) => import('leaflet').Layer & { getMaplibreMap(): { on(e: string, f: () => void): void } } }).maplibreGL({ style: basemap.styleUrl, attribution: basemap.attribution }).addTo(map)
+            let errors = 0
+            const gl = layer.getMaplibreMap()
+            gl.on('data', () => { errors = 0 })
+            gl.on('error', () => { if (++errors >= TILE_ERROR_LIMIT) { map.removeLayer(layer); setTilesFailed(true) } })
+          } catch { if (!cancelled) setTilesFailed(true) }
+        })()
+      } else {
         // Failure fallback: after TILE_ERROR_LIMIT consecutive tile errors drop the basemap; markers, list and navigation links stay.
         let errors = 0
         const tiles = L.tileLayer(basemap.tileUrl, { attribution: basemap.attribution, maxZoom: basemap.maxZoom, crossOrigin: false }).addTo(map)
@@ -79,7 +95,30 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
       if (engine.current === created) engine.current = null
       fitted.current = ''; setReady(false)
     }
-  }, [hasShown])
+  }, [])
+
+  // User location: only on an explicit tap, or silently when the browser permission is ALREADY granted. Never stored, sent, logged or put in a URL.
+  const goToUser = (position: GeolocationPosition) => {
+    const e = engine.current
+    if (!e) return
+    const { latitude, longitude } = position.coords
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) { setLocate('denied'); return }
+    userDot.current?.remove()
+    userDot.current = e.L.circleMarker([latitude, longitude], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6fed', fillOpacity: 1 }).addTo(e.map).bindTooltip(c.youAreHere)
+    e.map.flyTo([latitude, longitude], USER_LOCATION_ZOOM, { animate: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches })
+    setLocate('idle')
+  }
+  const requestLocation = () => {
+    if (!navigator.geolocation) { setLocate('denied'); return }
+    setLocate('busy')
+    navigator.geolocation.getCurrentPosition(goToUser, () => setLocate('denied'), { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 })
+  }
+  useEffect(() => {
+    if (!ready || !navigator.permissions?.query) return
+    let live = true
+    void navigator.permissions.query({ name: 'geolocation' as PermissionName }).then(status => { if (live && status.state === 'granted') requestLocation() }, () => undefined)
+    return () => { live = false }
+  }, [ready])
 
   // Markers follow the result set; the view fits them.
   useEffect(() => {
@@ -119,10 +158,13 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
     <div className="sc-map-head">
       <h2>{c.title}</h2>
       <span className="sc-map-meta" role="status">{c.coverage(marked.length, records.length)}</span>
+      <button type="button" className="sc-map-toggle sc-map-locate" disabled={locate === 'busy'} onClick={requestLocation}>{locate === 'busy' ? c.locating : c.locate}</button>
       <button ref={toggle} type="button" className="sc-map-toggle" aria-pressed={expanded} onClick={() => onExpandedChange(!expanded)}>{expanded ? c.collapse : c.expand}</button>
     </div>
-    {shown.length ? <div ref={host} className="sc-map-canvas" aria-label={c.hint}/> : <p className="sc-map-empty">{c.none}</p>}
-    {shown.length > 0 && (!basemap || tilesFailed) && <p className="sc-map-note">{tilesFailed ? c.tilesFailed : c.noBasemap}</p>}
+    <div ref={host} className="sc-map-canvas" aria-label={c.hint}/>
+    {locate === 'denied' && <p className="sc-map-note" role="status">{c.locateDenied}</p>}
+    {records.length > 0 && shown.length === 0 && <p className="sc-map-note" role="status">{c.none}</p>}
+    {tilesFailed && <p className="sc-map-note" role="status">{c.tilesFailed}</p>}
     {marked.length > shown.length && <p className="sc-map-note">{c.capped(MAX_MAP_MARKERS)}</p>}
     {selected && renderSelected && <div className="sc-map-selected" data-selected-id={selected.id}>{renderSelected(selected)}</div>}
   </section>

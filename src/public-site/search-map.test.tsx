@@ -18,14 +18,16 @@ describe('V1.3 search page and map module', () => {
     for (const gps of [undefined, { lat: NaN, lng: 121 }, { lat: 25, lng: Infinity }, { lat: 0, lng: 0 }, { lat: 35.6, lng: 139.7 }, { lat: 91, lng: 121 }]) expect(plottable(rec('b', gps as never))).toBe(false)
     expect(plottable(rec('kinmen', { lat: 24.45, lng: 118.32 }))).toBe(true)
   })
-  test('no coordinates → honest empty map state, list unaffected, coverage shown', () => {
+  test('no coordinates → map still shown (Taiwan view) with an honest note, list unaffected, coverage shown', () => {
     const html = renderToStaticMarkup(<SearchMap records={[rec('1'), rec('2')]} selectedId={null} onSelect={() => {}} locale="zh-TW" expanded={false} onExpandedChange={() => {}} />)
-    expect(html).toContain('0 / 2'); expect(html).toContain('資料來源未提供座標'); expect(html).not.toContain('sc-map-canvas')
+    expect(html).toContain('0 / 2'); expect(html).toContain('資料來源未提供座標'); expect(html).toContain('sc-map-canvas'); expect(html).toContain('我的位置')
+    // V1.3.5: the map is present even with no results at all (search page entry).
+    expect(renderToStaticMarkup(<SearchMap records={[]} selectedId={null} onSelect={() => {}} locale="zh-TW" expanded={false} onExpandedChange={() => {}} />)).toContain('sc-map-canvas')
   })
-  test('with coordinates the canvas, coverage and the no-basemap notice render; full-screen is a labelled toggle', () => {
+  test('with coordinates the canvas, coverage and the locate control render; full-screen is a labelled toggle', () => {
     const rows = [rec('1', { lat: 25.03, lng: 121.56 }), rec('2'), rec('3', { lat: 22.99, lng: 120.2 })]
     const closed = renderToStaticMarkup(<SearchMap records={rows} selectedId={null} onSelect={() => {}} locale="en-US" expanded={false} onExpandedChange={() => {}} />)
-    expect(closed).toContain('2 of 3 results have coordinates'); expect(closed).toContain('sc-map-canvas'); expect(closed).toContain('Full screen'); expect(closed).toContain('aria-pressed="false"'); expect(closed).toContain('Basemap not enabled')
+    expect(closed).toContain('2 of 3 results have coordinates'); expect(closed).toContain('sc-map-canvas'); expect(closed).toContain('Full screen'); expect(closed).toContain('aria-pressed="false"'); expect(closed).toContain('My location')
     const open = renderToStaticMarkup(<SearchMap records={rows} selectedId="1" onSelect={() => {}} locale="en-US" expanded onExpandedChange={() => {}} renderSelected={r => <b>{r.name['en-US']}</b>} />)
     expect(open).toContain('role="dialog"'); expect(open).toContain('aria-modal="true"'); expect(open).toContain('Back to list'); expect(open).toContain('<b>Test 1</b>')
   })
@@ -52,8 +54,8 @@ describe('V1.3 search page and map module', () => {
     const home = renderToStaticMarkup(<W1Website pathname="/" />)
     expect(home).toContain('sc-entry-card'); expect(home).not.toContain('sc-map')
   })
-  test('map uses no paid or Google mapping service and contacts no tile server until approved', () => {
-    expect(NLSC_APPROVED).toBe(false); expect(basemapFor('TW')).toBeNull(); expect(basemapFor('JP')).toBeNull()
+  test('map uses no paid or Google mapping service; OpenFreeMap is the shared basemap and NLSC stays gated', () => {
+    expect(NLSC_APPROVED).toBe(false); expect(basemapFor('TW').kind).toBe('vector'); expect(basemapFor('JP').kind).toBe('vector'); expect(basemapFor('TW', true).kind).toBe('raster')
     for (const f of ['SearchMap.tsx', 'map-config.ts']) expect(src(f)).not.toMatch(/maps\.googleapis|google\.com\/maps|AIza|mapbox|api\.maptiler|tile\.openstreetmap/i)
     expect(src('SearchMap.tsx')).toContain("import('leaflet')") // lazy: the home page never loads the map engine
   })
