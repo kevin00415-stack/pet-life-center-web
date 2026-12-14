@@ -4,9 +4,9 @@
   "compatibility_date": "2026-07-24",
   "vars": {
     "ADS_ENV": "preview",
-    "ADS_PREVIEW_WRITE_ENABLED": "true",
+    "ADS_PREVIEW_WRITE_ENABLED": "false",
     "PLACES_ENABLED": "false",
-    "PROVIDER_WRITES_ENABLED": "true",
+    "PROVIDER_WRITES_ENABLED": "false",
     "VITE_PUBLIC_SEARCH_ENABLED": "true"
   },
   "d1_databases": [

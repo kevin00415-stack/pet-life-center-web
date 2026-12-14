@@ -163,7 +163,7 @@
 .w2-site .sc-form--slim > label { font-size: 12px; }
 @media (max-width: 699px) {
   .w2-site .sc-page .sc-map-head { gap: 6px 8px; }
-  .w2-site .sc-page .sc-map-head .sc-map-toggle { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+  .w2-site .sc-page .sc-map-head :is(.sc-map-toggle, .sc-map-locate) { min-height: 36px; padding: 4px 10px; font-size: 14px; }
   .w2-site .sc-page .sc-map-head .sc-map-meta { font-size: 12px; }
   .w2-site .sc-page > .w2-eyebrow { display: none; }
 }

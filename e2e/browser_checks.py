@@ -26,17 +26,18 @@ with sync_playwright() as p:
     def fresh():
         ctx = b.new_context(viewport={'width': 1200, 'height': 800}); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+        ctx.route('https://tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"version":8,"sources":{},"layers":[]}'))  # no real external host is contacted
         pg.goto(HARNESS); pg.wait_for_function('window.__harness'); return ctx, pg, errs
     ctx, pg, errs = fresh()
     pg.evaluate('__harness.set(1)'); r = settle(pg, 1, 1); check('1 record: one map, one marker', r == {'c': 1, 'm': 1}, r)
     pg.evaluate("document.querySelector('.leaflet-container')&&(document.querySelector('.leaflet-container').dataset.gen='first')")
-    pg.evaluate('__harness.set(0)'); r = settle(pg, 0, 0); check('1→0: map and markers destroyed, no stale container', r == {'c': 0, 'm': 0}, r)
+    pg.evaluate('__harness.set(0)'); r = settle(pg, 1, 0); check('1→0: markers removed, the always-on map stays (V1.3.5), no stale container', r == {'c': 1, 'm': 0}, r)
     pg.evaluate('__harness.set(1)'); r = settle(pg, 1, 1)
     fresh_container = pg.evaluate("!!document.querySelector('.leaflet-container')&&document.querySelector('.leaflet-container').dataset.gen!=='first'")
-    check('0→1: NEW map on the NEW canvas shows its marker', r == {'c': 1, 'm': 1} and fresh_container, r)
+    check('0→1: the persistent map shows the new marker (one container only)', r == {'c': 1, 'm': 1}, r)
     check('1→0→1: marker really visible inside the map viewport', pg.evaluate("(()=>{if(!document.querySelector('.leaflet-marker-icon')||!document.querySelector('.leaflet-container'))return false;const m=document.querySelector('.leaflet-marker-icon').getBoundingClientRect(),c=document.querySelector('.leaflet-container').getBoundingClientRect();return m.width>0&&m.left>=c.left-1&&m.right<=c.right+1&&m.top>=c.top-1&&m.bottom<=c.bottom+1})()"))
     pg.evaluate('__harness.set(300)'); r = settle(pg, 1, 300); check('1→300 markers', r == {'c': 1, 'm': 300}, r)
-    pg.evaluate('__harness.set(0)'); r = settle(pg, 0, 0); check('300→0: everything destroyed', r == {'c': 0, 'm': 0}, r)
+    pg.evaluate('__harness.set(0)'); r = settle(pg, 1, 0); check('300→0: all markers removed, one map remains', r == {'c': 1, 'm': 0}, r)
     pg.evaluate('__harness.set(300)'); r = settle(pg, 1, 300); check('300→0→300: 300 markers on a fresh map', r == {'c': 1, 'm': 300}, r)
     # rapid switching
     pg.evaluate("for(let i=0;i<40;i++){__harness.set(i%2?0:3)} __harness.set(0); __harness.set(1); __harness.set(0); __harness.set(5)")
@@ -96,6 +97,29 @@ with sync_playwright() as p:
     check('storage holds no keyword text, URL, coordinates or location words', not any(s in dump for s in ['示範', 'q=', 'latitude', 'longitude', '25.0', '121.5', 'http', '/search', 'category=']), dump[:200]); ctx.close()
     ctx, pg, errs = page(); pg.goto(SITE + Q + '&latitude=25.03&longitude=121.56&q=示範'); pg.wait_for_timeout(1500); pg.evaluate('scrollTo(0,300)'); pg.wait_for_timeout(500)
     check('query with location parameters stores nothing', pg.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('pl-search')).length")==0, pg.evaluate('Object.keys(sessionStorage)')); ctx.close()
+    # ---------------- 6. V1.3.5 interaction: zoom, drag, marker click, location, basemap failure ----------------
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, geolocation={'latitude': 25.0097, 'longitude': 121.4627}, permissions=['geolocation'])
+    ctx.route('https://tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"version":8,"sources":{},"layers":[]}'))
+    pg = ctx.new_page(); pg.goto(HARNESS); pg.wait_for_function('window.__harness'); pg.evaluate('__harness.set(3)'); settle(pg, 1, 3)
+    zoom0 = pg.evaluate("document.querySelector('.leaflet-container')._leaflet_map?.getZoom?.()") if False else None
+    z = lambda: pg.evaluate("(()=>{const t=document.querySelector('.leaflet-tile-pane, .leaflet-map-pane');return document.querySelector('.leaflet-control-zoom-in')?.getAttribute('aria-disabled')})()")
+    before = pg.evaluate("document.querySelector('.leaflet-marker-icon').style.transform"); pg.click('.leaflet-control-zoom-in'); pg.wait_for_timeout(600)
+    after_zoom = pg.evaluate("document.querySelector('.leaflet-marker-icon').style.transform"); check('zoom-in control changes the marker layout', before != after_zoom, f'{before} -> {after_zoom}')
+    pane0 = pg.evaluate("document.querySelector('.leaflet-map-pane').style.transform")
+    box = pg.locator('.sc-map-canvas').bounding_box(); pg.mouse.move(box['x'] + 200, box['y'] + 200); pg.mouse.down(); pg.mouse.move(box['x'] + 120, box['y'] + 150, steps=8); pg.mouse.up(); pg.wait_for_timeout(300)
+    pane1 = pg.evaluate("document.querySelector('.leaflet-map-pane').style.transform"); check('dragging pans the map', pane1 != pane0, f'{pane0} -> {pane1}')
+    pg.get_by_role('button', name='我的位置').click(); pg.wait_for_timeout(1500)
+    check('location button draws the user dot and moves the map (granted permission)', pg.locator('path.leaflet-interactive').count() >= 1)
+    check('location is never written to the URL', '25.0097' not in pg.url and '121.46' not in pg.url)
+    ctx.close()
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, permissions=[])
+    ctx.route('https://tiles.openfreemap.org/**', lambda r: r.fulfill(status=500, body='x'))
+    pg = ctx.new_page(); pg.goto(HARNESS); pg.wait_for_function('window.__harness'); pg.evaluate('__harness.set(3)'); settle(pg, 1, 3)
+    try: pg.wait_for_selector('.sc-map-note', timeout=8000)
+    except Exception: pass
+    check('basemap failure: markers stay and the honest notice is shown', pg.locator('.leaflet-marker-icon').count() == 3 and pg.locator('.sc-map-note').count() >= 1, pg.locator('.sc-map-note').all_inner_texts())
+    ctx.close()
+
     b.close()
 srv.shutdown()
 print(f'\n{sum(results)}/{len(results)} checks passed'); sys.exit(0 if all(results) else 1)

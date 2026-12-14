@@ -6,6 +6,8 @@ import { GPS_SOURCES } from './search-contract'
 import { basemapFor, TILE_ERROR_LIMIT, MAX_MAP_MARKERS, TAIWAN_BOUNDS, TAIWAN_VIEW, USER_LOCATION_ZOOM } from './map-config'
 import 'leaflet/dist/leaflet.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// Bundled worker file: without an explicit URL the bundler does not emit the worker and the vector basemap never starts.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import './search-map.css'
 
 export type Coordinates = { lat: number; lng: number }
@@ -48,6 +50,8 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const engine = useRef<{ map: import('leaflet').Map; layer: import('leaflet').LayerGroup; L: typeof import('leaflet'); markers: Map<string, import('leaflet').Marker> } | null>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const userDot = useRef<import('leaflet').CircleMarker | null>(null)
+  // Automatic move to the user (permission already granted) only on an empty map; with results the view must show them. A tap on the button always moves.
+  const hasMarkers = useRef(false); hasMarkers.current = shown.length > 0
   const [ready, setReady] = useState(false)
   const basemap = basemapFor(countryCode)
   const [tilesFailed, setTilesFailed] = useState(false)
@@ -69,7 +73,7 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
         // Vector basemap (OpenFreeMap) through MapLibre. Any load/WebGL failure drops the basemap; markers, list and navigation links stay.
         void (async () => {
           try {
-            await import('maplibre-gl'); await import('@maplibre/maplibre-gl-leaflet')
+            const ml = await import('maplibre-gl'); ml.setWorkerUrl(workerUrl); await import('@maplibre/maplibre-gl-leaflet')
             if (cancelled) return
             const layer = (L as unknown as { maplibreGL: (o: object) => import('leaflet').Layer & { getMaplibreMap(): { on(e: string, f: () => void): void } } }).maplibreGL({ style: basemap.styleUrl, attribution: basemap.attribution }).addTo(map)
             let errors = 0
@@ -116,7 +120,7 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   useEffect(() => {
     if (!ready || !navigator.permissions?.query) return
     let live = true
-    void navigator.permissions.query({ name: 'geolocation' as PermissionName }).then(status => { if (live && status.state === 'granted') requestLocation() }, () => undefined)
+    void navigator.permissions.query({ name: 'geolocation' as PermissionName }).then(status => { if (live && status.state === 'granted' && !hasMarkers.current) requestLocation() }, () => undefined)
     return () => { live = false }
   }, [ready])
 
@@ -158,7 +162,7 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
     <div className="sc-map-head">
       <h2>{c.title}</h2>
       <span className="sc-map-meta" role="status">{c.coverage(marked.length, records.length)}</span>
-      <button type="button" className="sc-map-toggle sc-map-locate" disabled={locate === 'busy'} onClick={requestLocation}>{locate === 'busy' ? c.locating : c.locate}</button>
+      <button type="button" className="sc-map-locate" disabled={locate === 'busy'} onClick={requestLocation}>{locate === 'busy' ? c.locating : c.locate}</button>
       <button ref={toggle} type="button" className="sc-map-toggle" aria-pressed={expanded} onClick={() => onExpandedChange(!expanded)}>{expanded ? c.collapse : c.expand}</button>
     </div>
     <div ref={host} className="sc-map-canvas" aria-label={c.hint}/>
