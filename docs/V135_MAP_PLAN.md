@@ -82,3 +82,9 @@
 | 6 項工具鏈套件警告 | `npm audit`：vite 8.1.5、vitest 4.1.10、@vitest/mocker、postcss、nanoid、source-map-js 共 6 個節點（3 high / 3 moderate）。`npm audit --omit=dev` = **0**：全在開發／建置／測試鏈，不進入 Cloudflare Pages 執行環境。**未升級。** 本沙盒的 npm 在 `npm update`／`npm install --package-lock-only` 時出現 arborist 內部錯誤（`edgesOut`），無法產生可驗證的 lockfile 變更；不盲目 `npm audit fix`。建議：由你的環境執行定點升級 `vite@^8.4.3`（同主版）並重跑全部測試與 build 後再合併；vitest 5.x 屬跨主版，另案。 |
 | 測試 | vitest 1162／1162（原 1142＋本輪新增 20）；e2e 40／40（原 32＋新增 8）；`tsc`、build 通過。 |
 | NOT TESTED／BLOCKED | 真實 OpenFreeMap 圖磚、街道與中文地名畫面（沙盒連不到 tiles.openfreemap.org，截圖為無圖磚背景＋真實標記）→ **交 Codex 線上驗證，不宣告 PASS**；真實 GPS、真機；Cloudflare 帳號方案、D1 數量、實際綁定。 |
+
+## F. R3 凍結與交接（Kevin 2026-12-16 核准開工後）
+- 基準 1fe6272（V1.3.5 R2）→ 本版：只新增「預覽零寫入」執行期測試，並修正 gov-snapshot S3 恢復測試的時間炸彈（注入時鐘 T0+2d=2026-12-15 為絕對日期，真實時鐘過了該日後，殘留鎖永遠不會被判為過期；改為明確把殘留鎖的 mtime 設為過去，斷言不變）。搜尋器、地圖、資料、設定檔與 1fe6272 相同。
+- 凍結範圍（Codex 不得修改）：搜尋邏輯、地圖引擎與底圖設定、定位、標記、導航、API（functions/）、資料與資料庫、wrangler.jsonc。Codex 只改 UI 視覺與排版（CSS／版面結構），不得觸及上述檔案；兩方不得同時修改同一頁面檔案。
+- 已知給 Codex 的版面觀察：手機 390×844 時地圖可見約 261px（表單與地圖間有約 130px 說明區）；360×740 僅約 159px。若要更早露出地圖，屬版面調整。
+- NOT TESTED（沙盒擋 tiles.openfreemap.org）：真實底圖圖磚、台灣中文街名、真機。Preview 網址由 Cloudflare 產生，沙盒無法查證。
