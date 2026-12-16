@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resourceSearch, governmentRecords, publicNoticeRecords } from '../../functions/api/places/search'
@@ -94,6 +94,9 @@ describe('S3 an interruption at ANY step never produces half-written data', () =
       expect([10, 11]).toContain((verdict as { snapshot: { records: unknown[] } }).snapshot.records.length)
     }
     // recovery: once the lock is stale a clean run succeeds and removes leftovers
+    // V1.3.5 time-bomb fix: the injected clock (T0+2d = 2026-12-15) is an absolute date, the lock mtime is the REAL clock; once real time passed T0+2d the leftover lock
+    // could never look 'stale'. Make the premise of this step explicit (the crashed run's lock is older than the stale window). Assertions below are unchanged.
+    try { utimesSync(join(dir, '.lock'), T0, T0) } catch { /* no leftover lock: nothing to age */ }
     const recovery = await sync({ rows: { hospital: hospitalRows(12), 'pet-boarding': boardingRows(12) }, now: () => asDays(2) })
     expect(recovery.exitCode).toBe(0); expect(readdirSync(join(dir, 'staging'))).toEqual([])
     expect(oldHash.h).toBeTruthy()
