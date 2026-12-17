@@ -3,7 +3,7 @@
 import { regions } from './search-contract'
 
 // Anchor points per city (city centre plus extra points for cities that wrap around or stretch past others).
-const base: Record<string, readonly [number, number]> = {
+export const cityCenters: Record<string, readonly [number, number]> = {
  '臺北市':[25.0330,121.5654],'新北市':[25.0120,121.4650],'桃園市':[24.9937,121.3010],'臺中市':[24.1477,120.6736],'臺南市':[22.9999,120.2270],'高雄市':[22.6273,120.3014],
  '基隆市':[25.1276,121.7392],'新竹市':[24.8138,120.9675],'嘉義市':[23.4801,120.4491],'新竹縣':[24.8387,121.0178],'苗栗縣':[24.5602,120.8214],'彰化縣':[24.0518,120.5161],
  '南投縣':[23.9157,120.6639],'雲林縣':[23.7092,120.4313],'嘉義縣':[23.4518,120.2555],'屏東縣':[22.5519,120.5487],'宜蘭縣':[24.7021,121.7378],'花蓮縣':[23.9871,121.6015],
@@ -18,7 +18,7 @@ const extraAnchors: Record<string, readonly (readonly [number, number])[]> = {
  '花蓮縣': [[23.500,121.380],[24.150,121.620]], '南投縣': [[23.965,120.969],[23.700,120.900]], '屏東縣': [[22.003,120.744],[22.670,120.490]],
  '宜蘭縣': [[24.595,121.857],[24.677,121.769]], '嘉義縣': [[23.551,120.431],[23.450,120.800]], '苗栗縣': [[24.690,120.870],[24.400,120.780]],
 }
-const centroids: Record<string, readonly (readonly [number, number])[]> = Object.fromEntries(Object.entries(base).map(([id, c]) => [id, [c, ...(extraAnchors[id] ?? [])]]))
+const centroids: Record<string, readonly (readonly [number, number])[]> = Object.fromEntries(Object.entries(cityCenters).map(([id, c]) => [id, [c, ...(extraAnchors[id] ?? [])]]))
 const ISLAND_KM: Record<string, number> = { '澎湖縣': 35, '金門縣': 20, '連江縣': 25 }
 const MAINLAND_BOX = { minLat: 21.7, maxLat: 25.4, minLng: 119.9, maxLng: 122.1 }
 // A city-centre distance is only a rough proxy for an administrative boundary (e.g. 新北市 surrounds 臺北市 and

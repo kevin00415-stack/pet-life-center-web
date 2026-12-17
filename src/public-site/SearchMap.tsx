@@ -1,3 +1,4 @@
+import { areaView } from './map-area'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { SearchRecord } from './search-contract'
@@ -37,7 +38,8 @@ export const mapCopy = {
     locate: 'My location', locating: 'Locating…', locateDenied: 'Location unavailable. Allow location access in your browser and try again; the map and list still work.', youAreHere: 'Your location', showOnMap: 'Show on map', capped: (n: number) => `Only the first ${n} are marked.`, label: 'Interactive map', selected: 'Selected', hint: 'Select a marker to see its details in the list.' },
 } as const
 
-export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected, toolbarExtra, countryCode = 'TW' }: {
+export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected, toolbarExtra, city = '', district = '', countryCode = 'TW' }: {
+  city?: string; district?: string
   toolbarExtra?: ReactNode
   countryCode?: string
   records: readonly SearchRecord[]; selectedId: string | null; onSelect: (id: string | null) => void; locale: LiveLocale
@@ -53,7 +55,10 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const toggle = useRef<HTMLButtonElement>(null)
   const userDot = useRef<import('leaflet').CircleMarker | null>(null)
   // Automatic move to the user (permission already granted) only on an empty map; with results the view must show them. A tap on the button always moves.
-  const hasMarkers = useRef(false); hasMarkers.current = shown.length > 0
+  const area = countryCode === 'TW' ? areaView(city,district) : null
+  const areaKey = city+'|'+district
+  const locationEpoch = useRef(0)
+  const hasMarkers = useRef(false); hasMarkers.current = shown.length > 0 || !!area
   const [ready, setReady] = useState(false)
   const basemap = basemapFor(countryCode)
   const [tilesFailed, setTilesFailed] = useState(false)
@@ -122,7 +127,8 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   const requestLocation = () => {
     if (!navigator.geolocation) { setLocate('denied'); return }
     setLocate('busy')
-    navigator.geolocation.getCurrentPosition(goToUser, () => setLocate('denied'), { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 })
+    const epoch = ++locationEpoch.current
+    navigator.geolocation.getCurrentPosition(p => { if (epoch === locationEpoch.current) goToUser(p) }, () => { if (epoch === locationEpoch.current) setLocate('denied') }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 })
   }
   useEffect(() => {
     if (!ready || !navigator.permissions?.query) return
@@ -130,6 +136,19 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
     void navigator.permissions.query({ name: 'geolocation' as PermissionName }).then(status => { if (live && status.state === 'granted' && !hasMarkers.current) requestLocation() }, () => undefined)
     return () => { live = false }
   }, [ready])
+
+  // A selected area takes precedence over a pending automatic GPS fix.
+  useEffect(() => {
+    const e = engine.current
+    if (!ready || !e) return
+    locationEpoch.current++
+    setLocate('idle')
+    fitted.current = ''
+    if (!shown.length) {
+      const view = area ?? TAIWAN_VIEW
+      e.map.stop().setView([view.lat,view.lng],view.zoom,{animate:false})
+    }
+  }, [ready, areaKey, !!shown.length])
 
   // Markers follow the result set; the view fits them.
   useEffect(() => {
@@ -142,7 +161,7 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
     }
     // Fit only when the base set changed, not when selecting a row (which may swap one marker in).
     if (shown.length && fitted.current !== baseKey) { fitted.current = baseKey; e.map.fitBounds(e.L.latLngBounds(shown.map(r => [r.gps.lat, r.gps.lng] as [number, number])), { padding: [36, 36], maxZoom: 15 }) }
-  }, [key, ready, locale])
+  }, [key, ready, locale, areaKey])
 
   // Selection highlight + pan.
   useEffect(() => {
