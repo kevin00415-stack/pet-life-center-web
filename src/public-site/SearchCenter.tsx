@@ -185,7 +185,7 @@ export function SearchPage({ locale, search, provider = productionProvider }: {l
  const resultCount = state.status==='ready' ? state.records.length : 0
  const showListLink = resultCount > 0 && (query.category!=='sos' || !!query.admin1.trim())
  const mapSummary = !query.category
-   ? <span>{locale==='zh-TW'?'選好服務分類後，按「搜尋」查看清單。':'Choose a category and tap Search.'}</span>
+   ? <span>{locale==='zh-TW'?'選好分類後按「搜尋」，搜尋結果會列在地圖下方。':'Choose a category and tap Search. Search results appear below the map.'}</span>
    : showListLink && <a href="#sc-results">{locale==='zh-TW'?`查看 ${resultCount} 筆結果`:`View ${resultCount} ${resultCount===1?'result':'results'}`} <span aria-hidden="true">↓</span></a>
  return <section className="w2-section sc-page">{!query.invalid && <AccommodationBreadcrumb category={query.category} locale={locale}/>}
   <header className="sc-search-heading">
