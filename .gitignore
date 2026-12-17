@@ -4,3 +4,11 @@ dist-website/
 .env.*
 .wrangler/
 *.log
+dist-e2e-harness
+
+# V1.3.4: sync output stays on the authorised machine; credentials never belong in the repo
+.gov-snapshots-out/
+.dev.vars
+*.pem
+*.key
+*.token

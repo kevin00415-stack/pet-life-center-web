@@ -4,9 +4,9 @@
   "compatibility_date": "2026-07-24",
   "vars": {
     "ADS_ENV": "preview",
-    "ADS_PREVIEW_WRITE_ENABLED": "true",
+    "ADS_PREVIEW_WRITE_ENABLED": "false",
     "PLACES_ENABLED": "false",
-    "PROVIDER_WRITES_ENABLED": "true",
+    "PROVIDER_WRITES_ENABLED": "false",
     "VITE_PUBLIC_SEARCH_ENABLED": "true"
   },
   "d1_databases": [
@@ -15,12 +15,7 @@
       "binding": "MERCHANT_DB",
       "database_name": "MERCHANT_DB"
     },
-    {
-      "database_id": "2f3e052c-8834-4fb7-a03f-e0e0352ade06",
-      "binding": "PLACES_GUARD",
-      "database_name": "PLACES_GUARD"
-    },
-    {
+{
       "database_id": "a41efa76-ac65-42f8-ba32-7bfcef6cd107",
       "binding": "PROVIDER_DB",
       "database_name": "PROVIDER_DB"
@@ -44,6 +39,7 @@
       },
       "vars": {
         "PLACES_ENABLED": "false",
+        "PLACES_GUARD_SCOPE": "production",
         "VITE_PUBLIC_SEARCH_ENABLED": "true"
       },
       "d1_databases": [

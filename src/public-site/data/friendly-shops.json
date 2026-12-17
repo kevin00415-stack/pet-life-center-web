@@ -1,0 +1,2249 @@
+{
+ "license": "政府資料開放授權條款-第1版",
+ "licenseUrl": "https://data.gov.tw/license",
+ "gpsSource": "government",
+ "stats": {
+  "tainan": {
+   "rawRows": 78,
+   "accepted": 77,
+   "rejected": 1,
+   "duplicates": 0,
+   "rejectionReasons": {
+    "coord_outside_taiwan": 1
+   },
+   "published": 77
+  },
+  "chiayi": {
+   "rawRows": 40,
+   "accepted": 40,
+   "rejected": 0,
+   "duplicates": 0,
+   "rejectionReasons": {},
+   "published": 40
+  }
+ },
+ "records": [
+  {
+   "id": "friendly-tainan:ef5fe9e60f4c67f2931c",
+   "name": "舞葉場茶舖",
+   "address": "臺南市南區新孝路80號",
+   "phone": "06-2611775",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.977938,
+   "lng": 120.18871,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:9b7e090a21567571f95f",
+   "name": "In’s飲食坊",
+   "address": "臺南市東區長榮路三段66巷37-2號",
+   "phone": "06-2363228",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.993686,
+   "lng": 120.222811,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:a31e2132bab64db33bfa",
+   "name": "鑫品味蛋包飯",
+   "address": "臺南市新營區延平路49號",
+   "phone": "06-6329183",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.301138,
+   "lng": 120.31365,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:bcaebf7ff53bef85d74d",
+   "name": "肥窩咖啡",
+   "address": "臺南市中西區臨安路一段212巷26號",
+   "phone": "0970-717266",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.001015,
+   "lng": 120.193598,
+   "services": [
+    "寵物鮮食、寵物零食、寵物尿布，進店穿戴生理褲或禮貌帶可自由活動",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:6a9b53d804f5f3acaac4",
+   "name": "露比沙拉輕食",
+   "address": "臺南市東區大同路二段61巷16號",
+   "phone": "06-2133227",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.979362,
+   "lng": 120.213783,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:26ba2792b962dc0b9e1b",
+   "name": "沛里歐企業社",
+   "address": "臺南市中西區樹林街二段67號",
+   "phone": "06-2132153",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.985555,
+   "lng": 120.205574,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:1269c1fc48dd2e3ba560",
+   "name": "初食手作廚房",
+   "address": "臺南市中西區樹林街二段42號1樓",
+   "phone": "06-2143042",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.98636,
+   "lng": 120.21045,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:3973cbf298f09db1995c",
+   "name": "三弘商號",
+   "address": "臺南市安平區文平路408號",
+   "phone": "06-2984866",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.992423,
+   "lng": 120.17893,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:5e397a96ffba2e5a937b",
+   "name": "日銘手作壽司",
+   "address": "臺南市安平區文平路441號1樓",
+   "phone": "06-2981339",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.993559,
+   "lng": 120.178637,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:5799dcec568798e829e8",
+   "name": "船長先生餐酒館",
+   "address": "臺南市南區體育路5巷6號1樓",
+   "phone": "06-2150711",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.980913,
+   "lng": 120.207565,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:e929f964491ab7b57d50",
+   "name": "皇翊食品有限公司",
+   "address": "臺南市中西區海安路二段125號1樓",
+   "phone": "0932-714205",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.9959328,
+   "lng": 120.1965756,
+   "services": [
+    "提供一份小零食、冷氣吹到飽",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:56d307796638e730b53b",
+   "name": "森呼吸休閒廣場",
+   "address": "臺南市關廟區東昌街123巷3號1樓",
+   "phone": "0986-689866 \\ 06-2150711",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.95246,
+   "lng": 120.335525,
+   "services": [
+    "寵物餐廳、寵物游泳池、寵物商店、寵物自助洗澡",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:a9aa425aac5eccfa5550",
+   "name": "宥曦商行",
+   "address": "臺南市中西區新美街160號",
+   "phone": "0912-201345",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.9997492,
+   "lng": 120.201248,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:663c9f183e33a8a291ab",
+   "name": "芯芙餐桌",
+   "address": "臺南市中西區大埔街30號1-2樓",
+   "phone": "0961-282623",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.986979,
+   "lng": 120.209536,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:802958dc3bb34fe2a631",
+   "name": "中正冷飲店",
+   "address": "臺南市新化區中正路345號1樓",
+   "phone": "0930-146719",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.034094,
+   "lng": 120.308292,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:35eab9e2e6c1fc21d6ab",
+   "name": "湧飯海南雞飯",
+   "address": "臺南市北區海安路三段45號",
+   "phone": "06-2202229",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.001921,
+   "lng": 120.199088,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:b0a78cb9d807a81239d4",
+   "name": "老塘湖藝術坊",
+   "address": "臺南市學甲區豐和里美豐49之26號",
+   "phone": "06-7813800",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.219165,
+   "lng": 120.201265,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:e11fb7c3e1285cfd198a",
+   "name": "赤客燒肉店",
+   "address": "臺南市北區公園南路385號",
+   "phone": "06-2276788",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.00287,
+   "lng": 120.201574,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:c632619f4066ae950b9c",
+   "name": "台灣黃金蕎麥有限公司",
+   "address": "臺南市玉井區玉田里中山路228號",
+   "phone": "06-5745610",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.120505,
+   "lng": 120.465236,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:6ca34d4e29c3feefe417",
+   "name": "麻豆翔美雪花冰城",
+   "address": "臺南市麻豆區巷口里1鄰民族路4-3號",
+   "phone": "06-5728329",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.183162,
+   "lng": 120.249592,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:462c29e776c47ae1aaae",
+   "name": "白色教堂坊",
+   "address": "臺南市玉井區層林里層林1-7號",
+   "phone": "06-5749300",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.090408,
+   "lng": 120.453678,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:1d35f5daaf2c6fdac96b",
+   "name": "瑪莎商行",
+   "address": "臺南市玉井區沙田里沙田25-66號",
+   "phone": "06-5746809",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.130067,
+   "lng": 120.483564,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:eaf28d2abe42c18ce8e1",
+   "name": "晨翊早餐點",
+   "address": "臺南市北區實踐街100巷2號",
+   "phone": "06-2512542",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.013459,
+   "lng": 120.219328,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:5affdf1c53e9ce2c83d5",
+   "name": "徠溢隆餐飲店",
+   "address": "臺南市麻豆區興中路164-4號",
+   "phone": "06-5725698",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.183553,
+   "lng": 120.253042,
+   "services": [
+    "提供飲水",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:28797c6538763f54fc12",
+   "name": "徠益隆餐飲店",
+   "address": "臺南市善化區光文里中山路229之2號1樓",
+   "phone": "06-5854478",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 23.132271,
+   "lng": 120.298432,
+   "services": [
+    "提供飲水",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:257a83953af75fd64981",
+   "name": "打翻泡菜韓式料理",
+   "address": "臺南市南區夏林路118號2樓",
+   "phone": "06-2230350",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.981926,
+   "lng": 120.194864,
+   "services": [
+    "提供飲水",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:6de5baeebaacb64bbf3e",
+   "name": "明粥冷飲店",
+   "address": "臺南市中西區南門路46之2號",
+   "phone": "06-2145656",
+   "type": "餐飲業",
+   "admin1": "臺南市",
+   "lat": 22.985416,
+   "lng": 120.204036,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:5d7db2321bc60ffd89fa",
+   "name": "東森寵物雲股份有限公司麻豆興中分公司",
+   "address": "臺南市麻豆區晉江里8鄰興中路164號",
+   "phone": "06-7836501",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.183544,
+   "lng": 120.252845,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:d9a2d6286621855d0bfa",
+   "name": "東森寵物雲股份有限公司善化光復分公司",
+   "address": "臺南市善化區文昌里7鄰光復路66號1樓",
+   "phone": "06-5815852",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.128397,
+   "lng": 120.291847,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:08ae76748a296032c30b",
+   "name": "東森寵物雲股份有限公司安平建平分公司",
+   "address": "臺南市安平區建平路271號",
+   "phone": "06-2935252",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.988344,
+   "lng": 120.182107,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:3195492f9ea96a87971b",
+   "name": "東森寵物雲股份有限公司新營民生分公司",
+   "address": "臺南市新營區新北里2鄰民生路167號",
+   "phone": "06-6562220",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.30989,
+   "lng": 120.307593,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:fbe64d68ffe79934b430",
+   "name": "東森寵物雲股份有限公司安南海佃分公司",
+   "address": "臺南市安南區海佃路二段58、60、62、66號",
+   "phone": "06-2455666",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.03083309,
+   "lng": 120.190414,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:e5fcc05ae08738f15194",
+   "name": "東森寵物雲股份有限公司佳里新生分公司",
+   "address": "臺南市佳里區建南里5鄰新生路357號",
+   "phone": "06-7217202",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.159647,
+   "lng": 120.173843,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:c12ed0f466862c93f8c5",
+   "name": "東森寵物雲股份有限公司北區西門分公司",
+   "address": "臺南市北區西門路四段268號",
+   "phone": "06-2813222",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.012143,
+   "lng": 120.209149,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:d6763ab47a389e7ec664",
+   "name": "東森寵物雲股份有限公司東區中華東分公司",
+   "address": "臺南市東區中華東路三段193號",
+   "phone": "06-2909996",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.97641,
+   "lng": 120.22566,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:94793df6598adbbce413",
+   "name": "東森寵物雲股份有限公司仁德中山分公司",
+   "address": "臺南市仁德區仁義里22鄰中山路491號",
+   "phone": "06-2708339*",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.971046,
+   "lng": 120.255043,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:d798e423bbdcac60f05f",
+   "name": "東森寵物雲股份有限公司永康中華分公司",
+   "address": "臺南市永康區安康里17鄰中華路651、653、657號",
+   "phone": "06-3023456",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.015273,
+   "lng": 120.22947,
+   "services": [
+    "賣場空間均有定期消毒、整理",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:3f3b9ba5a59db24667de",
+   "name": "大魚寵物有限公司永康分公司",
+   "address": "臺南市永康區安康里13鄰中華路707號",
+   "phone": "06-3038906",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.016812,
+   "lng": 120.228152,
+   "services": [
+    "規劃寵物便溺區、定期消毒、不定期寵物健檢",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:366924a5e99bb1fe513c",
+   "name": "永魚寵物有限公司安平分公司",
+   "address": "臺南市安平區中華西路二段55號",
+   "phone": "06-2977999",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.989842,
+   "lng": 120.186623,
+   "services": [
+    "貓咪寄養、安親、美容等活動空間",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:dae4c18261aefdbeb9b1",
+   "name": "東森寵物雲股份有限公司新營中山分公司",
+   "address": "臺南市新營區民權里15鄰中山路300號",
+   "phone": "06-6350031",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.306715,
+   "lng": 120.321708,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:14c6ebba1a6fbea0dcb2",
+   "name": "美自愛犬整容屋",
+   "address": "臺南市關廟區東勢里9鄰東安街248號",
+   "phone": "0919-631066",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.954045,
+   "lng": 120.333098,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:041f2ea5fa16bda6c29e",
+   "name": "聯進專業育種犬舍",
+   "address": "臺南市七股區大埕里11鄰大埕431號之12",
+   "phone": "0919-631066",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.139966,
+   "lng": 120.143567,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:c218382c3da05535129f",
+   "name": "五代寵物沙龍",
+   "address": "臺南市北區和緯路二段189號",
+   "phone": "06-2523819",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.009754,
+   "lng": 120.19388,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:ea050eabffd18ca23926",
+   "name": "太妃狗寵物澡堂",
+   "address": "臺南市東區東安路82號1樓",
+   "phone": "06-2083315",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.992684,
+   "lng": 120.226622,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:9cab6dc3b638d1df08a5",
+   "name": "雪莉寵物生活館",
+   "address": "臺南市東區崇德路785之8、9號",
+   "phone": "06-2679799",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.96637909,
+   "lng": 120.227614,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:f012a7a52e77b18e4428",
+   "name": "愛享家寵物樂活館",
+   "address": "臺南市東區東門路二段158巷16號",
+   "phone": "06-2088899",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.985232,
+   "lng": 120.220982,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:6aa9b5c6f0143d0e6fe3",
+   "name": "愛諾寵物生活館",
+   "address": "臺南市中西區臨安路一段16號",
+   "phone": "06-2412242",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.997858,
+   "lng": 120.189597,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:5c07f0423a06e917c517",
+   "name": "喬善興業有限公司",
+   "address": "臺南市新市區港墘里6鄰中山路13巷37號",
+   "phone": "06-5899193",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.084992,
+   "lng": 120.311079,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:099d493d4e6321ee72bc",
+   "name": "頂尖寵物生活館",
+   "address": "臺南市北區海安路三段133號",
+   "phone": "06-3508525",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.001137,
+   "lng": 120.198744,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:6a7d44960ad615747151",
+   "name": "大都會犬舍",
+   "address": "臺南市南區明興路1346號",
+   "phone": "0956-999981",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.922695,
+   "lng": 120.184595,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:150c9be4e81f17ef3b32",
+   "name": "立旺犬舍",
+   "address": "臺南市永康區安康里8鄰中山南路119巷2號",
+   "phone": "06-2227123",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.013128,
+   "lng": 120.228985,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:c829b2ddf784342a611e",
+   "name": "燕翬企業社",
+   "address": "臺南市永康區安康里15鄰中華路649之1號",
+   "phone": "06-2227123",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.01520909,
+   "lng": 120.229404,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:eac8570bc2145f385d74",
+   "name": "熊寶貝寵物用品股份有限公司台南健康分公司",
+   "address": "臺南市南區健康路二段75號",
+   "phone": "06-2921888",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.981277,
+   "lng": 120.250916,
+   "services": [
+    "販售犬（貓）鼠兔飼料及生活用品、寵物可落地、附設寵物美容",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:1f3ccdf97938471421c3",
+   "name": "小品養殖行",
+   "address": "臺南市仁德區中洲路667號1樓",
+   "phone": "0985-121510",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.907518,
+   "lng": 120.250916,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:4774cbf8a914c1b4b77a",
+   "name": "大樹寵物新營民治店",
+   "address": "臺南市新營區民治路234號",
+   "phone": "0933-330726",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.307774,
+   "lng": 120.304215,
+   "services": [
+    "免費提供禮貌帶、寵物推車、提供動物美容、動物用品販售",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:ad2ed907fb07aee75e62",
+   "name": "大魚寵物有限公司崇明分公司",
+   "address": "臺南市東區崇明路511號",
+   "phone": "06-2672728",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 22.97191,
+   "lng": 120.225885,
+   "services": [
+    "動物入內可落地、提供寵物美容、用品販售之服務",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:249122c21928650b57bc",
+   "name": "大魚寵物有限公司永大分公司",
+   "address": "臺南市永康區永大路二段245號",
+   "phone": "06-2722866",
+   "type": "寵物業",
+   "admin1": "臺南市",
+   "lat": 23.008391,
+   "lng": 120.262154,
+   "services": [
+    "動物入內可落地、提供寵物用品販售之服務",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:b7578c279c2e7d134437",
+   "name": "太陽慢慢走民宿",
+   "address": "臺南市中西區大埔街89巷35號",
+   "phone": "0933-806349",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.986885,
+   "lng": 120.20829,
+   "services": [
+    "寵物友善民宿，可帶寵物入內/可同住房間/提供食碗睡床",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:0b8134e7ad6d7f9fcab7",
+   "name": "藍舍民宿",
+   "address": "臺南市中西區忠孝街93巷25號",
+   "phone": "0905-528629",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 23.000468,
+   "lng": 120.196916,
+   "services": [
+    "露台空間、用水杯、飼料杯",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:8033dea26e954a0143a4",
+   "name": "月亮慢慢走民宿",
+   "address": "臺南市中西區衛民街106號之21",
+   "phone": "0933-806349",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.993144,
+   "lng": 120.209272,
+   "services": [
+    "寵物友善民宿、可帶寵物入內、可同住房間、提供食碗睡床",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:5d8dbf8c2db744172e9c",
+   "name": "山慢慢走旅宿",
+   "address": "臺南市楠西區中興路78號之1",
+   "phone": "0988-671717",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 23.180048,
+   "lng": 120.484535,
+   "services": [
+    "提供寵物食物，規劃寵物遊戲區、辦理友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:ddd342e317400f5e60d0",
+   "name": "夏木漱石民宿",
+   "address": "臺南市安平區同平路108巷52號",
+   "phone": "0956-167168",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.995959,
+   "lng": 120.152124,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:24938a9c97483efa9bc0",
+   "name": "臺南樸居民宿",
+   "address": "臺南市中西區永華路一段144巷49號",
+   "phone": "0956-167168",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.987297,
+   "lng": 120.196133,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:4553e45b85cd254206d3",
+   "name": "湧福驛站民宿",
+   "address": "臺南市中西區大福街36巷5號",
+   "phone": "0956-167168",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.99851409,
+   "lng": 120.193279,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:00e16acb65982d9005b2",
+   "name": "臺南樸美民宿",
+   "address": "臺南市中西區永華路一段144巷37號",
+   "phone": "0956-167168",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.98724,
+   "lng": 120.19616,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:2f287caecf0bbfaee2d1",
+   "name": "臺南樸宿民宿",
+   "address": "臺南市中西區永華路一段144巷45號",
+   "phone": "0956-167168",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.987088,
+   "lng": 120.196129,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:145b9b01b23268efdd7d",
+   "name": "臺南蝸聚寵物親子民宿",
+   "address": "臺南市中西區民生路一段157巷12號",
+   "phone": "0956-167168",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.993561,
+   "lng": 120.20047,
+   "services": [
+    "提供寵物遊戲區及友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:f61280356411774db44b",
+   "name": "同心旅棧",
+   "address": "臺南市中西區忠孝街93巷114-6號",
+   "phone": "0918-999801",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 23.001106,
+   "lng": 120.195657,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:c76e020df5edeb3afd10",
+   "name": "林桂園石泉會館",
+   "address": "臺南市白河區關領里53之18號",
+   "phone": "06-6823202",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 23.3697425,
+   "lng": 120.4580441,
+   "services": [
+    "可以一同進入房內、戶外園區散步及大小便",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:b7d63ec0b68d0a47cd61",
+   "name": "台南安平雅樂軒酒店",
+   "address": "臺南市安平區光州路108號",
+   "phone": "06-2976161",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.99032,
+   "lng": 120.160138,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:0fbdf19bcd8cda8be79f",
+   "name": "信然飯店股份有限公司",
+   "address": "臺南市中西區康樂街148號",
+   "phone": "06-2238999",
+   "type": "旅宿業",
+   "admin1": "臺南市",
+   "lat": 22.994691,
+   "lng": 120.195076,
+   "services": [
+    "可以一同進入房內，提供食碗、睡床及尿布墊",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:0c523c1b23f356d07afd",
+   "name": "港龍大車隊股份有限公司(台一大車隊)",
+   "address": "臺南市東區裕義路238號",
+   "phone": "06-3000000",
+   "type": "交通業",
+   "admin1": "臺南市",
+   "lat": 22.984311,
+   "lng": 120.247744,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:8987d6bd174b9d788315",
+   "name": "花水木新創事業",
+   "address": "臺南市新化區和平街23號",
+   "phone": "0937-300947",
+   "type": "其他",
+   "admin1": "臺南市",
+   "lat": 23.033526,
+   "lng": 120.31037,
+   "services": [
+    "寵物室內可落地木地板、人工草皮、地墊、寵物飲水機",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:ce7254cdacef646ccc45",
+   "name": "大都會國際髮型",
+   "address": "臺南市南區明興路1346號",
+   "phone": "0956-999981",
+   "type": "其他",
+   "admin1": "臺南市",
+   "lat": 22.922695,
+   "lng": 120.184595,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:9e88b4465643f7d088d7",
+   "name": "亞柏琳時尚造型店",
+   "address": "臺南市安南區大安街2號1樓",
+   "phone": "0915-095901",
+   "type": "其他",
+   "admin1": "臺南市",
+   "lat": 23.030986,
+   "lng": 120.190693,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:516721beb0c125af3759",
+   "name": "政大書城股份有限公司-台南分公司",
+   "address": "臺南市中西區西門路二段120號地下1樓",
+   "phone": "06-2239808",
+   "type": "其他",
+   "admin1": "臺南市",
+   "lat": 22.993595,
+   "lng": 120.19905,
+   "services": [
+    "友善空間之定期消毒",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-tainan:caefd77e600982b9c751",
+   "name": "永驊汽車股份有限公司台南分公司",
+   "address": "臺南市安平區中華西路二段351號",
+   "phone": "06-2974560",
+   "type": "其他",
+   "admin1": "臺南市",
+   "lat": 22.993354,
+   "lng": 120.186579,
+   "services": [
+    "提供寵物食物、遊戲區、便溺區",
+    "允許入內之寵物：犬、貓"
+   ],
+   "agency": "臺南市政府農業局",
+   "dataset": "寵物友善店家名冊",
+   "datasetUrl": "https://data.gov.tw/dataset/170207",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:f6384351586ffa13e01c",
+   "name": "韓雞Bar-嘉義形象店(正統韓式炸雞）",
+   "address": "嘉義市西區民生北路186號",
+   "phone": "(05)2168599",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.47847,
+   "lng": 120.44644,
+   "services": [
+    "入內規定：可落地",
+    "提供寵物飲水",
+    "提供酒精或乾洗手",
+    "提供協助清潔便溺物",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:fd5d86b87283c4277e32",
+   "name": "朱家麻花捲老字號-12號（正宗老店）",
+   "address": "嘉義市友忠路788巷12號",
+   "phone": "(05)2910973",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.48751,
+   "lng": 120.4432,
+   "services": [
+    "入內規定：可落地\n(不可亂大小便喔)",
+    "提供酒精或乾洗手"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:9b7c476bb49347d10cd1",
+   "name": "Manners Club",
+   "address": "嘉義市新民路377號",
+   "phone": "(05)2360377",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.458228,
+   "lng": 120.4356598,
+   "services": [
+    "入內規定：可落地\n於提籠/推車內才可入內",
+    "寵物專用餐具",
+    "寵物飲水",
+    "協助照顧",
+    "提供酒精或乾洗手",
+    "協助清潔便溺物",
+    "提供狗便袋",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:90ca1c91adbd7238e52d",
+   "name": "兩 顆蛋 Egg Egg Dessert",
+   "address": "嘉義市蘭井街108號",
+   "phone": "(05)2227708",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.4779,
+   "lng": 120.45386,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物牽繩掛勾",
+    "提供酒精或乾洗手"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:007f8204651708119473",
+   "name": "來來自然烘培",
+   "address": "嘉義市民國路93號",
+   "phone": "(05)2788699",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.47756,
+   "lng": 120.460489,
+   "services": [
+    "入內規定：於提籠/推車內才可入內",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:ea50ebfbf7fac72e00ad",
+   "name": "柴哥冰廊 x Miss Toast 熱壓吐司",
+   "address": "嘉義市民國路61號",
+   "phone": "0982324064",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.47642,
+   "lng": 120.46066,
+   "services": [
+    "入內規定：可落地\n一定要代禮貌帶",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:396f513572e39fc2fa6e",
+   "name": "莊記火雞肉飯",
+   "address": "嘉義市新生路660-5號",
+   "phone": "(05)2765331",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.494475,
+   "lng": 120.456594,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:713574895409d7f09228",
+   "name": "睦鄰咖啡morning cafe",
+   "address": "嘉義市中山路89號",
+   "phone": "(05)2750106",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.481942,
+   "lng": 120.458242,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:ff744bf7dfca0c34c233",
+   "name": "喵咪文創咖啡館",
+   "address": "嘉義市中山路43號",
+   "phone": "(05)2781236",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.48218,
+   "lng": 120.46006,
+   "services": [
+    "入內規定：於提籠/推車內才能進入",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:662ed8f75d00359ae111",
+   "name": "貳樓餐廳 Second Floor Cafe 嘉義店",
+   "address": "嘉義市文化路299號1樓",
+   "phone": "(05)2166222",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.485205,
+   "lng": 120.448044,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物餐",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:84c95ac18732b851c583",
+   "name": "米克斯寵物友善餐廳Mixed Pet Friendly Restaurant",
+   "address": "嘉義市青年街164號",
+   "phone": "(05)2366588",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.470569,
+   "lng": 120.434479,
+   "services": [
+    "入內規定：可落地\n寵物需固定在座位上(自備牽繩)",
+    "禮貌帶/生理褲(販售)",
+    "寵物專用餐具",
+    "寵物用品販售",
+    "防汙墊",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:a9de6284e8c3b987c168",
+   "name": "Nonamelab",
+   "address": "嘉義市西門街127號",
+   "phone": "(05)2280999",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.47746,
+   "lng": 120.443119,
+   "services": [
+    "入內規定：可落地\n於提籠/推車內才可入內\n一定要代禮貌帶",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:4b3746e5719ab407e6ab",
+   "name": "綠食光 1929",
+   "address": "嘉義市中山路258號",
+   "phone": "(05)2259191",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.48035,
+   "lng": 120.450329,
+   "services": [
+    "入內規定：可落地",
+    "可落地(繫牽繩)",
+    "於提籠/推車內才可入內(特殊寵物)"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:b4aee22f1dc7a2441292",
+   "name": "廢溫室Greenhouse café",
+   "address": "嘉義市忠孝路346巷18號",
+   "phone": "0926052331",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.489139,
+   "lng": 120.454967,
+   "services": [
+    "入內規定：可落地\n需用牽繩",
+    "寵物飲水",
+    "寵物戶外奔跑空間",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:9d7c9effd0b4620edfdc",
+   "name": "東發養蜂場",
+   "address": "嘉義市義教街839號",
+   "phone": "(05)2719608",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.49867,
+   "lng": 120.45207,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:c1a7228ccb5e07c6076c",
+   "name": "六年甲班(新生店)",
+   "address": "嘉義市新生路663-2號",
+   "phone": "(05)2778877",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.494138,
+   "lng": 120.45649,
+   "services": [
+    "入內規定：可落地\n一定要帶著禮貌帶",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:2f296361ca519e7f8fdb",
+   "name": "沐鮨日本料理",
+   "address": "嘉義市公園街139號",
+   "phone": "(05)2716610",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.47997,
+   "lng": 120.4659,
+   "services": [
+    "入內規定：於提籠/推車才可入內",
+    "寵物飲水",
+    "提供酒精或乾洗手"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:7f47dcad8c9b4bb8bf62",
+   "name": "舊時光新鮮事",
+   "address": "嘉義市仁愛路494號",
+   "phone": "(05)2169909",
+   "type": "飲食類",
+   "admin1": "嘉義市",
+   "lat": 23.476489,
+   "lng": 120.44222,
+   "services": [
+    "入內規定：寵物可落地\n於提籠/推車才可入內",
+    "提供寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:eca4cb9115f070c5941c",
+   "name": "冠閣大飯店",
+   "address": "嘉義市忠順一街27號",
+   "phone": "(05)2318111",
+   "type": "住宿業",
+   "admin1": "嘉義市",
+   "lat": 23.483725,
+   "lng": 120.434441,
+   "services": [
+    "入內規定：可落地",
+    "寵物專用餐具",
+    "寵物飲水",
+    "寵物餐",
+    "寵物美容",
+    "提供酒精或乾洗手",
+    "協助清潔便溺物",
+    "提供狗便袋",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:1525d35bfa04c14c1f19",
+   "name": "德爾芙快捷酒店De reve Express Hotel",
+   "address": "嘉義市仁愛路361號5-11樓",
+   "phone": "(05)2161899",
+   "type": "住宿業",
+   "admin1": "嘉義市",
+   "lat": 23.4755,
+   "lng": 120.442089,
+   "services": [
+    "入內規定：於提籠/推車內才可入內",
+    "寵物專用餐具",
+    "寵物飲水",
+    "防汙墊",
+    "提供酒精或乾洗手",
+    "提供狗便袋"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:cf4e7fc491ab8d509e15",
+   "name": "小小逐月坊(little-moonlight)",
+   "address": "嘉義市國華街181巷14號",
+   "phone": "(05)2168528",
+   "type": "住宿業",
+   "admin1": "嘉義市",
+   "lat": 23.477217,
+   "lng": 120.4459271,
+   "services": [
+    "入內規定：可落地\n一定要用禮貌帶\n1.\t為防止貓咪跳躍翻牆而走失，有露天院子，如您攜帶貓咪前來，請一定要自行準備並攜帶寵物運輸籠，在屋內空間貓咪可落地，在露天院子必須將貓咪裝入寵物籠裡\n2.\t為確保環境衛生與避免傳染性疾病之發生，狗與貓允許與主人同一房，但寵物不能上床",
+    "禮貌帶/生理褲(租借)",
+    "寵物專用餐具",
+    "寵物床墊/防汙墊",
+    "寵物奔跑空間",
+    "寵物運輸籠(大型)",
+    "提供寵物飲水",
+    "提供酒精或乾洗手",
+    "提供協助清潔便溺物",
+    "提供狗便袋",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:b78cf481df017793718d",
+   "name": "安蘭居旅店",
+   "address": "嘉義市蘭井街465號14樓",
+   "phone": "(05)2290102",
+   "type": "住宿業",
+   "admin1": "嘉義市",
+   "lat": 23.47664,
+   "lng": 120.44173,
+   "services": [
+    "入內規定：於提籠/推車才可入內\n寵物專用餐具",
+    "寵物飲水",
+    "寵物運輸籠(小型)",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:42636617d248bda9a9bd",
+   "name": "安娜與國王有限公司",
+   "address": "嘉義市和平路150號",
+   "phone": "(05)2789591",
+   "type": "住宿業",
+   "admin1": "嘉義市",
+   "lat": 23.480073,
+   "lng": 120.456894,
+   "services": [
+    "入內規定：於提籠/推車才可入內",
+    "寵物飲水",
+    "可攜帶寵物入住"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:f73bb77d5d71a496ecdf",
+   "name": "新悦花園酒店",
+   "address": "嘉義市保順路69號",
+   "phone": "(05)278666",
+   "type": "住宿業",
+   "admin1": "嘉義市",
+   "lat": 23.50494,
+   "lng": 120.449971,
+   "services": [
+    "入內規定：可落地\n需使用牽繩",
+    "寵物專用餐具",
+    "寵物旅館",
+    "提供貓砂",
+    "協助清潔便溺物"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:c7399ace0d8353f3749e",
+   "name": "東森寵物雲 嘉義西區店",
+   "address": "嘉義市北港路313號",
+   "phone": "(05)2330006",
+   "type": "生活類",
+   "admin1": "嘉義市",
+   "lat": 23.48101,
+   "lng": 120.42816,
+   "services": [
+    "入內規定：可落地",
+    "寵物用品販售",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:4ef981428574b75765b2",
+   "name": "東森寵物雲 嘉義北區店",
+   "address": "嘉義市林森西路186號",
+   "phone": "(05)2251000",
+   "type": "生活類",
+   "admin1": "嘉義市",
+   "lat": 23.4842,
+   "lng": 120.44817,
+   "services": [
+    "入內規定：可落地",
+    "寵物用品販售",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:de496e6a464c8f9254a9",
+   "name": "東森寵物雲 嘉義友愛店",
+   "address": "嘉義市友愛路187號",
+   "phone": "(05)2810999",
+   "type": "生活類",
+   "admin1": "嘉義市",
+   "lat": 23.4814,
+   "lng": 120.4338,
+   "services": [
+    "入內規定：可落地",
+    "寵物用品販售",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:07c5251ce9f4524aaf31",
+   "name": "東森寵物雲 嘉義後庒店",
+   "address": "嘉義市吳鳳南路360號",
+   "phone": "(05)2306999",
+   "type": "生活類",
+   "admin1": "嘉義市",
+   "lat": 23.4549885,
+   "lng": 120.4566934,
+   "services": [
+    "入內規定：可落地",
+    "寵物用品販售",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:d1cda9ecc7e08fdc635d",
+   "name": "幸福培菓寵物 嘉義店",
+   "address": "嘉義市新民路723號",
+   "phone": "(05)2841688",
+   "type": "生活類",
+   "admin1": "嘉義市",
+   "lat": 23.46929,
+   "lng": 120.43975,
+   "services": [
+    "入內規定：可落地",
+    "禮貌帶/生理褲(販售)",
+    "寵物用品販售",
+    "寵物美容",
+    "提供酒精或乾洗手",
+    "協助清潔便溺物",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:ea2e1980bb7c17906c44",
+   "name": "皇品城眼鏡",
+   "address": "嘉義市民族路794號",
+   "phone": "(05)2161234",
+   "type": "生活類",
+   "admin1": "嘉義市",
+   "lat": 23.4753,
+   "lng": 120.44072,
+   "services": [
+    "入內規定：可落地\n一定要代禮貌帶",
+    "寵物飲水",
+    "寵物牽繩掛勾",
+    "防汙墊",
+    "提供酒精或乾洗手",
+    "提供狗便袋",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:d59bb9cda7d6125a1520",
+   "name": "台灣大車隊",
+   "address": "嘉義市重慶二街100號",
+   "phone": "(05)2842797",
+   "type": "交通類",
+   "admin1": "嘉義市",
+   "lat": 23.45963,
+   "lng": 120.43264,
+   "services": [
+    "入內規定：於提籠才可入內",
+    "親子接送服務",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:dbcefcdf5e7d70c78463",
+   "name": "愛木村地方文化館(愛木村休閒觀光工廠)",
+   "address": "嘉義市文化路909-3號",
+   "phone": "(05)2322441",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.502027,
+   "lng": 120.43854,
+   "services": [
+    "入內規定：可落地\n於提籠/推車內才可入內",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:f77e98bf2e648e6bf650",
+   "name": "月桃故事館",
+   "address": "嘉義市保忠一街359號",
+   "phone": "(05)2766399",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.51244,
+   "lng": 120.448414,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "提供協助清潔便溺物"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:194da06c463b6f3c4592",
+   "name": "長圓食品-大福嘉義美食觀光工廠",
+   "address": "嘉義市北港路1296號",
+   "phone": "(05)2387138",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.49104,
+   "lng": 120.40181,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物牽繩掛勾",
+    "提供酒精或乾洗手",
+    "協助清潔便溺物",
+    "提供狗便袋",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:de8ee13667fc42df312f",
+   "name": "台灣圖書室",
+   "address": "嘉義市中山路255號",
+   "phone": "(05)2228831",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.480499,
+   "lng": 120.45124,
+   "services": [
+    "入內規定：可落地",
+    "寵物專用餐具",
+    "寵物飲水",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "提供協助清潔便溺物"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:3c2a10411a0849c41724",
+   "name": "耐斯廣場時尚百貨",
+   "address": "嘉義市忠孝路600號",
+   "phone": "(05)2767888",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.496523,
+   "lng": 120.452527,
+   "services": [
+    "入內規定：於提籠/推車內才可入內\n(餐廳及用餐區、宜得利、大創、寶雅除外)",
+    "寵物用品販售",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:448a006fe3d8f8d11349",
+   "name": "湘霖園企業社",
+   "address": "嘉義市博東路156號",
+   "phone": "(05)2758052",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.490952,
+   "lng": 120.459432,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:8716008a910689bf85a9",
+   "name": "咱的所在 紅瓦厝窯烤",
+   "address": "嘉義市重慶二街146號",
+   "phone": "(05)2360998",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.459129,
+   "lng": 120.43179,
+   "services": [
+    "入內規定：可落地",
+    "寵物飲水",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:1b5a289b6fd95d104652",
+   "name": "嘉義市東區頂庄社區發展協會",
+   "address": "嘉義市義教街538號",
+   "phone": "(05)2765298",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.49869,
+   "lng": 120.4578,
+   "services": [
+    "入內規定：於提籠/推車內才可入內",
+    "寵物飲水",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  },
+  {
+   "id": "friendly-chiayi:83410a83dfebe06722bd",
+   "name": "嘉義市大溪社區發展協會",
+   "address": "嘉義市大溪路595號",
+   "phone": "0935825623",
+   "type": "觀光類",
+   "admin1": "嘉義市",
+   "lat": 23.480623,
+   "lng": 120.402902,
+   "services": [
+    "入內規定：於提籠/推車內才可入內\n一定要帶著禮貌帶",
+    "寵物奔跑空間",
+    "提供酒精或乾洗手",
+    "設有寵物友善公約並張貼於明顯處"
+   ],
+   "agency": "嘉義市政府",
+   "dataset": "寵物友善店家",
+   "datasetUrl": "https://data.gov.tw/dataset/162714",
+   "retrievedAt": "2026-12-14"
+  }
+ ]
+}

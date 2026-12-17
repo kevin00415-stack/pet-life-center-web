@@ -5,6 +5,10 @@ import { searchCopy } from './search-copy'
 import { emptyQuery, parseSearchQuery, searchParams, productionProvider, regions } from './search-contract'
 import { search, LIST_FIELDS } from '../../functions/api/places/_service'
 import type { Context } from '../../functions/api/places/_service'
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
 
 afterEach(()=>vi.unstubAllGlobals())
 const categories = ['hospital','stay','park','grooming','transport','restaurant']
@@ -18,9 +22,12 @@ test.each(categories)('%s country URLs and legacy empty URLs normalize without e
  }
  const fetcher = vi.fn(async(_url:string)=>Response.json({records:[]})); vi.stubGlobal('fetch',fetcher)
  await productionProvider({...emptyQuery,scope:'country',category})
- expect(fetcher).toHaveBeenCalledTimes(1)
- const url = new URL(String(fetcher.mock.calls[0][0]),'https://example.test')
- expect(url.searchParams.get('scope')).toBe('country'); expect(url.searchParams.has('admin1')).toBe(false)
+ expect(fetcher).toHaveBeenCalledTimes(2)
+ expect(fetcher.mock.calls.map(([url])=>new URL(url,'https://example.test').pathname)).toEqual(['/api/places/search','/api/providers/search'])
+ for(const [path] of fetcher.mock.calls) {
+  const url = new URL(path,'https://example.test')
+  expect(url.searchParams.get('scope')).toBe('country'); expect(url.searchParams.has('admin1')).toBe(false)
+ }
  expect(new URLSearchParams(searchParams({...emptyQuery,scope:'country',category,admin1:'  '})).has('admin1')).toBe(false)
 })
 test.each(regions)('$id explicit and legacy city URLs remain strict',region=>{

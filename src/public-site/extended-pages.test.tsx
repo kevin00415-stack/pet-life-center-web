@@ -20,7 +20,7 @@ for (const locale of liveLocales) for (const page of Object.keys(extendedCopy[lo
   }
   expect(html).toContain(`data-extended-page="${page}"`)
   expect(html.match(/<h1[ >]/g)).toHaveLength(1)
-  expect(html).not.toMatch(/<form|<input|<iframe/)
+  if(page==='business'){expect(html).toContain('provider-panel');expect(html).toContain('type="password"');expect(html).not.toContain('<iframe')}else expect(html).not.toMatch(/<form|<input|<iframe/)
   const externalHrefs = Array.from(html.matchAll(/href="(https?:\/\/[^"]+)"/g), match => match[1])
   expect(externalHrefs).toEqual(page==='privacy'||page==='terms' ? [...new Set(Object.values(governmentSources).map(s=>s.url)), governmentLicense].map(url=>url.replaceAll('&','&amp;')) : [])
   expect(html).toContain(page==='services'?'service-directory':'product-jumps')

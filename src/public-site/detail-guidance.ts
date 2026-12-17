@@ -34,7 +34,7 @@ export const detailGuidanceCopy = {
 export const categoryGuidance = {
   hospital: 'medical', sos: 'sos',
   'pet-boarding': 'boarding', 'pet-friendly-stay': 'stay', 'home-care': 'booking', grooming: 'booking', transport: 'booking',
-  'rescue-shelter': 'rescue', park: 'park', 'pet-memorial': 'memorial',
+  'rescue-shelter': 'rescue', park: 'park', 'pet-memorial': 'memorial', 'pet-friendly-shop': 'general',
   restaurant: 'general', supplies: 'general', training: 'general', photography: 'general',
 } as const satisfies Record<SearchCategory, keyof typeof zh>
 

@@ -12,3 +12,8 @@ CREATE TABLE IF NOT EXISTS admitted_places (
   category TEXT NOT NULL,
   PRIMARY KEY (place_id, category)
 );
+-- Monthly Google Places request counter (calendar month, America/Los_Angeles). Cap/warn enforced in _quota.ts.
+CREATE TABLE IF NOT EXISTS google_api_usage (
+  month TEXT PRIMARY KEY,
+  count INTEGER NOT NULL CHECK (count >= 0)
+);

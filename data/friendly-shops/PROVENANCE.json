@@ -1,0 +1,23 @@
+{
+  "note": "Raw files exactly as downloaded by Codex QA (Guardian-Web-V135-Codex-QA.zip, government/raw). Not modified.",
+  "downloads": [
+    {
+      "name": "170207-tainan.json",
+      "url": "https://soa.tainan.gov.tw/Api/Service/Get/693f0faf-0014-4a72-af83-922551223fb6",
+      "at": "2026-12-14T20:20:19.718953+08:00",
+      "status": 200,
+      "bytes": 24765,
+      "sha256": "81524fec681cd7bfd4c24046c85d1861853c214e847e19b5c2541dc12ee9f142",
+      "sha256_matches_file": true
+    },
+    {
+      "name": "162714-chiayi.csv",
+      "url": "https://data.chiayi.gov.tw/opendata/api/getResource?oid=10efc492-7ed4-4e4f-8f3e-4d337b92812b&rid=925b6280-40e3-48ff-a3db-773ba874fcc5",
+      "at": "2026-12-14T20:20:19.719581+08:00",
+      "status": 200,
+      "bytes": 9760,
+      "sha256": "f6c8c18c396b8dd455fee3a5525395f3197ededee5e75c5f383963e228ac3c87",
+      "sha256_matches_file": true
+    }
+  ]
+}

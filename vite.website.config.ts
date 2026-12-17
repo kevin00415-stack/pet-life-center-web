@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { stageGovernmentSnapshots } from './scripts/lib/gov-snapshot-stage'
 import { routes, liveLocales, internalHref } from './src/public-site/routes'
 import { metadataTags, sitemapXml, robotsTxt } from './src/public-site/site-url'
 
@@ -16,7 +17,7 @@ export default defineConfig(({ mode }) => {
   plugins: [react(), {
     name: 'website-static-route-entries',
     transformIndexHtml: { order: 'pre', handler: () => readFileSync(resolve('website/index.html'), 'utf8') },
-    closeBundle() {
+    async closeBundle() {
       const output = resolve('dist-website')
       const html = readFileSync(resolve(output, 'index.html'), 'utf8')
       const paths = new Set<string>(['/website', '/owner/ads', '/owner/data', ...Object.values(routes)])
@@ -34,6 +35,8 @@ export default defineConfig(({ mode }) => {
         writeFileSync(resolve(output, path.slice(1), 'index.html'), pageHtml(path))
       }
       writeFileSync(resolve(output, '404.html'), html)
+      // V1.3.4: ship only validated government snapshots (input dir: GOV_SNAPSHOT_DIR or ./data/gov-snapshots). Build-only; no deploy.
+      await stageGovernmentSnapshots(process.env.GOV_SNAPSHOT_DIR ?? 'data/gov-snapshots', output, new Date(), console.warn, { required: process.env.GOV_SNAPSHOT_REQUIRED === '1' })
     },
   }],
   server: { host: '127.0.0.1', fs: { allow: [process.cwd()] } },

@@ -27,7 +27,7 @@ body { margin: 0; }
 .w2-menu-toggle span { display: none; }
 .w2-button { display: inline-flex; justify-content: center; align-items: center; gap: 14px; min-height: 46px; padding: 11px 22px; border: 1px solid transparent; border-radius: 18px; font-weight: 650; font-size: 15px; line-height: 1.5; text-align: center; background: var(--w2-gradient); color: white !important; box-shadow: var(--w2-button-shadow); transition: background .15s, transform .15s; }
 .w2-button:hover { background: var(--w2-primary-dark); transform: translateY(-1px); }
-.w2-button--secondary { color: var(--w2-ink) !important; background: white; border-color: var(--w2-border); box-shadow: 0 3px 8px #27338a0c; }
+.w2-button--secondary { color: var(--w2-ink) !important; background: white; border-color: var(--w2-border); box-shadow: 0 3px 8px #3f37850c; }
 .w2-button--secondary:hover { background: var(--w2-lilac); }
 .w2-button:disabled { cursor: not-allowed; color: var(--w2-muted) !important; background: var(--w2-lilac); border-color: var(--w2-border); box-shadow: none; transform: none; }
 .w2-hero { max-width: 1440px; margin: auto; background: var(--w2-poster-sky); border-radius: var(--w2-radius); padding: 28px 20px 24px; display: grid; gap: 28px; }
@@ -37,15 +37,15 @@ body { margin: 0; }
 .w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button {
   color: var(--w2-primary-dark) !important;
   background: var(--w2-white);
-  box-shadow: 0 4px 12px #20295926;
+  box-shadow: 0 4px 12px #29234526;
 }
 .w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button:hover { background: var(--w2-periwinkle); }
 .w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button--secondary {
   color: var(--w2-white) !important;
-  background: #20295933;
+  background: #29234533;
   border-color: #edf0ffaa;
 }
-.w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button--secondary:hover { background: #20295966; }
+.w2-site :is(.w2-hero, .platform-hero--portrait) .w2-button--secondary:hover { background: #29234566; }
 .w2-site :is(.w2-hero, .platform-hero--portrait) :focus-visible { outline-color: var(--w2-white); }
 .w2-site .w2-hero .w2-hero-links a:hover { color: var(--w2-on-brand-muted); text-decoration: underline; }
 .w2-site .w2-hero .w2-hero-links .w2-image { mix-blend-mode: normal; border-radius: 5px; }
@@ -234,9 +234,9 @@ body { margin: 0; }
 .w2-hero h1 + .w2-subtitle { margin-top: 2px; }
 .w2-hero .w2-actions { gap: 14px; }
 .w2-hero .w2-button, .w2-button { transition: background .15s, transform .15s, box-shadow .15s; }
-.w2-hero .w2-button:first-child { box-shadow: 0 8px 20px #2029591f; }
+.w2-hero .w2-button:first-child { box-shadow: 0 8px 20px #2923451f; }
 .w2-service-card, .w2-value-card, .w2-feature-grid article, .w2-community-grid article { transition: transform .15s, box-shadow .15s; }
-.w2-service-card:hover, .w2-value-card:hover, .w2-feature-grid article:hover, .w2-community-grid article:hover { transform: translateY(-3px); box-shadow: 0 10px 26px #20295914, 0 2px 6px #2029590d; }
+.w2-service-card:hover, .w2-value-card:hover, .w2-feature-grid article:hover, .w2-community-grid article:hover { transform: translateY(-3px); box-shadow: 0 10px 26px #29234514, 0 2px 6px #2923450d; }
 .w2-soft-icon, .w2-service-card header > .w2-image { transition: transform .15s; }
 .w2-service-card:hover header > .w2-image, .w2-value-card:hover .w2-soft-icon { transform: scale(1.06); }
 @media(prefers-reduced-motion:reduce) {

@@ -1,7 +1,10 @@
+import friendlyShops from '../../../src/public-site/data/friendly-shops.json'
 import { parseSearchQuery, filterRecords, regions } from '../../../src/public-site/search-contract'
 import type { SearchRecord } from '../../../src/public-site/search-contract'
 import { governmentSources, governmentCategory } from '../../../src/public-site/search-contract'
 import type { GovernmentCategory } from '../../../src/public-site/search-contract'
+import { snapshotSearch } from './gov-snapshot-reader'
+import type { CacheLike, GovSearchEnv } from './gov-snapshot-reader'
 
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : ''
 const localized = (value: string) => ({ 'zh-TW': value, 'en-US': value })
@@ -32,22 +35,65 @@ export function governmentRecords(payload: unknown, category: 'hospital' | 'pet-
  }
  return [...records.values()]
 }
+export type GovernmentStage = 'timeout' | 'network' | 'redirect' | 'http_status' | 'too_large' | 'invalid_json' | 'invalid_schema' | 'unexpected'
+// Log-safety: only fixed codes, whitelisted error classes, numbers and booleans may reach the log. Upstream bodies,
+// header values (Location, Content-Type...), error messages (they can embed URLs/tokens) and row contents never do.
+const SAFE_ERROR_CLASSES = new Set(['TimeoutError', 'AbortError', 'TypeError', 'RangeError', 'SyntaxError', 'Error'])
+const safeErrorClass = (error: unknown) => { const n = error instanceof Error ? error.name : ''; return SAFE_ERROR_CLASSES.has(n) ? n : 'Other' }
+const SAFE_DETAIL_KEYS = new Set(['status', 'headersMs', 'bodyMs', 'elapsedMs', 'timeoutMs', 'contentLength', 'chars', 'limit', 'rows', 'phase', 'errorClass', 'redirected', 'badSchemaRows'])
+export function safeDetail(detail: Record<string, unknown>) {
+ const out: Record<string, number | boolean | string> = {}
+ for (const [k, v] of Object.entries(detail)) {
+  if (!SAFE_DETAIL_KEYS.has(k)) continue
+  if (k === 'status') { if (Number.isInteger(v) && (v as number) >= 100 && (v as number) <= 599) out[k] = v as number }
+  else if (k === 'phase') { if (v === 'body' || v === 'headers') out[k] = v }
+  else if (k === 'errorClass') { if (typeof v === 'string' && (SAFE_ERROR_CLASSES.has(v) || v === 'Other')) out[k] = v }
+  else if (typeof v === 'boolean') out[k] = v
+  else if (typeof v === 'number' && Number.isFinite(v)) out[k] = v
+ }
+ return out
+}
+export class GovernmentSourceError extends Error {
+ readonly stage: GovernmentStage
+ readonly detail: Record<string, number | boolean | string>
+ constructor(stage: GovernmentStage, detail: Record<string, unknown> = {}) { super(stage); this.stage = stage; this.detail = safeDetail(detail) }
+}
+const GOV_TIMEOUT_MS = 15000, GOV_MAX_BYTES = 5000000
+/** Fetch + parse one registry with per-stage timings so a failure names where it happened (not just "503"). */
+export async function fetchGovernmentRegistry(category: 'hospital' | 'pet-boarding', fetcher: typeof fetch = fetch): Promise<SearchRecord[]> { return (await fetchGovernmentRegistryDetailed(category, fetcher)).records }
+/** Same fetch/validate path, but also reports the raw row count (the snapshot manifest records it). */
+export async function fetchGovernmentRegistryDetailed(category: 'hospital' | 'pet-boarding', fetcher: typeof fetch = fetch): Promise<{ records: SearchRecord[]; rawRows: number }> {
+ const t0 = Date.now(), endpoint = governmentSources[category].endpoint
+ let response: Response
+ try { response = await fetcher(endpoint, { signal:AbortSignal.timeout(GOV_TIMEOUT_MS), redirect:'manual', headers:{Accept:'application/json'} }) }
+ catch (error) { const name = error instanceof Error ? error.name : 'unknown'; throw new GovernmentSourceError(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network', { errorClass:safeErrorClass(error), phase:'headers', headersMs:Date.now()-t0, timeoutMs:GOV_TIMEOUT_MS }) }
+ const headersMs = Date.now()-t0, length = Number(response.headers.get('Content-Length'))
+ if (response.status >= 300 && response.status < 400) throw new GovernmentSourceError('redirect', { status:response.status, headersMs })
+ if (!response.ok) throw new GovernmentSourceError('http_status', { status:response.status, headersMs })
+ if (length > GOV_MAX_BYTES) throw new GovernmentSourceError('too_large', { contentLength:length, limit:GOV_MAX_BYTES, headersMs })
+ let raw: string
+ try { raw = await response.text() }
+ catch (error) { const name = error instanceof Error ? error.name : 'unknown'; throw new GovernmentSourceError(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network', { errorClass:safeErrorClass(error), phase:'body', headersMs, elapsedMs:Date.now()-t0, timeoutMs:GOV_TIMEOUT_MS }) }
+ const bodyMs = Date.now()-t0
+ if (raw.length > GOV_MAX_BYTES) throw new GovernmentSourceError('too_large', { chars:raw.length, limit:GOV_MAX_BYTES, headersMs, bodyMs })
+ let payload: unknown
+ try { payload = JSON.parse(raw.replace(/^\uFEFF/,'')) } catch { throw new GovernmentSourceError('invalid_json', { chars:raw.length, headersMs, bodyMs }) }
+ try { const records = governmentRecords(payload, category); console.info(JSON.stringify({ scope:'government-registry', event:'ok', category, rows:Array.isArray(payload)?payload.length:0, records:records.length, headersMs, bodyMs, totalMs:Date.now()-t0 })); return { records, rawRows:Array.isArray(payload)?payload.length:0 } }
+ catch (error) { throw new GovernmentSourceError('invalid_schema', { rows:Array.isArray(payload)?payload.length:undefined, headersMs, bodyMs }) }
+}
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'} })
 export async function resourceSearch(request: Request, fetcher: typeof fetch = fetch) {
  if (request.method !== 'GET') return json({error:'method_not_allowed'},405)
  const url = new URL(request.url), origin = request.headers.get('Origin')
  if ((origin && origin !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') return json({error:'forbidden'},403)
  const query = parseSearchQuery(url.search)
- if (query.invalid || !query.category || query.q.length > 100 || [...url.searchParams.keys()].some(key => !['category','scope','countryCode','admin1','city','q'].includes(key))) return json({error:'invalid_query'},400)
+ if (query.invalid || !query.category || query.q.length > 100 || [...url.searchParams.keys()].some(key => !['category','scope','countryCode','admin1','city','district','q'].includes(key))) return json({error:'invalid_query'},400)
  if (!governmentCategory(query.category)) return json({error:'category_not_available_from_government_data'},422)
  if (query.category !== 'sos' && query.category !== 'hospital' && query.category !== 'pet-boarding') return json({records:filterRecords(publicNoticeRecords(query.category),query)})
+ const started = Date.now()
  try {
   const registryCategory = query.category === 'sos' ? 'hospital' : query.category
-  const response = await fetcher(governmentSources[registryCategory].endpoint, { signal:AbortSignal.timeout(15000), redirect:'manual', headers:{Accept:'application/json'} })
-  if (!response.ok || Number(response.headers.get('Content-Length')) > 5000000) throw Error('government_unavailable')
-  const raw = await response.text()
-  if (raw.length > 5000000) throw Error('government_response_too_large')
-  const registry = governmentRecords(JSON.parse(raw.replace(/^\uFEFF/,'')),registryCategory)
+  const registry = await fetchGovernmentRegistry(registryCategory, fetcher)
   const candidates = query.category==='sos' ? publicNoticeRecords('sos').flatMap(notice=>{
    const current = registry.filter(row=>row.location.admin1===notice.location.admin1 && row.name['zh-TW']===notice.name['zh-TW'])
    if (current.length!==1) return []
@@ -55,12 +101,32 @@ export async function resourceSearch(request: Request, fetcher: typeof fetch = f
   }) : registry
   const records = filterRecords(candidates,query)
   return json({records})
- } catch { return json({error:'government_source_unavailable'},503) }
+ } catch (error) {
+  // Diagnosable failure: the stage is safe to expose; details go to the server log only (no user data is involved).
+  const stage = error instanceof GovernmentSourceError ? error.stage : 'unexpected'
+  console.error(JSON.stringify({ scope:'government-registry', event:'unavailable', category:query.category, stage, totalMs:Date.now()-started, ...(error instanceof GovernmentSourceError ? error.detail : { errorClass:safeErrorClass(error) }) }))
+  return json({error:'government_source_unavailable',stage},503)
+ }
 }
-export const onRequest = ({request}:{request:Request}) => resourceSearch(request)
+// V1.3.4: the public route reads the deployed snapshot only (no per-visitor government download). resourceSearch above stays as the
+// live-fetch reference path used by the sync/diagnostics and the existing regression tests.
+export const onRequest = ({request, env, waitUntil}:{request:Request; env:GovSearchEnv; waitUntil?:(promise:Promise<unknown>)=>void}) => snapshotSearch(request, env, { waitUntil, cache: typeof caches !== 'undefined' ? (caches as unknown as { default?: CacheLike }).default ?? null : null })
+
+// V1.3.5: Tainan / Chiayi pet-friendly shop open data (government licence v1), built offline from verified raw files by
+// scripts/build-friendly-shops-data.mjs. Coordinates are the agencies' own (gpsSource 'government'); rejected rows are never published.
+function friendlyShopRecords(): SearchRecord[] {
+  return friendlyShops.records.map((r): SearchRecord => ({
+    id: r.id, name: { 'zh-TW': r.name, 'en-US': r.name }, mainCategory: 'life', subCategory: 'pet-friendly-shop', searchCategory: 'pet-friendly-shop',
+    location: { countryCode: 'TW', admin1: r.admin1 }, address: { 'zh-TW': r.address, 'en-US': r.address }, ...(r.phone ? { phone: r.phone } : {}),
+    services: r.services.map((text) => ({ 'zh-TW': text, 'en-US': text })), gps: { lat: r.lat, lng: r.lng }, gpsSource: 'government', fetchedAt: r.retrievedAt,
+    publication: { 'zh-TW': '政府開放資料 · 資料公開不代表正確或機關背書', 'en-US': 'Government open data · publication is not a guarantee of accuracy or endorsement' },
+    source: { name: { 'zh-TW': `${r.agency} · ${r.dataset}`, 'en-US': `${r.agency} · ${r.dataset}` }, url: r.datasetUrl },
+  }))
+}
 
 // shortcut: these public notices are a dated snapshot, refresh from the attributed files before the next data release.
 export function publicNoticeRecords(category: GovernmentCategory): SearchRecord[] {
+ if (category === 'pet-friendly-shop') return friendlyShopRecords()
  const meta = publicNoticeMetadata[category]
  if (!meta) return []
  const source = governmentSources[category]

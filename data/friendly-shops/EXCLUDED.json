@@ -1,0 +1,14 @@
+{
+  "note": "Rows not published, with the reason. Never auto-corrected.",
+  "excluded": [
+    {
+      "source": "tainan",
+      "datasetUrl": "https://data.gov.tw/dataset/170207",
+      "rawIndex": 39,
+      "name": "喵森有限公司",
+      "reason": "coord_outside_taiwan",
+      "rawLng": "12.230155",
+      "rawLat": "22.987516"
+    }
+  ]
+}

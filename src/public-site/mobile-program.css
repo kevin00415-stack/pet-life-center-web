@@ -42,7 +42,7 @@
 .w2-site .platform-hero-copy>p:not(.w2-eyebrow){max-width:42em;line-height:1.75;color:var(--w2-muted)}
 .w2-site .platform-product{border-block:1px solid var(--w2-line)}
 .w2-site .platform-product .w2-actions{gap:12px 24px}
-.w2-site .sc-home .sc-popular a{background:var(--w2-white);padding:14px 12px;border-radius:14px;line-height:1.55;box-shadow:0 2px 6px #20295906}
+.w2-site .sc-home .sc-popular a{background:var(--w2-white);padding:14px 12px;border-radius:14px;line-height:1.55;box-shadow:0 2px 6px #29234506}
 .w2-site .sc-home .sc-popular a>span{height:44px;flex-basis:40px;border-radius:12px;background:var(--w2-lilac)}
 .w2-site .sc-home .sc-popular a:hover{background:var(--w2-cloud)}
 .w2-site .platform-hero .w2-button{min-height:48px}

@@ -8,6 +8,10 @@ import { searchCopy } from './search-copy'
 import { internalHref, liveLocales, localeSchema } from './routes'
 import { detail, search, LIST_FIELDS } from '../../functions/api/places/_service'
 import type { Context } from '../../functions/api/places/_service'
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
 
 test('legacy search normalizes at every scope without widening geography', () => {
  for (const city of ['', ...regions.map(r => r.id)]) {

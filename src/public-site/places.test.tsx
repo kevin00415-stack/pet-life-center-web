@@ -105,12 +105,9 @@ describe('Places production boundary',()=>{
   expect((await detail(context(id),id,upstream)).status).toBe(503)
   expect(upstream).toHaveBeenCalledTimes(1)
  })
- test('one list request retrieves phones without hours or website',()=>{
-  expect(SOS_LIST_FIELDS).toContain('places.internationalPhoneNumber')
-  expect(SOS_LIST_FIELDS).toContain('places.nationalPhoneNumber')
-  expect(LIST_FIELDS).not.toMatch(/Phone|Hours|website|payment|price/)
-  expect(DETAIL_FIELDS).toContain('paymentOptions')
-  expect(DETAIL_FIELDS).toContain('internationalPhoneNumber')
+ test('V1.2.4 P1-03: no field mask contains a high-price (Enterprise/Atmosphere) SKU field',()=>{
+  for (const mask of [LIST_FIELDS,SOS_LIST_FIELDS,DETAIL_FIELDS]) expect(mask).not.toMatch(/Phone|Hours|website|payment|price|rating|review/i)
+  expect(SOS_LIST_FIELDS).toBe(LIST_FIELDS)
  })
  test('city uses explicit Taiwan components and fails closed for conflicting or missing region',()=>{
   expect(resolveCity(raw)).toBe('臺北市')
@@ -166,7 +163,7 @@ describe('Places production boundary',()=>{
 })
 
 test.each(['hospital'])('Taipei %s provider contract returns records through proxy',async category=>{
- const fetcher=vi.fn(async(_url:string)=>Response.json({records:[normalizePlace(raw,category as 'hospital'|'sos',new Date().toISOString())]}))
+ const fetcher=vi.fn(async(url:string)=>Response.json({records:url.startsWith('/api/providers/')?[]:[normalizePlace(raw,category as 'hospital'|'sos',new Date().toISOString())]}))
  vi.stubGlobal('fetch',fetcher)
  const records=await productionProvider({...emptyQuery,category,admin1:'臺北市'})
  expect(records).toHaveLength(1)
@@ -221,6 +218,10 @@ test('payment copy has locale parity and price level is not requested as payment
 import { resourceSearch, governmentRecords, publicNoticeRecords, permitDate, onRequest as registryRoute } from '../../functions/api/places/search'
 import { onRequest as retiredDetailRoute } from '../../functions/api/places/[placeId]'
 import { governmentSources } from './search-contract'
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
 const registryNow = new Date('2026-11-30T00:00:00Z')
 const vetRegistryRow = { '縣市':'台北市', '字號':'TEST-LICENSE', '執照類別':'獸醫師', '狀態':'開業', '機構名稱':'測試動物醫院', '機構地址':'臺北市測試路1號', '機構電話':'(02)00000000', '負責獸醫':'DO_NOT_PUBLISH' }
 const boardingRegistryRow = { ID:'TEST_ONLY', legaltype:'A010', legalname:'測試寄養', legaladdress:'臺北市測試路2號', busitem:'BC', state_flag:'N', validnum:'TEST-BOARDING-PERMIT', validdate:'2026/11/30 上午 12:00:00', own_name:'DO_NOT_PUBLISH', bos_name:'DO_NOT_PUBLISH' }
@@ -283,9 +284,16 @@ test.each([{},[null],[{}],'not an array'])('malformed government source is an er
 })
 test('old Google detail endpoint is gone and active search route accepts no Google configuration',async()=>{
  expect((await retiredDetailRoute()).status).toBe(410)
+ // V1.3.4: the public route reads the deployed snapshot only. It must answer 200 WITHOUT any outgoing request
+ // (government or Google), and Google configuration present in the environment is still ignored.
  const upstream=vi.fn(async(_input:RequestInfo|URL)=>Response.json([vetRegistryRow]));vi.stubGlobal('fetch',upstream)
- expect((await registryRoute({request:registryRequest('category=hospital')})).status).toBe(200)
- expect(upstream.mock.calls[0][0]).toBe(governmentSources.hospital.endpoint)
+ const { buildSnapshot }=await import('../../functions/api/places/gov-snapshot-contract');const { resetSnapshotMemoryForTests }=await import('../../functions/api/places/gov-snapshot-reader');resetSnapshotMemoryForTests()
+ const snapshot=await buildSnapshot('hospital',governmentRecords([vetRegistryRow],'hospital',new Date()),{rawRows:1,upstreamFetchedAt:new Date().toISOString(),publishedAt:new Date().toISOString()})
+ const env={ASSETS:{fetch:async()=>Response.json(snapshot)},PLACES_ENABLED:'true',GOOGLE_PLACES_API_KEY:'must-be-ignored'}
+ const response=await registryRoute({request:registryRequest('category=hospital'),env} as never)
+ expect(response.status).toBe(200)
+ expect((await response.json() as {records:unknown[]}).records).toHaveLength(1)
+ expect(upstream).not.toHaveBeenCalled()
 })
 test.each(['zh-TW','en-US'] as const)('%s government list card keeps only name, phone, address and source link',locale=>{
  const row=governmentRecords([boardingRegistryRow],'pet-boarding',registryNow)[0]
@@ -294,7 +302,8 @@ test.each(['zh-TW','en-US'] as const)('%s government list card keeps only name, 
  expect(html).toContain('<dt>'+searchCopy[locale].phone+'</dt>');expect(html).toContain(searchCopy[locale].unknown)
  expect(html).toContain('https://data.gov.tw/dataset/97070');expect(html).toContain('>'+searchCopy[locale].source+'</a>')
  expect(html).not.toContain('TEST-BOARDING-PERMIT');expect(html).not.toContain('2026-11-30')
- expect(html).not.toMatch(/google.com|\/places\/|business-hours-label|w2-actions/)
+ expect(html).not.toMatch(/\/places\/|business-hours-label|w2-actions/) // V1.2.4 P1-02: free Google/Apple Maps direction links are the only maps hosts allowed
+ expect(html.match(/https:\/\/(www\.google\.com\/maps\/dir\/|maps\.apple\.com\/)/g)).toHaveLength(2)
 })
 test.each(['zh-TW','en-US'] as const)('%s public park category is enabled with its source and loading state',locale=>{
  const html=renderToStaticMarkup(<SearchPage locale={locale} search="?category=park&scope=country"/>)
@@ -334,7 +343,7 @@ test.each(['zh-TW','en-US'] as const)('%s public card removes duplicate notices 
  const row=publicNoticeRecords('home-care')[0]
  const html=renderToStaticMarkup(<ResultCard row={row} locale={locale}/>)
  expect(html).toContain(row.name[locale]);expect(html).toContain(row.address[locale]);expect(html).toContain('data.gcis.nat.gov.tw')
- expect(html.match(/target="_blank"/g)).toHaveLength(1)
+ expect(html.match(/target="_blank"/g)).toHaveLength(3) // one source link + Google Maps + Apple Maps directions (V1.2.4 P1-02)
  expect(html).not.toContain('83799298');expect(html).not.toContain(row.publication![locale]);expect(html).not.toContain(row.fetchedAt!)
  expect(html).not.toContain('fluv.com');expect(html).not.toContain('w2-actions');expect(html).not.toContain(placesCopy[locale].verified)
 })
@@ -357,7 +366,20 @@ test.each(['zh-TW','en-US'] as const)('%s all fourteen public categories render 
  for(const row of samples){
   const html=renderToStaticMarkup(<ResultCard row={row} locale={locale}/>)
   expect(html.match(/<dt>/g)).toHaveLength(2);expect(html).toContain('<dt>'+searchCopy[locale].phone+'</dt>');expect(html).toContain('<dt>'+searchCopy[locale].address+'</dt>')
-  expect(html.match(/target="_blank"/g)).toHaveLength(1);expect(html).toContain('>'+searchCopy[locale].source+'</a>')
+  const i=samples.indexOf(row)
+  // Fixed expectations (independent of navigationLinks): every sample has a name and either a street address or a city,
+  // so each card has exactly 3 external links = 1 source + Google Maps + Apple Maps. Samples 7,8,11,13 have no street address
+  // (transport / restaurant / photography / park) and must be labelled as an approximate map SEARCH, never as directions.
+  expect(html.match(/target="_blank"/g)).toHaveLength(3);expect(html).toContain('>'+searchCopy[locale].source+'</a>')
+  const approximateLabel=locale==='zh-TW'?'地圖搜尋（位置僅供參考）':'Map search (approximate location)', directionsLabel=locale==='zh-TW'?'導航':'Directions'
+  const googleLabel=locale==='zh-TW'?'Google 地圖':'Google Maps', appleLabel=locale==='zh-TW'?'Apple 地圖':'Apple Maps'
+  const approximate=[7,8,11,13].includes(i)
+  expect(html.match(new RegExp((approximate?approximateLabel:directionsLabel).replace(/[()]/g,'\\$&')+' · ('+googleLabel+'|'+appleLabel+')</a>','g'))).toHaveLength(2)
+  expect(html.includes(approximateLabel)).toBe(approximate)
+  expect(html.match(/https:\/\/www\.google\.com\/maps\//g)).toHaveLength(1);expect(html.match(/https:\/\/maps\.apple\.com\//g)).toHaveLength(1)
+  expect(html.includes('/maps/search/?api=1')).toBe(approximate);expect(html.includes('/maps/dir/?api=1')).toBe(!approximate)
+  if(i===0)expect(html).toContain('https://www.google.com/maps/dir/?api=1&amp;destination=%E8%87%BA%E5%8C%97%E5%B8%82%E6%B8%AC%E8%A9%A6%E8%B7%AF1%E8%99%9F')
+  if(i===8)expect(html).toContain('https://www.google.com/maps/search/?api=1&amp;query=%E6%9C%88%E5%85%89%E8%B3%9E%E8%8C%B6%E6%95%85%E4%BA%8B%E9%A4%A8%20%E8%87%BA%E5%8C%97%E5%B8%82%E6%96%87%E5%B1%B1%E5%8D%80')
   expect(html).not.toContain('w2-actions')
  }
  const unsafe={...samples[0],source:{...samples[0].source,url:'javascript:alert(1)'}}

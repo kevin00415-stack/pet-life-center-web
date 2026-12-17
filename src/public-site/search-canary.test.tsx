@@ -17,6 +17,9 @@ describe('Canary public UI gate', () => {
   })
   test('only explicit true enables the existing search entry', () => {
     vi.stubEnv('VITE_PUBLIC_SEARCH_ENABLED', 'true')
-    expect(renderToStaticMarkup(<W1Website pathname="/"/>)).toContain('role="search"')
+    // V1.3: the home carries one prominent doorway; the search form itself lives on the standalone /search/ page.
+    const home = renderToStaticMarkup(<W1Website pathname="/"/>)
+    expect(home).toContain('data-section="search"'); expect(home).toContain('href="/search"'); expect(home).not.toContain('role="search"')
+    expect(renderToStaticMarkup(<W1Website pathname="/search"/>)).toContain('role="search"')
   })
 })

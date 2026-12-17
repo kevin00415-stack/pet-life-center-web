@@ -24,7 +24,7 @@ test('legacy park mapping survives without duplicating the visible catalogue',()
  expect(parseSearchQuery('?category=dog-park').category).toBe('rescue-shelter')
  expect(parseSearchQuery('?category=park').invalid).toBe(false)
  expect(visibleCategoryIds).toContain('park')
- expect(visibleCategoryIds).toHaveLength(14)
+ expect(visibleCategoryIds).toHaveLength(15)
  expect(parseSearchQuery('?category=adoption').invalid).toBe(true)
 })
 test.each([
@@ -58,7 +58,7 @@ test.each(liveLocales)('%s eight popular entries, sixteen directory entries, ado
  expect(popular.match(/<a /g)).toHaveLength(8)
  expect(popular).not.toContain('pet-memorial');expect(popular).not.toContain('/adoption')
  const directory=renderToStaticMarkup(<ServiceDirectory locale={locale}/>)
- expect(directory.match(/<a /g)).toHaveLength(16)
+ expect(directory.match(/<a /g)).toHaveLength(17)
  expect(directory).toContain(internalHref('adoption',locale))
  const adoption=renderToStaticMarkup(<W1Website pathname={internalHref('adoption',locale)}/>)
  expect(resolveRoute(internalHref('adoption',locale)).key).toBe('adoption')
@@ -72,3 +72,7 @@ test('adoption copy has seven-locale key parity with English reserved-language f
  for(const c of Object.values(adoptionCopy)) expect(Object.keys(c)).toEqual(Object.keys(adoptionCopy['zh-TW']))
 })
 
+// Phase 1: paid Google requests are disabled in production code (GOOGLE_PAID_REQUESTS_ENABLED=false).
+// This file exercises the LEGACY service logic (filtering/admission/cost shape) with a mocked upstream, so it
+// explicitly flips the constant for the test module only. See paid-google-disabled.test.tsx for the real behaviour.
+vi.mock('../../functions/api/places/_quota', async importOriginal => ({ ...(await importOriginal<typeof import('../../functions/api/places/_quota')>()), GOOGLE_PAID_REQUESTS_ENABLED: true }))
