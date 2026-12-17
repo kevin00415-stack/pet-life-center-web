@@ -1,7 +1,7 @@
 /* Guardian · Pet Life Center — V1.3 brand surface layer.
    Loaded after the layout sheets. Palette tokens live in w2-tokens.css; this file only flips the formerly
    dark-indigo surfaces (hero, footer, app preview) to the light, warm brand system and unifies cards,
-   buttons, icons and spacing. No layout structure, routes, copy or data wiring is changed here. */
+   buttons, icons and spacing. The search page also has compact layout rules below. */
 .w2-site { background: var(--w2-white); color: var(--w2-ink); }
 .w2-site h1, .w2-site h2, .w2-site h3 { color: var(--w2-ink); }
 .w2-site :is(a, button):focus-visible { outline: 3px solid var(--w2-primary); outline-offset: 3px; }
@@ -89,3 +89,38 @@
 
 /* The paw mark is a white glyph: give it a solid brand-primary tile (it used to sit on the dark indigo poster wash) */
 .w2-site .w2-brand-paw, .w2-site .guardian-final-logo { background: var(--w2-primary); border-color: var(--w2-primary); box-shadow: var(--w2-button-shadow); }
+
+/* Keep search actions and map feedback together, including on short phone screens. */
+.w2-site .sc-page { padding-top: clamp(12px, 2.5vw, 36px); }
+.w2-site .sc-search-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; margin-bottom: 10px; }
+.w2-site .sc-search-heading h1 { margin: 0; font-size: clamp(22px, 3vw, 34px); text-wrap: balance; }
+.w2-site .sc-search-heading .sc-back, .w2-site .sc-map-meta a {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 650; font-size: 14px;
+  color: var(--w2-primary-dark); text-decoration: underline; text-underline-offset: 4px;
+}
+.w2-site #sc-results, .w2-site #search-center { scroll-margin-top: 128px; }
+.w2-site .sc-page .sc-form--slim { margin-top: 0; gap: 8px 12px; }
+.w2-site .sc-page .sc-form--slim > label { font-size: 14px; gap: 4px; }
+.w2-site .sc-page .sc-form--slim :is(select, input, .sc-locate-button, .sc-submit, summary) { min-height: 44px; }
+.w2-site .sc-page .sc-map:not(.sc-map--expanded) { margin-top: 12px; }
+.w2-site .sc-page .sc-map-head { padding: 10px 16px; gap: 4px 10px; }
+.w2-site .sc-page .sc-map-head :is(.sc-map-toggle, .sc-map-locate) { min-height: 44px; }
+.w2-site .sc-page .sc-map-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.w2-site .sc-page .sc-map-warning { margin: 0; color: var(--w2-ink); font-size: 14px; line-height: 1.5; padding: 10px 14px; font-weight: 600; }
+@media (min-width: 900px) {
+  .w2-site .sc-page .sc-form--slim:has(> .sc-district) { grid-template-columns: 1.6fr 1.3fr 1.1fr 1fr 1fr; }
+}
+@media (max-width: 899px) {
+  .w2-site .sc-page .sc-map-head .sc-map-meta { flex-basis: 100%; font-size: 13px; }
+}
+@media (max-width: 699px) {
+  .w2-site .sc-page { width: 100%; padding: 8px 14px 28px; }
+  .w2-site .sc-search-heading { margin-bottom: 6px; }
+  .w2-site .sc-page .sc-panel--slim { padding: 12px 12px 4px; }
+  .w2-site .sc-page .sc-form--slim { gap: 6px 8px; }
+  .w2-site .sc-page .sc-form--slim > label { gap: 2px; }
+  .w2-site .sc-page .sc-map-head { padding: 8px 12px; gap: 4px 6px; }
+  .w2-site .sc-page .sc-map-head :is(.sc-map-toggle, .sc-map-locate) { font-size: 14px; padding: 4px 9px; }
+  .w2-site .sc-page .sc-map-head h2 { font-size: 18px; }
+  .w2-site #sc-results, .w2-site #search-center { scroll-margin-top: 12px; }
+}

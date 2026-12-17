@@ -28,16 +28,17 @@ export function markerRows<T extends Pick<SearchRecord, 'id' | 'gps' | 'gpsSourc
 export const markerKey = (rows: readonly { id: string; gps: Coordinates }[]) => rows.map(r => `${r.id}@${r.gps.lat},${r.gps.lng}`).join('|')
 export const mapCopy = {
   'zh-TW': { title: '地圖', expand: '全螢幕展開', collapse: '返回清單', coverage: (n: number, t: number) => `${n} / ${t} 筆有座標`,
-    tilesFailed: '底圖暫時無法載入，請使用下方清單與導覽連結。',
+    tilesFailed: '底圖無法載入，仍可搜尋並查看清單。',
     none: '此次結果的資料來源未提供座標，地圖暫無標記；請使用下方清單與導覽連結。', noBasemap: '底圖尚未啟用（待授權與成本確認），目前僅顯示標記位置。',
-    locate: '我的位置', locating: '定位中…', locateDenied: '無法取得位置，請在瀏覽器允許定位後再試；地圖與清單仍可使用。', youAreHere: '您的位置', showOnMap: '在地圖上顯示', capped: (n: number) => `僅標示前 ${n} 筆。`, label: '互動地圖', selected: '已選取', hint: '點選標記可在清單中查看詳細資料。' },
+    locate: '顯示我的位置', locating: '定位中…', locateDenied: '無法取得位置，請在瀏覽器允許定位後再試；地圖與清單仍可使用。', youAreHere: '您的位置', showOnMap: '在地圖上顯示', capped: (n: number) => `僅標示前 ${n} 筆。`, label: '互動地圖', selected: '已選取', hint: '點選標記可在清單中查看詳細資料。' },
   'en-US': { title: 'Map', expand: 'Full screen', collapse: 'Back to list', coverage: (n: number, t: number) => `${n} of ${t} results have coordinates`,
-    tilesFailed: 'The basemap is temporarily unavailable; use the list and directions links below.',
+    tilesFailed: 'Map unavailable. Search still works.',
     none: 'This source does not provide coordinates for these results, so the map has no markers. Use the list and directions links below.', noBasemap: 'Basemap not enabled yet (licence and cost under review); only marker positions are shown.',
     locate: 'My location', locating: 'Locating…', locateDenied: 'Location unavailable. Allow location access in your browser and try again; the map and list still work.', youAreHere: 'Your location', showOnMap: 'Show on map', capped: (n: number) => `Only the first ${n} are marked.`, label: 'Interactive map', selected: 'Selected', hint: 'Select a marker to see its details in the list.' },
 } as const
 
-export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected, countryCode = 'TW' }: {
+export function SearchMap({ records, selectedId, onSelect, locale, expanded, onExpandedChange, renderSelected, toolbarExtra, countryCode = 'TW' }: {
+  toolbarExtra?: ReactNode
   countryCode?: string
   records: readonly SearchRecord[]; selectedId: string | null; onSelect: (id: string | null) => void; locale: LiveLocale
   expanded: boolean; onExpandedChange: (value: boolean) => void; renderSelected?: (row: SearchRecord) => ReactNode
@@ -167,14 +168,17 @@ export function SearchMap({ records, selectedId, onSelect, locale, expanded, onE
   return <section className={`sc-map${expanded ? ' sc-map--expanded' : ''}`} aria-label={c.label} {...(expanded ? { role: 'dialog', 'aria-modal': true } : {})}>
     <div className="sc-map-head">
       <h2>{c.title}</h2>
-      <span className="sc-map-meta" role="status">{c.coverage(marked.length, records.length)}</span>
       <button type="button" className="sc-map-locate" disabled={locate === 'busy'} onClick={requestLocation}>{locate === 'busy' ? c.locating : c.locate}</button>
       <button ref={toggle} type="button" className="sc-map-toggle" aria-pressed={expanded} onClick={() => onExpandedChange(!expanded)}>{expanded ? c.collapse : c.expand}</button>
+      {(records.length > 0 || toolbarExtra) && <div className="sc-map-meta">
+        {records.length > 0 && <span role="status">{c.coverage(marked.length, records.length)}</span>}
+        {toolbarExtra}
+      </div>}
     </div>
+    {tilesFailed && <p className="sc-map-note sc-map-warning" role="status">{c.tilesFailed}</p>}
     <div ref={host} className="sc-map-canvas" aria-label={c.hint}/>
     {locate === 'denied' && <p className="sc-map-note" role="status">{c.locateDenied}</p>}
     {records.length > 0 && shown.length === 0 && <p className="sc-map-note" role="status">{c.none}</p>}
-    {tilesFailed && <p className="sc-map-note" role="status">{c.tilesFailed}</p>}
     {marked.length > shown.length && <p className="sc-map-note">{c.capped(MAX_MAP_MARKERS)}</p>}
     {selected && renderSelected && <div className="sc-map-selected" data-selected-id={selected.id}>{renderSelected(selected)}</div>}
   </section>

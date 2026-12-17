@@ -73,7 +73,7 @@ export function PlatformHome({locale,searchEnabled,ads,adAudience = {country:'TW
       <h1>{en ? 'Find everyday care for your pet' : '找醫療、住宿與毛孩生活服務'}</h1>
       <p>{en ? 'Public service search across Taiwan. No sign-in needed.' : '毛孩生活中心 · 台灣生活服務搜尋，免登入。'}</p>
       <div className="w2-actions">
-       <a className="w2-button" href={searchEnabled ? '#search-center' : internalHref('search', locale)}>{en ? 'Find pet services' : '找毛孩服務'}</a>
+       <a className="w2-button" href={internalHref('search', locale)}>{en ? 'Find pet services' : '找毛孩服務'}</a>
        <a className="w2-button w2-button--secondary" href={internalHref('guardian', locale)}>{en ? 'Explore Guardian' : '了解 Guardian'}</a>
        <a className="w2-button w2-button--secondary" href={appTestHref}>{en ? 'Open App (test version)' : '開啟 App（測試版）'}</a>
       </div>

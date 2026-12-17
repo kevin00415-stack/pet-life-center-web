@@ -42,7 +42,9 @@ test.each(['zh-TW','en-US'] as const)('%s platform CTA, Guardian preservation, p
  vi.stubEnv('VITE_PUBLIC_SEARCH_ENABLED','true')
  const prefix=locale==='en-US'?'/en-US':''
  const home=renderToStaticMarkup(<W1Website pathname={prefix||'/'}/>)
- expect(home).toContain('href="#search-center"')
+ const hero = home.match(/<section[^>]+data-section="hero"[^>]*>(.*?)<\/section>/s)?.[1]
+ expect(hero).toContain(`href="${prefix}/search">${locale==='zh-TW'?'找毛孩服務':'Find pet services'}</a>`)
+ expect(home).toContain('id="search-center"')
  expect(home).toContain('Pet Life Center')
  expect(home).toContain('platform-hero-visual')
  expect(home).toContain('home-pet-portrait.jpg')
