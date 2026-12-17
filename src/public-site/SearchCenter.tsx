@@ -30,10 +30,11 @@ export function AccommodationBreadcrumb({ category, locale, detail = false }: { 
  const label = searchCopy[locale][id]
  return <nav className="sc-breadcrumb" aria-label={locale==='zh-TW'?'麵包屑導覽':'Breadcrumb'}><a href={internalHref('home',locale)}>{locale==='zh-TW'?'首頁':'Home'}</a><span aria-hidden="true"> / </span><a href={internalHref('services',locale)}>{searchCopy[locale].allServices}</a><span aria-hidden="true"> / </span>{detail?<a href={internalHref('search',locale)+'?category='+id+'&scope=country&countryCode=TW'}>{label}</a>:<span aria-current="page">{label}</span>}</nav>
 }
-export function SearchForm({ locale, initial = emptyQuery, compact = false, slim = false }: { locale: LiveLocale; initial?: SearchQuery; compact?: boolean; slim?: boolean }) {
+export function SearchForm({ locale, initial = emptyQuery, onArea, compact = false, slim = false }: { locale: LiveLocale; initial?: SearchQuery; onArea?: (area: {city:string; district:string})=>void; compact?: boolean; slim?: boolean }) {
  const c = searchCopy[locale]
  const [admin1, setAdmin1] = useState(initial.admin1)
  const [district, setDistrict] = useState(initial.district ?? '')
+ useEffect(()=>{ onArea?.({city:admin1,district}) },[admin1,district,onArea])
  const [category, setCategory] = useState(canonicalCategory(initial.category))
  const validationId = useId()
  const [locState,setLocState]=useState<'idle'|'locating'|'suggest'|'unreliable'|'denied'|'unavailable'|'timeout'|'outside'>('idle')
@@ -156,6 +157,8 @@ export function SearchResults({ state, locale, retry, query, selectedId = null, 
 }
 export function SearchPage({ locale, search, provider = productionProvider }: {locale: LiveLocale; search: string; provider?: SearchProvider}) {
  const c=searchCopy[locale], query=parseSearchQuery(search)
+ const [area,setArea]=useState({city:query.admin1,district:query.district??''})
+ const changed=area.city!==query.admin1 || area.district!==(query.district??'')
  const unsupported=provider===productionProvider && !!query.category && !governmentCategory(query.category)
  const [state,setState]=useState<SearchState>({status:'loading',records:[]})
  const [attempt,setAttempt]=useState(0)
@@ -192,10 +195,11 @@ export function SearchPage({ locale, search, provider = productionProvider }: {l
    <h1>{!query.invalid && query.category ? <>{c.results} · {c[query.category as SearchCategory]}</> : c.title}</h1>
    <a className="sc-back" href={internalHref('home',locale)+'#search-center'}>{locale==='zh-TW'?'回首頁熱門服務':'Home · Popular services'}</a>
   </header>
-  {query.category==='sos' && !query.invalid ? <details className="sc-panel sc-refine"><summary>{locale==='zh-TW'?'調整搜尋條件':'Refine search'} · {query.admin1}</summary><SearchForm key={search} locale={locale} initial={query} slim/></details> : <div className="sc-panel sc-panel--slim"><SearchForm key={search} locale={locale} initial={query} slim/></div>}
+  {query.category==='sos' && !query.invalid ? <details className="sc-panel sc-refine"><summary>{locale==='zh-TW'?'調整搜尋條件':'Refine search'} · {query.admin1}</summary><SearchForm key={search} locale={locale} initial={query} onArea={setArea} slim/></details> : <div className="sc-panel sc-panel--slim"><SearchForm key={search} locale={locale} initial={query} onArea={setArea} slim/></div>}
   {!unsupported && !query.invalid && <div ref={mapRef}><SearchMap
-   toolbarExtra={mapExpanded ? null : mapSummary}
-   countryCode={query.countryCode} records={state.status==='ready'?state.records:[]} selectedId={selectedId} onSelect={id=>select(id,'map')} locale={locale} expanded={mapExpanded} onExpandedChange={setMapExpanded} renderSelected={row=><><h3>{row.name[locale]}</h3><p>{row.address[locale]}</p><NavigationLinks links={navigationLinks(row,locale)} locale={locale} label={row.name[locale]}/></>}/></div>}
+   city={area.city} district={area.district}
+   toolbarExtra={mapExpanded ? null : changed ? <span>{locale==='zh-TW'?'範圍已變更，請按搜尋更新清單。':'Search again to update the list.'}</span> : mapSummary}
+   countryCode={query.countryCode} records={!changed && state.status==='ready'?state.records:[]} selectedId={selectedId} onSelect={id=>select(id,'map')} locale={locale} expanded={mapExpanded} onExpandedChange={setMapExpanded} renderSelected={row=><><h3>{row.name[locale]}</h3><p>{row.address[locale]}</p><NavigationLinks links={navigationLinks(row,locale)} locale={locale} label={row.name[locale]}/></>}/></div>}
   {provider===productionProvider && <GovernmentAttribution locale={locale} category={query.category}/>}{(query.category==='hospital'||query.category==='sos') && <p className="sc-notice">{c.emergency}</p>}
   {unsupported && <p role="status" data-government-coverage>{locale==='zh-TW'?'此分類尚無已接入且可核對有效登記的政府資料，本站不提供搜尋結果；請改選動物醫院或寵物寄宿。':'No connected government dataset verifies registration for this category. No search results are provided; choose animal hospitals or pet boarding.'}</p>}
   {query.category==='rescue-shelter' && <aside className="sc-notice"><p>{c.rescueHint}</p><p>{getDetailGuidance('rescue-shelter',locale)}</p><a href={internalHref('adoption',locale)}>{c.adoption}</a></aside>}
